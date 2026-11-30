@@ -168,6 +168,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!dock || !categoryToggleBtn || !navbar || !btnArticles || !btnArticlesChevron || !mainElement) return;
 
+    // Pega primeiro link do Menu de Categorias
+    const firstCategoryLink = document.querySelector('#categoryNavbar ul li:nth-child(1) a');
+
     // Em telas grandes, a aba do Menu de Categorias já começa inerte.
     if (desktopQuery.matches) {
         categoryToggleBtn.tabIndex = -1;
@@ -189,9 +192,17 @@ document.addEventListener('DOMContentLoaded', () => {
         categoryToggleBtn.setAttribute('aria-label', label);
         categoryToggleBtn.setAttribute('title', label);
         
+        // Se necessário, inverte o chevron/carrot do link "Artigos" do menu superior
+        // Isso porque o usuário pode abrir o Menu de Categorias pelo link e fechar 
+        // apertando ESC ou clicando fora.
         let isChevronUpwards = btnArticlesChevron.classList.contains('rotate-upwards');
         if (!shouldOpen && isChevronUpwards) {
             btnArticlesChevron.classList.toggle('rotate-upwards', shouldOpen);
+        }
+
+        // Quando
+        if (shouldOpen) {
+            firstCategoryLink.focus();
         }
     }
 

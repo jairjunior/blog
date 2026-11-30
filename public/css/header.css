@@ -9,6 +9,7 @@
     line-height: 1.45;
     width: 100%;
     padding: 0.7rem 0;
+    z-index: 40;
 }
 
 .banner-email-verification-content {
@@ -64,8 +65,7 @@
     box-shadow: 0 3px 3px rgba(88, 11, 11, 0.2);
 }
 .btn-banner-email-verification:focus-visible {
-    outline: none;
-    box-shadow: #bd580a59;
+    outline: 2px solid #bd580a59;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -223,22 +223,17 @@ button.btn-category-tab-opener:focus-visible {
     align-items: stretch;
     width: 100%;
     list-style: none;
-    gap: 0px;
+    gap: 0.5rem;
     padding: 15px 20px 20px;
     margin: 0;
 }
 .category-navbar li {
-    height: 3.4rem;
+    height: 2.8rem;
     background-color: inherit;
-    border: 2px solid transparent;
-    padding: 6px 14px;
+    border: none;
+    padding: 0;
+    margin: 0;
     border-radius: 9999px;
-}
-.category-navbar li.active {
-    background-color: #eff6ff;
-    border-color: #bfdbfe;
-    color: #1d4ed8;
-    font-weight: 500;
 }
 .category-navbar a {
     text-decoration: none;
@@ -247,7 +242,7 @@ button.btn-category-tab-opener:focus-visible {
     align-items: center;
     justify-items: center;
     height: 100%;
-    padding: 0 15px;
+    padding: 0px 20px;
     border: none;
     border-radius: 9999px;
     color: #4b5563;
@@ -256,14 +251,17 @@ button.btn-category-tab-opener:focus-visible {
     white-space: nowrap;
     transition: color 0.2s, background-color 0.2s;
 }
+.category-navbar li.active a {
+    background-color: #eff6ff;
+    border: 2px solid #bfdbfe;
+    color: #1d4ed8;
+    font-weight: 700;
+}
 .category-navbar a:hover {
     color: #2563eb;
 }
-.category-navbar li.active a {
-    font-weight: 700;
-}
 .category-navbar li:not(.active):hover {
-    background-color: #f7f8f8;
+    background-color: #f6f7f7;
 }
 
 /*-------------------------------------------------------*/
@@ -284,7 +282,7 @@ button.btn-category-tab-opener:focus-visible {
         height: 2.6rem;
     }
     .category-navbar a {
-        padding: 0 5px;
+        padding: 0 14px;
         font-size: 0.975rem;
     }
     .category-double-carrot {
