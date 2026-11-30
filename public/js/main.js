@@ -166,25 +166,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const DESKTOP_BREAKPOINT = 1032;
     const desktopQuery = window.matchMedia(`(min-width: ${DESKTOP_BREAKPOINT}px)`);
 
-    
     if (!dock || !categoryToggleBtn || !navbar || !btnArticles || !btnArticlesChevron || !mainElement) return;
 
+    // Em telas grandes, a aba do Menu de Categorias já começa inerte.
     if (desktopQuery.matches) {
-        console.log('Já começa sem foco!')
         categoryToggleBtn.tabIndex = -1;
     }
 
-    // Função para abrir/fechar (toggle) do menu de categorias
-    function toggleCategoryBar(forceState) {
+    // Função auxiliar para abrir/fechar (toggle) o Menu de Categorias
+    const toggleCategoryBar = (forceState) => {
         const shouldOpen = typeof forceState === 'boolean'
             ? forceState
             : !dock.classList.contains('is-open');
 
         dock.classList.toggle('is-open', shouldOpen);
         mainElement.classList.toggle('is-blurred', shouldOpen);
-        
         const shouldNotBeFocusable =  !shouldOpen && desktopQuery.matches;
-        console.log('Deve ficar inerte? ', shouldNotBeFocusable)
         categoryToggleBtn.tabIndex = shouldNotBeFocusable ? -1 : 0;
 
         const label = shouldOpen ? 'Fechar menu de categorias' : 'Abrir menu de categorias'
