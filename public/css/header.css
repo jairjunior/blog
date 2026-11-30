@@ -1,6 +1,6 @@
-/* ==========================================================================
-   Banner Persistente de Verificação de E-mail
-   ========================================================================== */
+/*=============================================================================
+  BANNER PERSISTENTE DE VERIFICAÇÃO DE CONTA / E-MAIL
+  ============================================================================*/
 .banner-email-verification {
     background-color: #fef3c7;
     border-bottom: 1px solid #f59e0b;
@@ -9,9 +9,8 @@
     line-height: 1.45;
     width: 100%;
     padding: 0.7rem 0;
-    z-index: 40;
+    z-index: 1001;
 }
-
 .banner-email-verification-content {
     display: flex;
     flex-direction: column;
@@ -19,14 +18,12 @@
     align-items: center;
     gap: 0.625rem;
 }
-
 .banner-email-verification-text {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
     margin: 0;
 }
-
 .banner-email-verification-icon {
     flex-shrink: 0;
     width: 1.125rem;
@@ -34,12 +31,10 @@
     margin-top: 0.125rem;
     color: #b45309;
 }
-
 .banner-email-verification-text strong {
     font-weight: 700;
     word-break: break-word;
 }
-
 .btn-banner-email-verification {
     display: inline-flex;
     align-items: center;
@@ -54,7 +49,6 @@
     min-height: 36px;
     transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
-
 .btn-banner-email-verification:hover {
     background-color: #a5480e;
     transform: translateY(-2px);
@@ -91,9 +85,243 @@
 }
 
 
-/* ==========================================================================
-   DOCKER DE CATEGORIAS / BARRA DE NAVEGAÇÃO DAS CATEGORIAS
-   ========================================================================== */
+/*============================================================================
+  TÍTULO / LOGOMARCA DO SITE
+  ===========================================================================*/
+.brand-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.9rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0;
+}
+
+.brand-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+    position: relative;
+    display: inline-block;
+    transition: color 0.3s ease;
+}
+
+.brand-title a:hover,
+.brand-title a:focus-visible {
+    color: var(--accent-primary);
+}
+
+.brand-title a:hover::after,
+.brand-title a:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+    background-color: var(--accent-primary-hover);
+}
+
+/* Efeito: Linha decorativa animada sob o texto */
+.brand-title a::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 3px;
+    bottom: -4px;
+    left: 0;
+    background-color: var(--accent-primary);
+
+    /* Configuração para a linha começar invisível e encolhida */
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s cubic-bezier(0.65, 0.05, 0.36, 1);
+}
+
+/* Quando passa o mouse, a linha desliza da esquerda para a direita */
+.brand-title a:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/*---------------------------------------------------------------------------*/
+/* Ajuste do título / logomarca para telas maiores */
+@media (min-width: 576px) {
+    .brand-title {
+        font-size: 1.8rem;
+    }
+}
+@media (min-width: 768px) {
+    .brand-title {
+        font-size: 2rem;
+    }
+}
+@media (min-width: 820px) {
+    .brand-title {
+        font-size: 2.2rem;
+    }
+}
+@media (min-width: 950px) {
+    .brand-title {
+        font-size: clamp(2.2rem, 3vw, 2.9rem);
+    }
+}
+
+
+/*=============================================================================
+  MENU SUPERIOR PRINCIAL (ARTIGOS / SOBRE / CONTATO / NEWSLETTER)
+  =============================================================================
+ | Telas pequenas: Abre como o Menu lateral (abre pelo burger button)
+ | Telas grandes: Aparece como a Barra de Navegação Superior
+ ----------------------------------------------------------------------------*/
+.main-navbar {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 80vw;
+    height: 100vh;
+    background-color: #ffffff;
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
+    padding: 80px 20px 30px 20px;
+    transition: right 0.35s cubic-bezier(0.77, 0, 0.175, 1);
+    z-index: 1000;
+}
+.main-navbar ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 0;
+    margin: 0;
+    gap: 1.3rem;
+    width: 100%;
+    height: 100%;
+}
+.main-navbar button {
+    font: inherit;
+    font-size: 1.03rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+}
+.main-navbar a {
+    text-decoration: none;
+    color: #111827;
+    font-size: 1.03rem;
+    font-weight: 500;
+    display: block;
+    transition: color 0.2s;
+    transition: transform 0.1s ease;
+}
+.main-navbar a:hover,
+.main-navbar button:hover {
+    color: #2563eb;
+    transform: scale(1.01);
+}
+.main-navbar a.main-navbar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.main-navbar svg.main-navbar-link-icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    transition: transform 0.2s ease;
+}
+.main-navbar a:hover .main-navbar-link-icon,
+.main-navbar button:hover .main-navbar-link-icon {
+    transform: scale(1.03);
+}
+.main-navbar .main-navbar-button-chevron {
+    transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: rotate(0deg);
+}
+.main-navbar .main-navbar-button-chevron.rotate-upwards {
+    transform: rotate(540deg);
+}
+
+/*---------------------------------------------------------------------------*/
+/* Ajustes para telas maiores */
+@media (min-width: 576px) { 
+    .main-navbar {
+        width: 70vw;
+        padding: 80px 30px 30px 30px;
+    }
+}
+@media (min-width: 768px) { 
+    .main-navbar {
+        width: 60vw;
+    }
+}
+@media (min-width: 820px) { 
+    .main-navbar {
+        width: 52vw;
+    }
+}
+/* A partir daqui, o menu estará sempre visível no topo da página */
+@media (min-width: 1032px) {
+    .main-navbar {
+        position: static;
+        margin-left: auto;
+        margin-right: 2rem;
+        width: auto;
+        height: auto;
+        background-color: transparent;
+        box-shadow: none;
+        padding: 0;
+        transition: none;
+    }
+    .main-navbar ul {
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        gap: 40px;
+        transform: translateY(3px);
+    }
+    .main-navbar ul li:nth-child(1) {
+        transform: translateY(-3px);
+    }
+}
+@media (min-width: 1200px) {
+    .main-navbar {
+        margin-right: 3rem;
+    }
+    .main-navbar ul {
+        gap: 55px;
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+/* Classe para JS abrir o menu lateral */
+.header-top.menu-open .main-navbar {
+    right: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*============================================================================
+  DOCKER DE CATEGORIAS / BARRA DE NAVEGAÇÃO DAS CATEGORIAS
+  ===========================================================================*/
 .category-dock {
     --cat-tab-bg: #ffffff;
     --cat-nav-offset: 1px;
@@ -122,7 +350,7 @@
     padding: 0;
     border: none;
 }
-/*--------------------------------------------------*/
+/*-------------------------------------------------------*/
 /* Quando a dock está aberta */
 .category-dock.is-open .category-navbar {
     transform: translateY(var(--cat-nav-offset));
@@ -176,7 +404,7 @@ button.btn-category-tab-opener:focus-visible {
     pointer-events: none;
 }
 
-/*--------------------------------------------------*/
+/*-------------------------------------------------------*/
 /* Carrot/Chevron com oscilação vertical suave contínua */
 .category-tab-oscillator {
     position: relative;
@@ -289,7 +517,4 @@ button.btn-category-tab-opener:focus-visible {
         width: 20px;
         height: 20px;
     }
-}
-@media (min-width: 1200px) {
-    
 }
