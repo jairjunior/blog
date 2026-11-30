@@ -2,6 +2,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const path = require('path');
 const authMiddleware = require('./src/middlewares/authMiddleware');
+const routeContext = require('./src/middlewares/routeContextMiddleware');
 const { printConsoleError } = require('./src/utils/logger');
 require('dotenv').config();
 
@@ -45,10 +46,15 @@ app.get('/favicon.ico', (_, res) => res.status(204).end()); // HTTP 204 No Conte
 // Meu middleware de autenticação de usuários
 app.use(authMiddleware);
 
+// Meu middleware de contexto de rotas para o EJS
+app.use(routeContext);
+
+
 
 // Rotas da aplicação
 const routes = require('./src/routes');
 app.use('/', routes);
+
 
 
 // Middleware de Código HTTP 404 (rota não encontrada)
@@ -57,7 +63,6 @@ app.use( (_, res) => {
         statusCode: 404
     });
 });
-
 
 // Middleware de Código HTTP 500 (tratamento de erros global)
 app.use( (error, _, res, next) => {
