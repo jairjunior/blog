@@ -172,11 +172,11 @@
     position: fixed;
     top: 0;
     right: -100%;
-    width: 80vw;
+    width: 85vw;
     height: 100vh;
-    background-color: #ffffff;
-    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
-    padding: 80px 20px 30px 20px;
+    background-color: var(--surface-overlay);
+    box-shadow: var(--shadow-lg);
+    padding: 5rem 1.25rem 1.875rem 1.25rem;
     transition: right 0.35s cubic-bezier(0.77, 0, 0.175, 1);
     z-index: 1000;
 }
@@ -184,7 +184,7 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: flex-start;
     padding: 0;
     margin: 0;
@@ -193,12 +193,11 @@
     height: 100%;
 }
 .main-navbar button {
-    font: inherit;
     font-size: 1.03rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 0.5rem;
     background-color: transparent;
     border: none;
     cursor: pointer;
@@ -222,14 +221,14 @@
     align-items: center;
     gap: 8px;
 }
-.main-navbar svg.main-navbar-link-icon {
+.main-navbar svg.main-navbar-item-icon {
     width: 18px;
     height: 18px;
     stroke: currentColor;
     transition: transform 0.2s ease;
 }
-.main-navbar a:hover .main-navbar-link-icon,
-.main-navbar button:hover .main-navbar-link-icon {
+.main-navbar a:hover .main-navbar-item-icon,
+.main-navbar button:hover .main-navbar-item-icon {
     transform: scale(1.03);
 }
 .main-navbar .main-navbar-button-chevron {
