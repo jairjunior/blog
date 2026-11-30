@@ -1,0 +1,122 @@
+/*_____________________________________________________________________________
+Como no tema escuro --accent-primary é #5cc4d3 (um tom claro/luminoso), 
+se você fizer um botão com background: var(--accent-primary), 
+o texto interno dele deve usar var(--surface-page) (escuro) 
+e não var(--text-on-accent) claro — ou você pode usar o padrão de botão 
+com fundo --accent-soft, borda var(--accent-primary) e texto claro, 
+como aparece na amostra.
+_____________________________________________________________________________*/
+
+/* tokens.css — carregar antes de qualquer CSS de layout ou componente */
+
+:root {
+  /* 1. Superfícies */
+  --surface-page: #ffffff;
+  --surface-subtle: #f8fafc;
+  --surface-elevated: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-backdrop: rgb(15 23 42 / 0.45);
+  --surface-interactive-hover: #f1f5f9;
+
+  /* 2. Tipografia e Conteúdo */
+  --text-primary: #111827;
+  --text-secondary: #334155;
+  --text-muted: #4b5563;
+  --text-disabled: #94a3b8;
+  --text-on-accent: #ffffff;
+  --text-link: var(--accent-primary);
+
+  /* 3. Marca e Ação (Transformative Teal) */
+  --accent-primary: #1d5b68;
+  --accent-primary-hover: #15454f;
+  --accent-soft: #eef7f9;
+  --accent-soft-hover: #dceef2;
+
+  /* 4. Bordas e Divisores */
+  --border-subtle: #e2e8f0;
+  --border-default: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* 5. Estados e Feedback (Success em Verdant + estados padrão contidos) */
+  --status-success-bg: #eff8f1;
+  --status-success-text: #276738;
+  --status-success-border: #b9dfc2;
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-text: #92400e;
+  --status-warning-border: #fde68a;
+
+  --status-danger-bg: #fff1f2;
+  --status-danger-text: #9f1239;
+  --status-danger-border: #fecdd3;
+
+  --status-info-bg: #f0f7ff;
+  --status-info-text: #1e40af;
+  --status-info-border: #bfdbfe;
+
+  /* 6. Acessibilidade e Foco */
+  --focus-ring-color: rgb(29 91 104 / 0.35);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* 7. Elevação e Sombras */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 12px 28px rgb(15 23 42 / 0.14);
+}
+
+[data-theme="dark"] {
+  /* 1. Superfícies */
+  --surface-page: #0b1116;
+  --surface-subtle: #111922;
+  --surface-elevated: #111922;
+  --surface-overlay: #18222d;
+  --surface-backdrop: rgb(2 6 23 / 0.72);
+  --surface-interactive-hover: #18222d;
+
+  /* 2. Tipografia e Conteúdo */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-disabled: #64748b;
+  --text-on-accent: #e6f7fa;
+  --text-link: #5cc4d3;
+
+  /* 3. Marca e Ação (Transformative Teal adaptado ao escuro) */
+  --accent-primary: #5cc4d3;
+  --accent-primary-hover: #7dd6e3;
+  --accent-soft: #122b32;
+  --accent-soft-hover: #173841;
+
+  /* 4. Bordas e Divisores */
+  --border-subtle: #1e293b;
+  --border-default: #243242;
+  --border-strong: #334155;
+
+  /* 5. Estados e Feedback */
+  --status-success-bg: #112618;
+  --status-success-text: #8ce0a2;
+  --status-success-border: #2d7a42;
+
+  --status-warning-bg: #29200c;
+  --status-warning-text: #fcd34d;
+  --status-warning-border: #926817;
+
+  --status-danger-bg: #2b1218;
+  --status-danger-text: #fda4af;
+  --status-danger-border: #9f2a42;
+
+  --status-info-bg: #112033;
+  --status-info-text: #93c5fd;
+  --status-info-border: #2b5c8f;
+
+  /* 6. Acessibilidade e Foco */
+  --focus-ring-color: rgb(92 196 211 / 0.4);
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+
+  /* 7. Elevação e Sombras */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 14px 32px rgb(0 0 0 / 0.6);
+}
