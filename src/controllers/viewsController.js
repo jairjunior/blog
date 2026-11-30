@@ -47,7 +47,6 @@ const renderArticlesPage = async (req, res) => {
         const articles = await articleModel.getLatestArticles(numberOfArticles);
         const categoryName = 'Artigos';
         const categoryDescription = 'Todos os artigos do site outOfBounds estarão listados nesta página.';
-        //testeDeErro500();//DEBUG - Gera propositalmente um erro 500, pois essaa função não existe.
         return res.render('category', { 
             articles,
             categoryName,
@@ -70,8 +69,8 @@ const renderArticlesPage = async (req, res) => {
  ******************************************************************************
  * Renderiza a página que exibe todos os artigos de uma determinada categoria
  * do site utilizando template EJS.
- * Os artigos são recuperados por meio do parâmetro "category" que é passado 
- * pela URL.
+ * Os artigos são recuperados por meio do parâmetro "categorySlug", o qual é 
+ * passado pela URL.
  *****************************************************************************/
 const renderCategoryPage = async (req, res) => {
     try {
@@ -81,8 +80,7 @@ const renderCategoryPage = async (req, res) => {
             return res.status(404).render('error', {
                 statusCode: 404,
                 errorTitle: '404: Categoria Fora de Órbita!',
-                errorMessage: `Não encontramos essa categoria no nosso catálogo. 
-                    Talvez ela tenha sido renomeada ou nunca tenha existido neste universo.`
+                errorMessage: `Não encontramos essa categoria no nosso catálogo. Talvez ela tenha sido renomeada ou nunca tenha existido neste universo.`
             });
         }
 
@@ -108,8 +106,8 @@ const renderCategoryPage = async (req, res) => {
  * Função para tratar requisições GET no caminho '/artigos/:categorySlug/:articleSlug'
  ******************************************************************************
  * Renderiza um artigo específico utilizando template EJS.
- * O conteúdo do artigo é recuperado por meio dos parâmetros "category" e "slug"
- * que são passados pela URL.
+ * O conteúdo do artigo é recuperado por meio dos parâmetros "categorySlug" 
+ * e "articleSlug" que são passados pela URL.
  *****************************************************************************/
 const renderArticleBySlugs = async (req, res) => {
     try {
@@ -120,8 +118,7 @@ const renderArticleBySlugs = async (req, res) => {
             return res.status(404).render('error', {
                 statusCode: 404,
                 errorTitle: '404: Artigo Perdido no Espaço!',
-                errorMessage: `O artigo que você procura não foi encontrado neste endereço. 
-                    Ele pode ter sido movido ou o link contém algum caractere fora do lugar.`
+                errorMessage: `O artigo que você procura não foi encontrado neste endereço. Ele pode ter sido movido ou o link contém algum caractere fora do lugar.`
             });
         }
         
@@ -149,7 +146,7 @@ const renderArticleBySlugs = async (req, res) => {
  * Nenhuma informação dinâmica é necessária para essa página, então não há 
  * necessidade de buscar nada no banco de dados.
  *****************************************************************************/
-const renderAboutPage = async (req, res) => {
+const renderAboutPage = (req, res) => {
     return res.render('about', {
         user: res.locals.currentUser,
         currentUrl: req.originalUrl
@@ -164,7 +161,7 @@ const renderAboutPage = async (req, res) => {
  * Nenhuma informação dinâmica é necessária para essa página, então não há 
  * necessidade de buscar nada no banco de dados.
  *****************************************************************************/
-const renderContactPage = async (req, res) => {
+const renderContactPage = (req, res) => {
     return res.render('contact', {
         user: res.locals.currentUser,
         currentUrl: req.originalUrl
@@ -175,10 +172,14 @@ const renderContactPage = async (req, res) => {
 /******************************************************************************
  * Função para tratar requisições GET no caminho '/register'
  ******************************************************************************
- * Renderiza a página odne o suuário pdoe se cadastrar no sistema preenchendo o
- * formulário que será enviando para o servidor.
+ * Renderiza a página onde o usuário pode se cadastrar no sistema preenchendo o
+ * formulário que será enviado para o servidor.
+ * Se o usuário já estiver logado, redireciona para a Página Inicial.
  *****************************************************************************/
-const renderRegisterPage = async (req, res) => {
+const renderRegisterPage = (req, res) => {
+    if (res.locals.currentUser && !res.locals.tokenFailure) {
+        return res.redirect('/');
+    }
     return res.render('register');
 }
 
@@ -190,15 +191,14 @@ const renderRegisterPage = async (req, res) => {
  * Esse parâmetro vai dizer para onde o usuário deve ser redirecionado após
  * efetuar o login com sucesso. Esse caminho é exatamente de onde o usuário 
  * veio e é para onde ele deve voltar.
+ * Se o usuário já estiver logado, redireciona para a Página Inicial.
  *****************************************************************************/
-const renderLoginPage = async (req, res) => {
-    
-    // Se o usuário já estiver logado, redireciona para a Página Inicial
-    if (res.locals.currentUser) {
+const renderLoginPage = (req, res) => {
+    if (res.locals.currentUser && !res.locals.tokenFailure) {
         return res.redirect('/');
     }
     
-    // Sanitiza a query string evitando Open redirect
+    // Sanitiza a query string evitando Open Redirect
     const rawRedirect = req.query.redirectTo;
     const isSafeUrl = typeof rawRedirect === 'string' &&
         rawRedirect.startsWith('/') &&
@@ -214,8 +214,12 @@ const renderLoginPage = async (req, res) => {
  ******************************************************************************
  * Renderiza a página onde o usuário pode solicitar a recuperação de sua senha
  * informando o e-mail cadastrado.
+ * Se o usuário já estiver logado, redireciona para a Página Inicial.
  *****************************************************************************/
-const renderForgotPasswordPage = async (req, res) => {
+const renderForgotPasswordPage = (_, res) => {
+    if (res.locals.currentUser && !res.locals.tokenFailure) {
+        return res.redirect('/');
+    }
     return res.render('forgot-password');
 }
 
@@ -226,6 +230,11 @@ const renderForgotPasswordPage = async (req, res) => {
  * Essa rota será chamada quando o usuário estiver tentando resgatar o acesso
  * ao site. A validação acontecerá pelo Token JWT de Reset que será
  * encaminhado por e-mail e estará contido na URL.
+ * O Token JWT de Reset será repassado para a view e ficará em um campo 
+ * oculto do formulário. Ao digitar a nova senha e submeter o formulário, 
+ * a rota '/api/auth/reset-password' vai receber os dados que serão processados
+ * pelo método authController.resetPassword(). Esse método vai validar o token
+ * e gravar a nova senha do usuário no banco de dados.
  *****************************************************************************/
 const renderResetPasswordPage = async (req, res) => {
     const { resetToken } = req.query;
@@ -248,13 +257,23 @@ const renderResetPasswordPage = async (req, res) => {
         const user = await userModel.getUserById(decoded.userId);
         if (!user) throw new Error('User not found in the database.');
 
+        // Garante que o e-mail contido no Token JWT de Reset 
+        // é o mesmo que está salvo no banco de dados.
+        if (decoded.userEmail !== user.email){
+            printConsoleWarning(
+                'AUTH_WARN_RESET_TOKEN_INVALID',
+                `Tentativa de troca de senha com e-mail alterado. E-mail do payload: [${decoded.userEmail}], E-mail do banco de dados: [${user.email}], IP: [${req.ip}]`
+            );
+            throw new Error(`The email contained in the Reset Token payload does not match the user's email stored in the database.`);
+        }
+
         // Recria o secret personalizado utilizando a senha atual do usuário
         // Verifica o Token JWT de Reset
         const personalSecret = process.env.JWT_SECRET + user.password;
         jwt.verify(resetToken, personalSecret);
 
         // Se o token for válido, renderiza página repassando o resetToken
-        // Também envia o e-mail para o navegador reconhecer a nova senha atualizar
+        // Também envia o e-mail para o navegador reconhecer a nova senha e atualizar
         // no gerenciador de senhas.
         return res.render('reset-password', {
             success: true,
@@ -267,7 +286,7 @@ const renderResetPasswordPage = async (req, res) => {
         return res.render('reset-password', {
             success: false,
             messageEn: 'The recovery link is invalid or has already expired.\nPlease submit a new request to recover your password or contact the administrator.',
-            messagePt: 'O link de recuperação é inválido ou já expirou.\nFaça uma nova solicitação para recuperar a senha.\n'
+            messagePt: 'O link de recuperação é inválido ou já expirou.\nFaça uma nova solicitação para recuperar a senha.'
         });
     }
 };
@@ -322,31 +341,67 @@ const renderAccountVerifyInformationPage = (req, res) => {
  * Valida o Token JWT de Verificação enviado por e-mail, atualiza o status no 
  * banco de dados, emite um novo Token JWT de Autenticação atualizado e 
  * renderiza a view.
- * Esta rota é protegida contra usuários sem Token JWT de Verificação e 
- * contas já verificadas.
+ * Esta rota é protegida contra usuários sem Token JWT de Verificação.
  *****************************************************************************/
 const renderAccountVerifyPage = async (req, res) => {
     const { verificationToken } = req.query;
     
     // Se o Token JWT de Verificação não consta na URL, redireciona para a Página Inicial.
-    if (!verificationToken) {
+    if (!verificationToken || typeof verificationToken !== 'string') {
         return res.redirect('/');
     }
     
+    // Decodifica o Token JWT de Verificação e verifica o payload.
+    let decoded;
     try {
-        // Decodifica o Token JWT de Verificação e verifica o payload.
-        const decoded = jwt.verify(verificationToken, process.env.JWT_SECRET);
+        decoded = jwt.verify(verificationToken, process.env.JWT_SECRET);
         if (!decoded || !decoded.userId || !decoded.userEmail) {
             throw new Error('Invalid or malformed verification token.');
         }
+    } catch (tokenError) {
+        printConsoleWarning(
+            'AUTH_WARN_VERIFICATION_TOKEN_INVALID',
+            `Tentativa de ativação de conta com token inválido ou expirado. Motivo: [${tokenError.message}], IP: [${req.ip}]`
+        );
+        return res.render('account-verify', {
+            success: false,
+            messageEn: 'The verification link is invalid or has already expired. Please request a new verification link.',
+            messagePt: 'O link de verificação é inválido ou já expirou. Solicite um novo link de confirmação para ativar sua conta.'
+        });
+    }
 
-        // Busca o usuário no banco de dados.
-        const user = await userModel.getUserById(decoded.userId);
-        if (!user) throw new Error('User not found in the database.');
-
-        // Se o usuário ainda não estiver verificado, atualiza o status de verificação no banco de dados
-        // Atualiza também a variável user neste escopo para gerar o cookie de autenticação
-        // Registra o log de auditoria
+    // Busca o usuário no banco de dados.
+    let user;
+    try{
+        user = await userModel.getUserById(decoded.userId);
+    } catch (userFetchError) {
+        printConsoleError('VIEW_ERROR_VERIFY_ACCOUNT_DB_FETCH', userFetchError);
+        return res.status(500).render('account-verify', {
+            success: false,
+            messageEn: 'An internal error occurred while verifying your account. Please try again later.',
+            messagePt: 'Ocorreu um erro interno ao verificar sua conta. Tente novamente em alguns instantes.'
+        });
+    }
+    
+    // Verifica a existência do usuário e integridade do e-mail do token
+    if (!user || user.email !== decoded.userEmail) {
+        const decodedData = `ID: ${decoded.userId}, E-mail: ${decoded.userEmail}`;
+        const dbEmail = user && user.email ? user.email : 'N/A (usuário não encontrado)';
+        printConsoleWarning(
+            'AUTH_WARN_VERIFY_USER_NOT_FOUND',
+            `Token de Verificação válido aponta para usuário inexistente ou e-mail divergente. Payload: [${decodedData}], E-mail encontrado no banco de dados: [${dbEmail}], IP: [${req.ip}]`
+        );
+        return res.render('account-verify', {
+            success: false,
+            messageEn: 'The verification link is invalid or no longer corresponds to an active account.',
+            messagePt: 'O link de verificação é inválido ou não corresponde a uma conta ativa.'
+        });
+    }
+    
+    // Se o usuário ainda não estiver verificado, atualiza o status de verificação no banco de dados
+    // Atualiza também a variável user neste escopo para gerar o cookie de autenticação
+    // Registra o log de Auditoria do evento de autenticação.
+    try {
         if (!user.is_verified) {
             await userModel.updateVerificationStatusById(user.id, true);
             user.is_verified = true;
@@ -354,29 +409,30 @@ const renderAccountVerifyPage = async (req, res) => {
                 'AUTH_AUDIT_ACCOUNT_VERIFIED', 
                 `Conta ativada com sucesso. Usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
             );
+        // Se usuário já estiver cadastrado, apenas imprime Warning, 
+        // pois pode ser efeito de prefetching do servidor de e-mail ou antivírus
+        } else {
+            printConsoleWarning(
+                'AUTH_WARN_ACCOUNT_ALREADY_VERIFIED',
+                `O usuário [ID: ${user.id}, E-mail: ${user.email}] já está com a conta verificada. IP: [${req.ip}]`
+            );
         }
 
-        // Gera um novo Token JWT de Autenticação com isVerified: true 
-        // para que o banner suma imediatamente e o usuário ganhe acesso total ao site.
-        // Salva o novo token em um cookie no navegador do usuário
+        // Gera um novo Token JWT de Autenticação com isVerified: true para que o banner persistente 
+        // suma imediatamente e o usuário ganhe acesso total ao site.
         setAuthCookie(res, user);
-
-        // Renderiza a página de sucesso com os dados do usuário
-        res.render('account-verify', {
+        
+        // Renderiza a página de sucesso com o nome do usuário
+        return res.render('account-verify', {
             success: true,
             userName: user.first_name
         });
-
-    } catch (error) {
-        printConsoleError('VIEW_ERROR_RENDER_ACCOUNT_VERIFY_PAGE', error);
-        printConsoleWarning(
-            'AUTH_WARN_VERIFY_TOKEN_INVALID',
-            `Tentativa de ativação de conta com token inválido ou expirado. IP: [${req.ip}]`
-        );
-        return res.render('account-verify', {
+    } catch (dbUpdateError) {
+        printConsoleError('AUTH_ERROR_VERIFY_ACCOUNT_DB_UPDATE', dbUpdateError);
+        return res.status(500).render('account-verify', {
             success: false,
-            messageEn: 'The verification link is invalid or has already expired. Please request a new verification link.',
-            messagePt: 'O link de verificação é inválido ou já expirou. Solicite um novo link de confirmação para ativar sua conta.'
+            messageEn: 'An internal error occurred while activating your account. Please try again later.',
+            messagePt: 'Ocorreu um erro interno ao ativar sua conta. Tente novamente em alguns instantes.'
         });
     }
 };
