@@ -162,7 +162,7 @@
                 <ul>
                     <%# Links para Artigos, Sobre, Contato, Newsletter %>
                     <li>
-                        <a href="/artigos" class="top-navbar-link">
+                        <button id="btnArticles">
                             <svg 
                                 class="top-navbar-link-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
@@ -171,13 +171,31 @@
                                 stroke="currentColor" 
                                 stroke-width="2" 
                                 stroke-linecap="round" 
-                                stroke-linejoin="round"
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+						        focusable="false"
                             >
                                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                             </svg>
                             <span>Artigos</span>
-                        </a>
+                            <svg
+                                class="btn-articles-chevron"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
+                            >
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
                     </li>
                     <li>
                         <a href="/sobre" class="top-navbar-link">
@@ -189,7 +207,9 @@
                                 stroke="currentColor" 
                                 stroke-width="2" 
                                 stroke-linecap="round" 
-                                stroke-linejoin="round"
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+						        focusable="false"
                             >
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <line x1="12" y1="16" x2="12" y2="12"></line>
@@ -208,7 +228,9 @@
                                 stroke="currentColor" 
                                 stroke-width="2" 
                                 stroke-linecap="round" 
-                                stroke-linejoin="round"
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+						        focusable="false"
                             >
                                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                                 <polyline points="22,6 12,13 2,6"></polyline>
@@ -226,7 +248,9 @@
                                 stroke="currentColor" 
                                 stroke-width="2" 
                                 stroke-linecap="round" 
-                                stroke-linejoin="round"
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+						        focusable="false"
                             >
                                 <path d="M4 11a9 9 0 0 1 9 9"></path>
                                 <path d="M4 4a16 16 0 0 1 16 16"></path>
@@ -250,7 +274,9 @@
                                     stroke="currentColor" 
                                     stroke-width="2" 
                                     stroke-linecap="round" 
-                                    stroke-linejoin="round"
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+						            focusable="false"
                                 >
                                     <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="8.5" cy="7" r="4"></circle>
@@ -273,7 +299,9 @@
                                     stroke="currentColor" 
                                     stroke-width="2" 
                                     stroke-linecap="round" 
-                                    stroke-linejoin="round"
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+						            focusable="false"
                                 >
                                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
                                     <polyline points="10 17 15 12 10 7"></polyline>
@@ -303,6 +331,71 @@
                     </li>
 
                 </ul>
+            </nav>
+        </div>
+
+
+        <%# Menu Retrátil de Categorias (sobreposto) + Aba Grudada na Base da Nav %>
+        <div class="category-dock" id="categoryDock">
+            <nav class="category-navbar" id="categoryNavbar" aria-label="Categorias do site">
+                <div class="container">
+                    <ul>
+                        <!-- <li><a href="/">Home</a></li> -->
+                        <li><a href="/artigos/engenharia-de-software">Engenharia de Software</a></li>
+                        <li><a href="/artigos/ciberseguranca">Cibersegurança</a></li>
+                        <li><a href="/artigos/infra-e-cloud">Infra &amp; Cloud</a></li>
+                        <li><a href="/artigos/inteligencia-artificial">Inteligência Artificial</a></li>
+                        <li><a href="/artigos/devsecops-e-observabilidade">DevSecOps e Observabilidade</a></li>
+                    </ul>
+                </div>
+
+                <div class="btn-category-tab-opener-wrapper">
+                    <button
+                        type="button"
+                        id="categoryToggleBtn"
+                        class="btn-category-tab-opener"
+                        aria-expanded="false"
+                        aria-controls="categoryNavbar"
+                        aria-label="Abrir menu de categorias"
+                        title="Abrir menu de categorias"
+                    >
+                        <%# Fundo em curva senoidal suave integrado à borda inferior da nav %>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="category-tab-bg"
+                            width="220"
+                            height="40"
+                            viewBox="0 0 220 60"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path
+                                d="M 0 0 L 220 0 C 174 0, 154 50, 110 50 C 66 50, 46 0, 0 0 Z"
+                                fill="#ffffff"
+                            />
+                        </svg>
+
+                        <%# Duplo chevron/carrot que oscila na vertical e inverte ao abrir %>
+                        <span class="category-tab-oscillator" aria-hidden="true">
+                            <svg
+                                class="category-double-carrot"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="3"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                focusable="false"
+                            >
+                                <polyline points="6 5 12 11 18 5"></polyline>
+                                <polyline points="6 13 12 19 18 13"></polyline>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
             </nav>
         </div>
 
@@ -397,18 +490,5 @@
                 </div>
             </div>
         </div>
-
-
-        <%# Menu Horizontal de Categorias %>
-        <nav class="category-navbar container">
-            <ul>
-                <li><a href="/">Home</a></li>
-                <li><a href="/artigos/engenharia-de-software">Engenharia de Software</a></li>
-                <li><a href="/artigos/ciberseguranca">Cibersegurança</a></li>
-                <li><a href="/artigos/infra-e-cloud">Infra & Cloud</a></li>
-                <li><a href="/artigos/inteligencia-artificial">Inteligência Artificial</a></li>
-                <li><a href="/artigos/devsecops-e-observabilidade">DevSecOps e Observabilidade</a></li>
-            </ul>
-        </nav>
 
     </header>

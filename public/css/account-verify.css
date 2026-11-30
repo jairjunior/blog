@@ -101,7 +101,7 @@ main {
 }
 
 .main-box {
-    width: min(100%, 520px);
+    width: min(100%, 530px);
     margin: 0;
     padding: 2.5rem 2rem;
     background: #fff;

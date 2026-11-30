@@ -93,24 +93,24 @@ document.addEventListener('DOMContentLoaded', () => {
 / Ao clicar fora ou ao pressionar ESC
 ******************************************************************************/
 document.addEventListener('DOMContentLoaded', () => {
-    const toggleBtn = document.getElementById('profileToggleBtn');
+    const profileToggleBtn = document.getElementById('profileToggleBtn');
     const dropdownMenu = document.getElementById('profileDropdown');
 
-    if (toggleBtn && dropdownMenu) {
+    if (profileToggleBtn && dropdownMenu) {
         const closeDropdownMenu = () => {
             dropdownMenu.classList.remove('active');
-            toggleBtn.setAttribute('aria-expanded', 'false');
+            profileToggleBtn.setAttribute('aria-expanded', 'false');
         }
         // Abre menu dropdown ao clicar no botão/foto de perfil
-        toggleBtn.addEventListener('click', (e) => {
+        profileToggleBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             dropdownMenu.classList.toggle('active');
-            isExpanded = dropdownMenu.classList.contains('active');
-            toggleBtn.setAttribute('aria-expanded', isExpanded);
+            const isExpanded = dropdownMenu.classList.contains('active');
+            profileToggleBtn.setAttribute('aria-expanded', isExpanded);
         });
         // Fecha menu dropdown ao clicar fora
         document.addEventListener('click', (e) => {
-            if (!dropdownMenu.contains(e.target) && !toggleBtn.contains(e.target)) {
+            if (!dropdownMenu.contains(e.target) && !profileToggleBtn.contains(e.target)) {
                 closeDropdownMenu();
             }
         });
@@ -145,8 +145,89 @@ document.addEventListener("DOMContentLoaded", () => {
                 link.closest(".category-navbar li").classList.add("active");
             }
         });
-    } else if (segments[1] === '') {
+    } /* else if (segments[1] === '') {
         const homeLink = document.querySelector('.category-navbar li a[href="/"]');
         homeLink.closest(".category-navbar li").classList.add("active");
+    }*/
+});
+
+
+
+/******************************************************************************
+ * Função para controlar o menu de categorias (abrir e fechar)
+ *****************************************************************************/
+document.addEventListener('DOMContentLoaded', () => {
+    const dock = document.getElementById('categoryDock');
+    const categoryToggleBtn = document.getElementById('categoryToggleBtn');
+    const navbar = document.getElementById('categoryNavbar');
+    const btnArticles = document.getElementById('btnArticles');
+    const btnArticlesChevron = document.querySelector('#btnArticles .btn-articles-chevron');
+    const mainElement = document.querySelector('main');
+    const DESKTOP_BREAKPOINT = 1032;
+    const desktopQuery = window.matchMedia(`(min-width: ${DESKTOP_BREAKPOINT}px)`);
+
+    
+    if (!dock || !categoryToggleBtn || !navbar || !btnArticles || !btnArticlesChevron || !mainElement) return;
+
+    if (desktopQuery.matches) {
+        console.log('Já começa sem foco!')
+        categoryToggleBtn.tabIndex = -1;
     }
+
+    // Função para abrir/fechar (toggle) do menu de categorias
+    function toggleCategoryBar(forceState) {
+        const shouldOpen = typeof forceState === 'boolean'
+            ? forceState
+            : !dock.classList.contains('is-open');
+
+        dock.classList.toggle('is-open', shouldOpen);
+        mainElement.classList.toggle('is-blurred', shouldOpen);
+        
+        const shouldNotBeFocusable =  !shouldOpen && desktopQuery.matches;
+        console.log('Deve ficar inerte? ', shouldNotBeFocusable)
+        categoryToggleBtn.tabIndex = shouldNotBeFocusable ? -1 : 0;
+
+        const label = shouldOpen ? 'Fechar menu de categorias' : 'Abrir menu de categorias'
+        categoryToggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+        categoryToggleBtn.setAttribute('aria-label', label);
+        categoryToggleBtn.setAttribute('title', label);
+        
+        let isChevronUpwards = btnArticlesChevron.classList.contains('rotate-upwards');
+        if (!shouldOpen && isChevronUpwards) {
+            btnArticlesChevron.classList.toggle('rotate-upwards', shouldOpen);
+        }
+    }
+
+    // Abre/fecha o menu de categorias ao clicar no Botão/Link de Artigos do menu superior
+    btnArticles.addEventListener('click', () => {
+        btnArticlesChevron.classList.toggle('rotate-upwards');
+        toggleCategoryBar();
+    });
+
+    // Abre/Fecha Menu de Categorias ao clicar na aba senoidal
+    categoryToggleBtn.addEventListener('click', () => {
+        toggleCategoryBar();
+        btnArticles.focus();
+    });
+
+    // Fecha Menu de Categorias ao apertar ESC
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && dock.classList.contains('is-open')) {
+            toggleCategoryBar(false);
+            btnArticles.focus();
+        }
+    });
+
+    // Fecha Menu de Categorias ao clicar fora
+    document.addEventListener('click', (event) => {
+        if (!dock.classList.contains('is-open')) return;
+
+        const clickedInsideDock = dock.contains(event.target);
+        const clickedcategoryToggleBtn = categoryToggleBtn.contains(event.target);
+        const clickedArticlesBtn = btnArticles.contains(event.target);
+        if (!clickedInsideDock && !clickedcategoryToggleBtn && !clickedArticlesBtn) {
+            toggleCategoryBar(false);
+        }
+    });
+
 });
