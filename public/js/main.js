@@ -3,9 +3,12 @@
  *****************************************************************************/
 document.addEventListener('DOMContentLoaded', () => {
     const DESKTOP_BREAKPOINT = 1032;
+    const EXPANDED_AUTH_BTN_BREAKPOINT = 1350;
     const desktopMediaQuery = window.matchMedia(`(min-width: ${DESKTOP_BREAKPOINT}px)`);
+    const expandedAuthBtnMediaQuery = window.matchMedia(`(min-width: ${EXPANDED_AUTH_BTN_BREAKPOINT}px)`);
 
     initHeaderNavigation(desktopMediaQuery);
+    initAuthButtonsTooltip(expandedAuthBtnMediaQuery);
     initSearchModal();
     initProfileDropdown();
     highlightActiveCategory();
@@ -255,6 +258,38 @@ function initHeaderNavigation(desktopMediaQuery) {
             setCategoryDockState(false, { restoreFocus: true });
         }
     });
+}
+
+
+/******************************************************************************
+ * Remove o atributo title dos botões Criar Conta e Entrar quando o texto
+ * visível já está sendo exibido (>= 1350px), mantendo-o apenas no modo ícone.
+ *****************************************************************************/
+function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
+    const authButtons = [
+        document.getElementById('topCreateAccountBtn'),
+        document.getElementById('topLoginBtn')
+    ].filter(Boolean);
+
+    if (authButtons.length === 0) return;
+
+    const syncAuthTooltips = () => {
+        const isExpanded = expandedAuthBtnMediaQuery.matches;
+
+        authButtons.forEach((button) => {
+            const compactTitle = button.dataset.compactTitle || button.getAttribute('title');
+            if (!compactTitle) return;
+
+            if (isExpanded) {
+                button.removeAttribute('title');
+            } else {
+                button.setAttribute('title', compactTitle);
+            }
+        });
+    };
+
+    syncAuthTooltips();
+    expandedAuthBtnMediaQuery.addEventListener('change', syncAuthTooltips);
 }
 
 

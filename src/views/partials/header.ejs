@@ -394,12 +394,13 @@
                             </svg>
                         </button>
 
-                        <%# Botão de Criar Conta %>
+                        <%# Botão de Criar Conta (title é exibido apenas < 1350px via JS) %>
                         <a 
                             id="topCreateAccountBtn" 
                             class="top-auth-btn" 
                             href="/cadastrar" 
                             title="Criar conta gratuitamente" 
+                            data-compact-title="Criar conta gratuitamente"
                             aria-label="Criar conta gratuitamente" 
                             data-drawer-inert-target
                         >
@@ -424,12 +425,13 @@
                             <span>Criar Conta</span>
                         </a>
                         
-                        <%# Botão de Login %>
+                        <%# Botão de Login (title é exibido apenas < 1350px via JS) %>
                         <a 
                             id="topLoginBtn" 
                             class="top-auth-btn" 
                             href="<%= loginRedirectUrl %>" 
                             title="Entrar" 
+                            data-compact-title="Entrar"
                             aria-label="Entrar" 
                             data-drawer-inert-target
                         >
@@ -454,20 +456,23 @@
                         </a>
                     <% } %>
 
-                    <%# Botão Hamburger (visível apenas em mobile < 1032px; não recebe data-drawer-inert-target pois fecha a gaveta) %>
-                    <button 
-                        type="button"
-                        id="burgerButton" 
-                        class="btn-hamburger" 
-                        aria-label="Abrir menu principal" 
-                        aria-expanded="false" 
-                        aria-controls="mainNavBar"
-                        title="Abrir menu principal"
-                    >
-                        <span class="hamburger-bar" aria-hidden="true"></span>
-                        <span class="hamburger-bar" aria-hidden="true"></span>
-                        <span class="hamburger-bar" aria-hidden="true"></span>
-                    </button>
+                    <%# Slot de reserva de espaço para evitar deslocamento horizontal quando o burger fica position: fixed %>
+                    <div class="burger-button-slot">
+                        <%# Botão Hamburger (visível apenas em mobile < 1032px; não recebe data-drawer-inert-target pois fecha a gaveta) %>
+                        <button 
+                            type="button"
+                            id="burgerButton" 
+                            class="btn-hamburger" 
+                            aria-label="Abrir menu principal" 
+                            aria-expanded="false" 
+                            aria-controls="mainNavBar"
+                            title="Abrir menu principal"
+                        >
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                        </button>
+                    </div>
 
                 </div>
             </div>
@@ -478,7 +483,29 @@
         <div class="category-dock" id="categoryDock" data-drawer-inert-target>
             <nav class="category-navbar" id="categoryNavbar" aria-label="Categorias do site">
                 <div class="container category-navbar-content" id="categoryNavbarContent">
-                    <ul>
+                    <ul class="category-navbar-list">
+                        <li class="category-all-item">
+                            <a href="/artigos" class="category-all-link">
+                                <span>Todos os artigos</span>
+                                <svg
+                                    class="category-all-arrow"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </a>
+                        </li>
                         <% headerCategories.forEach(cat => { %>
                             <li><a href="/artigos/<%= cat.slug %>"><%= cat.name %></a></li>
                         <% }) %>
