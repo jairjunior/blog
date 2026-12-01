@@ -2,8 +2,8 @@
         
         <%# Banner persistente para usuário logado que ainda não verificou o e-mail %>
         <% if (typeof user !== 'undefined' && user && user.isVerified === false) { %>
-            <div class="banner-email-verification" role="status">
-                <div class="container banner-email-verification-content">
+            <div class="container banner-email-verification" role="status">
+                <div class="banner-email-verification-content">
                     <p class="banner-email-verification-text">
                         <svg 
                             class="banner-email-verification-icon" 
@@ -35,136 +35,26 @@
         <%# Barra de navegação superior %>
         <div class="container header-top">
             
+
             <%# Nome / Logomarca do site %>
-            <h1 class="blog-title" aria-label="Página inicial do site outOfBounds"><a href="/">outOfBounds</a></h1>
-
-            <%# Conjunto de botões (Lupa, Criar Conta, Entrar, Burger) %>
-            <div class="top-menu-button-wrapper">
-
-                <%# USUÁRIO LOGADO %>
-                <% if (typeof user !== 'undefined' && user) { %>
-                    
-                    <%# Botão da Lupa  %>
-                    <button id="topSearchBtnLoggedUser" class="top-search-btn" title="Pesquisar">
-                        <span class="top-search-btn-icon">&#x1F50D;</span>
-                    </button>
-
-                    <%# Foto de perfil redonda %>
-                    <div class="user-profile-menu" id="userMenuContainer">
-                        <button class="profile-toggle-btn" id="profileToggleBtn" 
-                            title="Menu do usuário" aria-label="Menu do usuário" 
-                            aria-expanded="false" aria-controls="profileDropdown"
-                        >
-                            <% if (user.avatarUrl) { %>
-                                <img src="/img/profiles/<%= user.avatarUrl %>" alt="Foto de perfil para <%= user.firstName %>" class="profile-avatar">
-                            <% } else { %>
-                                <div class="profile-avatar-fallback">
-                                    <%= user.firstName ? user.firstName.charAt(0).toUpperCase() : 'U' %>
-                                </div>
-                            <% } %>
-                        </button>
-
-                        <%# Menu Dropdown %>
-                        <div class="profile-dropdown" id="profileDropdown">
-                            <div class="dropdown-header">
-                                <span class="dropdown-header-name"><%= user.firstName %> <%= user.lastName %></span>
-                                <span class="dropdown-header-email"><%= user.email %></span>
-                            </div>
-                            <div class="dropdown-divider"></div>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="/api/auth/logout" class="dropdown-item logout-item">
-                                <span class="dropdown-icon">🚪</span>
-                                <span>Sair</span>
-                            </a>
-                        </div>
-                    </div>
-                
-                <%# USUÁRIO NÃO LOGADO %>
-                <% } else { %>
-
-                    <%# Botão da Lupa  %>
-                    <button id="topSearchBtnNoUser" class="top-search-btn" title="Pesquisar" aria-label="Pesquisar em todo o site">
-                        <span class="top-search-btn-icon">&#x1F50D;</span>
-                    </button>
-
-                    <%#  Botão de Criar Conta %>
-                    <a id="topCreateAccountBtn" class="top-auth-btn" 
-                        href="/cadastrar" 
-                        title="Criar conta gratuitamente" aria-label="Criar conta gratuitamente"
-                    >
-                        <svg 
-                            id="topCreateAccountBtnIcon" 
-                            class="top-auth-btn-icon" 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            viewBox="0 0 24 24" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            stroke-width="2" 
-                            stroke-linecap="round" 
-                            stroke-linejoin="round"
-                        >
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="8.5" cy="7" r="4"></circle>
-                            <line x1="20" y1="8" x2="20" y2="14"></line>
-                            <line x1="23" y1="11" x2="17" y2="11"></line>
-                        </svg>
-                        <span>Criar Conta</span>
-                    </a>
-                    
-                    <%# Botão de Login  %>
-                    <a id="topLoginBtn" class="top-auth-btn" 
-                        href="/login?redirectTo=<%= encodeURIComponent((typeof currentUrl !== 'undefined' && currentUrl) ? currentUrl : '/') %>" 
-                        title="Entrar" aria-label="Entrar"
-                    >
-                        <svg 
-                            id="topLoginBtnIcon" 
-                            class="top-auth-btn-icon" 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            viewBox="0 0 24 24" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            stroke-width="2" 
-                            stroke-linecap="round" 
-                            stroke-linejoin="round"
-                        >
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                            <polyline points="10 17 15 12 10 7"></polyline>
-                            <line x1="15" y1="12" x2="3" y2="12"></line>
-                        </svg>
-                        <span>Entrar</span>
-                    </a>
-                <% } %>
-    
-                <%# Botão Hamburger (visível apenas em mobile) %>
-                <button class="hamburger-btn" aria-label="Abrir Menu" aria-expanded="false" title="Menu principal">
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                </button>
-
+            <div class="brand-title">
+                <a
+                    href="/"
+                    <% if (isHomePage) { %>aria-current="page"<% } else { %>title="Voltar para a Página Principal"<% } %>
+                >
+                    outOfBounds
+                </a>
             </div>
 
 
             <%# Menu Principal (em mobile aparece na lateral) %>
-            <nav class="top-navbar">
+            <nav id="mainNavBar" class="main-navbar">
                 <ul>
                     <%# Links para Artigos, Sobre, Contato, Newsletter %>
                     <li>
-                        <button id="btnArticles">
+                        <button id="articlesToggleButton" aria-expanded="false" aria-controls="">
                             <svg 
-                                class="top-navbar-link-icon" 
+                                class="main-navbar-item-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 
@@ -180,7 +70,7 @@
                             </svg>
                             <span>Artigos</span>
                             <svg
-                                class="btn-articles-chevron"
+                                class="main-navbar-button-chevron"
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="20"
                                 height="20"
@@ -198,9 +88,9 @@
                         </button>
                     </li>
                     <li>
-                        <a href="/sobre" class="top-navbar-link">
+                        <a href="/sobre" class="main-navbar-link">
                             <svg 
-                                class="top-navbar-link-icon" 
+                                class="main-navbar-item-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 
@@ -219,9 +109,9 @@
                         </a>
                     </li>
                     <li>
-                        <a href="/contato" class="top-navbar-link">
+                        <a href="/contato" class="main-navbar-link">
                             <svg 
-                                class="top-navbar-link-icon" 
+                                class="main-navbar-item-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 
@@ -239,9 +129,9 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="top-navbar-link">
+                        <a href="#" class="main-navbar-link">
                             <svg 
-                                class="top-navbar-link-icon" 
+                                class="main-navbar-item-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 
@@ -323,7 +213,7 @@
                                     id="menuSearchInput" 
                                     class="search-menu-input" 
                                     placeholder="Pesquise aqui" 
-                                    autocomplete="off"
+                                    autocomplete="off" 
                                     required
                                 >
                             </div>
@@ -332,6 +222,156 @@
 
                 </ul>
             </nav>
+
+
+
+
+
+
+            <%# Conjunto de botões (Lupa, Criar Conta, Entrar, Burger) %>
+            <div class="top-menu-button-wrapper">
+
+                <%# USUÁRIO LOGADO %>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    
+                    <%# Botão da Lupa  %>
+                    <button 
+                        id="topSearchBtnLoggedUser" 
+                        class="top-search-btn" 
+                        title="Pesquisar" 
+                        data-drawer-inert-target
+                    >
+                            <span class="top-search-btn-icon">&#x1F50D;</span>
+                    </button>
+
+                    <%# Foto de perfil redonda %>
+                    <div id="userMenuContainer" class="user-profile-menu">
+                        <button 
+                            id="profileToggleBtn" 
+                            class="profile-toggle-btn" 
+                            title="Menu do usuário" 
+                            aria-label="Menu do usuário" 
+                            aria-expanded="false" 
+                            aria-controls="profileDropdown" 
+                            data-drawer-inert-target
+                        >
+                            <% if (user.avatarUrl) { %>
+                                <img src="/img/profiles/<%= user.avatarUrl %>" alt="Foto de perfil para <%= user.firstName %>" class="profile-avatar">
+                            <% } else { %>
+                                <div class="profile-avatar-fallback">
+                                    <%= user.firstName ? user.firstName.charAt(0).toUpperCase() : 'U' %>
+                                </div>
+                            <% } %>
+                        </button>
+
+                        <%# Menu Dropdown %>
+                        <div id="profileDropdown" class="profile-dropdown">
+                            <div class="dropdown-header">
+                                <span class="dropdown-header-name"><%= user.firstName %> <%= user.lastName %></span>
+                                <span class="dropdown-header-email"><%= user.email %></span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="/conta/informacoes" class="dropdown-item">
+                                <span class="dropdown-icon">⚙️</span>
+                                <span>Informações da conta</span>
+                            </a>
+                            <a href="/conta/informacoes" class="dropdown-item">
+                                <span class="dropdown-icon">⚙️</span>
+                                <span>Informações da conta</span>
+                            </a>
+                            <a href="/conta/informacoes" class="dropdown-item">
+                                <span class="dropdown-icon">⚙️</span>
+                                <span>Informações da conta</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="/api/auth/logout" class="dropdown-item logout-item">
+                                <span class="dropdown-icon">🚪</span>
+                                <span>Sair</span>
+                            </a>
+                        </div>
+                    </div>
+                
+                <%# USUÁRIO NÃO LOGADO %>
+                <% } else { %>
+                    <%# Botão da Lupa  %>
+                    <button 
+                        id="topSearchBtnNoUser" 
+                        class="top-search-btn" 
+                        title="Pesquisar" 
+                        aria-label="Pesquisar em todo o site" 
+                        data-drawer-inert-target
+                    >
+                            <span class="top-search-btn-icon">&#x1F50D;</span>
+                    </button>
+
+                    <%#  Botão de Criar Conta %>
+                    <a 
+                        id="topCreateAccountBtn" 
+                        class="top-auth-btn" 
+                        href="/cadastrar" 
+                        title="Criar conta gratuitamente" 
+                        aria-label="Criar conta gratuitamente" 
+                        data-drawer-inert-target
+                    >
+                        <svg 
+                            id="topCreateAccountBtnIcon" 
+                            class="top-auth-btn-icon" 
+                            xmlns="http://www.w3.org/2000/svg" 
+                            viewBox="0 0 24 24" 
+                            fill="none" 
+                            stroke="currentColor" 
+                            stroke-width="2" 
+                            stroke-linecap="round" 
+                            stroke-linejoin="round"
+                            aria-hidden="true" 
+						    focusable="false"
+                        >
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                        <span>Criar Conta</span>
+                    </a>
+                    
+                    <%# Botão de Login  %>
+                    <a 
+                        id="topLoginBtn" 
+                        class="top-auth-btn" 
+                        href="/login?redirectTo=<%= encodeURIComponent((typeof currentUrl !== 'undefined' && currentUrl) ? currentUrl : '/') %>" 
+                        title="Entrar" 
+                        aria-label="Entrar" 
+                        data-drawer-inert-target
+                    >
+                        <svg 
+                            id="topLoginBtnIcon" 
+                            class="top-auth-btn-icon" 
+                            xmlns="http://www.w3.org/2000/svg" 
+                            viewBox="0 0 24 24" 
+                            fill="none" 
+                            stroke="currentColor" 
+                            stroke-width="2" 
+                            stroke-linecap="round" 
+                            stroke-linejoin="round"
+                            aria-hidden="true" 
+						    focusable="false"
+                        >
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10 17 15 12 10 7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        <span>Entrar</span>
+                    </a>
+                <% } %>
+    
+                <%# Botão Hamburger (visível apenas em mobile) %>
+                <button id="burgerButton" class="btn-hamburger" aria-label="Abrir menu principal" aria-expanded="false" title="Menu principal">
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                    <span class="hamburger-bar"></span>
+                </button>
+
+            </div>
         </div>
 
 
@@ -357,7 +397,8 @@
                         aria-expanded="false"
                         aria-controls="categoryNavbar"
                         aria-label="Abrir menu de categorias"
-                        title="Abrir menu de categorias"
+                        title="Abrir menu de categorias" 
+                        data-drawer-inert-target
                     >
                         <%# Fundo em curva senoidal suave integrado à borda inferior da nav %>
                         <svg

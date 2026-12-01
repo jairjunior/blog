@@ -1,41 +1,62 @@
-/****************************************************************************** 
-/ Função para mostrar/colapsar o menu lateral do site (mobile).
-******************************************************************************/
+/******************************************************************************
+ * Função para mostrar/colapsar o menu lateral do site (versão mobile).
+ * Esse comportamento é ativado pelo Burger Button.
+ *****************************************************************************/
 document.addEventListener("DOMContentLoaded", () => {
-    const headerTop = document.querySelector(".header-top");
-    const burgerButton = document.querySelector(".hamburger-btn");
+    const mainNavBar = document.getElementById('mainNavBar');
+    const burgerButton = document.getElementById('burgerButton');
+    const articlesToggleButton = document.getElementById('articlesToggleButton');
+    const inertTargets = document.querySelectorAll('[data-drawer-inert-target]');
+    const isDesktop = window.matchMedia(`(min-width: 1032px)`).matches;
 
-    if (burgerButton && headerTop) {
-        const closeMenu = () => {
-            headerTop.classList.remove("menu-open");
-            burgerButton.setAttribute("aria-expanded", "false");
-        };
-        // Alterna o menu ao clicar no botão hambúrguer
-        burgerButton.addEventListener("click", (event) => {
-            event.stopPropagation();
-            const isOpen = headerTop.classList.toggle("menu-open");
-            burgerButton.setAttribute("aria-expanded", isOpen);
-            if (isOpen) {
-                burgerButton.setAttribute("aria-label", "Fechar menu");
-            } else {
-                burgerButton.setAttribute("aria-label", "Abrir menu");
-            }
-        });
-        // Fechar ao clicar fora do menu
-        document.addEventListener("click", (event) => {
-            const isMenuOpen = headerTop.classList.contains("menu-open");
-            if (isMenuOpen && !headerTop.contains(event.target) && !burgerButton.contains(event.target)) {
-                closeMenu();
-            }
-        });
-        // Fechar ao apertar a tecla ESC
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape" && headerTop.classList.contains("menu-open")) {
-                closeMenu();
-                burgerButton.focus();
-            }
-        });
+    if (!mainNavBar || !burgerButton || inertTargets.length === 0) return
+
+    // Se não estiver no desktop, o menu .main-navbar deve começar inerte, pois está engavetado.
+    if (!isDesktop) {
+        mainNavBar.inert = true;
     }
+
+    // Altera o estado dos elementos com base na variável isOpen
+    // Se isOpen = true, quer dizer que o menu está aberto e precisa ser fechado.
+    const toggleMenuState = (isOpen) => {
+        mainNavBar.classList.toggle('menu-open', !isOpen);
+        mainNavBar.inert = isOpen;
+        inertTargets.forEach((element) => {
+            element.inert = !isOpen;
+        });
+        burgerButton.classList.toggle('btn-hamburger-x', !isOpen);
+        const label = isOpen ? 'Fechar menu principal' : 'Abrir menu principal';
+        burgerButton.setAttribute('aria-label', label);
+        burgerButton.setAttribute('aria-expanded', !isOpen);
+        if (isOpen){
+            burgerButton.focus();
+        } else {
+            articlesToggleButton.focus();
+        }
+    }
+
+    // Alterna o menu ao clicar no botão hambúrguer
+    burgerButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const isOpen = mainNavBar.classList.contains('menu-open');
+        toggleMenuState(isOpen);
+    });
+
+    // Fechar ao clicar fora do menu
+    document.addEventListener('click', (event) => {
+        const isMenuOpen = mainNavBar.classList.contains('menu-open');
+        if (isMenuOpen && !mainNavBar.contains(event.target) && !burgerButton.contains(event.target)) {
+            toggleMenuState(true);
+        }
+    });
+
+    // Fechar ao apertar a tecla ESC
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mainNavBar.classList.contains('menu-open')) {
+            toggleMenuState(true);
+        }
+    });
+
 });
 
 

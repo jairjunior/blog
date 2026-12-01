@@ -3,13 +3,9 @@
 / ESTILO DAS PARTES PRINCIPAIS DO SITE - HEADER, CORPO e FOOTER
 /******************************************************************************
 /*****************************************************************************/
-:root {
-    /* O tamanho da fonte cresce fluidamente entre o mobile e o desktop/TV, mas tem travas */
-    --font-title: clamp(1.5rem, 2vw + 1rem, 2.5rem); 
-    --spacing-container: clamp(16px, 5vw, 80px);
-}
-
-* {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -17,128 +13,32 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: #f4f6f8;
-    color: #333;
-    line-height: 1.6;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
     display: flex;
     flex-direction: column;
     min-height: 100vh;
 }
-
-h1 {
-    font-size: var(--font-title);
-}
-
 .container {
     width: 100%;
-    max-width: 1500px;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: 0 30px;
+    padding-inline: var(--spacing-container);
 }
-
-
-/******************************************************************************
-/ MENU PRINCIPAL no topo da página
-/*****************************************************************************/
-.site-header {
-    position: relative;
-    background-color: #ffffff;
-    box-shadow: 0 5px 5px rgba(0, 0, 0, 0.09);
-    margin-bottom: 30px;
-    z-index: 30;
+h1 {
+    font-size: var(--font-title);
+    color: var(--text-primary);
+    line-height: 1.2;
 }
-
-.header-top {
-    position: relative;
-    background-color: #ffffff;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border: none;
-    padding: 15px 15px;
-    z-index: 25;
+h2 {
+    font-size: calc(var(--font-title) * 0.75);
+    color: var(--text-primary);
+    line-height: 1.25;
 }
-
-
-/*---------------------------------------------------------------------------*/
-/* Ajuste para telas maiores */
-@media (min-width: 576px) { 
-    .header-top {  
-        padding: 15px 30px;
-    } 
-}
-
-
-/*-----------------------------------------------------------------------------
-/ TÍTULO / LOGOMARCA do blog
-/----------------------------------------------------------------------------*/
-.blog-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(1.6rem, 3vw, 2.9rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    margin: 0;
-}
-
-.blog-title a {
-    color: #111827;
-    text-decoration: none;
-    position: relative;
-    display: inline-block;
-    transition: color 0.3s ease;
-}
-
-.blog-title a:hover {
-    color: #2563eb;
-}
-
-/* Efeito: Linha decorativa animada sob o texto */
-.blog-title a::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 3px;
-    bottom: -4px;
-    left: 0;
-    background-color: #2563eb;
-    
-    /* Configuração para a linha começar invisível e encolhida */
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.35s cubic-bezier(0.65, 0.05, 0.36, 1);
-}
-
-/* Quando passa o mouse, a linha desliza da esquerda para a direita */
-.blog-title a:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-}
-
-
-/*---------------------------------------------------------------------------*/
-/* Ajuste do título / logomarca para telas maiores */
-@media (min-width: 576px) { 
-    .blog-title {  
-        font-size: 1.8rem;
-    }    
-}
-
-@media (min-width: 768px) { 
-    .blog-title {  
-        font-size: 2rem;
-    } 
-}
-
-@media (min-width: 820px) { 
-    .blog-title {  
-        font-size: 2.2rem;
-    } 
-}
-
-@media (min-width: 950px) { 
-    .blog-title {  
-        font-size: clamp(2.2rem, 3vw, 2.9rem);
-    } 
+h3 {
+    font-size: clamp(1.05rem, 1vw + 0.85rem, 1.4rem);
+    color: var(--text-primary);
+    line-height: 1.3;
 }
 
 
@@ -341,221 +241,7 @@ h1 {
 }
 
 
-/*-----------------------------------------------------------------------------
-/ BURGER BUTTON para abrir menu lateral (somente mobile)
-/----------------------------------------------------------------------------*/
-.hamburger-btn {
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    padding: 8px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    width: 40px;
-    height: 31px;
-    z-index: 1001; /* Fica acima do menu lateral */
-}
 
-.hamburger-bar {
-    display: block;
-    width: 100%;
-    height: 3px;
-    background-color: #111827;
-    border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-/*---------------------------------------------------------------------------*/
-/* Classe para JS abrir o menu lateral */
-.header-top.menu-open .top-navbar {
-    right: 0;
-}
-
-/*---------------------------------------------------------------------------*/
-/* Animação do burger button virando um "X" */
-.header-top.menu-open .hamburger-btn .hamburger-bar:nth-child(1) {
-    transform: translateY(6.8px) rotate(45deg);
-}
-.header-top.menu-open .hamburger-btn .hamburger-bar:nth-child(2) {
-    opacity: 0;
-}
-.header-top.menu-open .hamburger-btn .hamburger-bar:nth-child(3) {
-    transform: translateY(-5.4px) rotate(-45deg);
-}
-
-/*---------------------------------------------------------------------------*/
-/* Animação de tremores no burger button */
-.hamburger-btn:hover {
-    animation: hamburgerBounce 0.4s ease;
-}
-@keyframes hamburgerBounce {
-    0%, 100% {
-        transform: translateX(0) rotate(0deg);
-    }
-    20% {
-        transform: translateX(-3px) rotate(-10deg);
-    }
-    40% {
-        transform: translateX(3px) rotate(6deg);
-    }
-    60% {
-        transform: translateX(-2px) rotate(-3deg);
-    }
-    80% {
-        transform: translateX(2px) rotate(2deg);
-    }
-}
-
-/*---------------------------------------------------------------------------*/
-/* Ajustes do burger button para telas maiores */
-@media (min-width: 576px) { 
-    .hamburger-btn {
-        width: 45px;
-        height: 34px;
-    }
-    .hamburger-bar {
-        height: 4px;
-    }
-    .header-top.menu-open .hamburger-btn .hamburger-bar:nth-child(1) {
-        transform: translateY(8.5px) rotate(45deg);
-    }
-}
-/* Neste ponto o burger button desaparece */
-@media (min-width: 1032px) { 
-    .hamburger-btn {
-        display: none;
-    }
-}
-
-/*-----------------------------------------------------------------------------
-/ MENU DE NAVEGAÇÃO
-/ Telas pequenas: Menu lateral (abre pelo burger button)
-/ Telas grandes: Barra de navegação superior
-/----------------------------------------------------------------------------*/
-.top-navbar {
-    position: fixed;
-    top: 0;
-    right: -100%;
-    width: 80vw;
-    height: 100vh;
-    background-color: #ffffff;
-    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.1);
-    padding: 80px 20px 30px 20px;
-    transition: right 0.35s cubic-bezier(0.77, 0, 0.175, 1);
-    z-index: 1000;
-}
-.top-navbar ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    padding: 0;
-    margin: 0;
-    gap: 1.3rem;
-    width: 100%;
-    height: 100%;
-}
-.top-navbar button {
-    font: inherit;
-    font-size: 1.03rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-}
-.top-navbar a {
-    text-decoration: none;
-    color: #111827;
-    font-size: 1.03rem;
-    font-weight: 500;
-    display: block;
-    transition: color 0.2s;
-    transition: transform 0.1s ease;
-}
-.top-navbar a:hover,
-.top-navbar button:hover {
-    color: #2563eb;
-    transform: scale(1.01);
-}
-.top-navbar a.top-navbar-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-.top-navbar svg.top-navbar-link-icon {
-    width: 18px;
-    height: 18px;
-    stroke: currentColor;
-    transition: transform 0.2s ease;
-}
-.top-navbar a:hover .top-navbar-link-icon,
-.top-navbar button:hover .top-navbar-link-icon {
-    transform: scale(1.03);
-}
-.top-navbar button .btn-articles-chevron {
-    transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform: rotate(0deg);
-}
-.top-navbar button .btn-articles-chevron.rotate-upwards {
-    transform: rotate(540deg);
-}
-
-/*---------------------------------------------------------------------------*/
-/* Ajustes para telas maiores */
-@media (min-width: 576px) { 
-    .top-navbar {
-        width: 70vw;
-        padding: 80px 30px 30px 30px;
-    }
-}
-@media (min-width: 768px) { 
-    .top-navbar {
-        width: 60vw;
-    }
-}
-@media (min-width: 820px) { 
-    .top-navbar {
-        width: 52vw;
-    }
-}
-/* A partir daqui, o menu estará sempre visível no topo da página */
-@media (min-width: 1032px) {
-    .top-navbar {
-        position: static;
-        margin-left: auto;
-        margin-right: 2rem;
-        width: auto;
-        height: auto;
-        background-color: transparent;
-        box-shadow: none;
-        padding: 0;
-        transition: none;
-    }
-    .top-navbar ul {
-        flex-direction: row;
-        justify-content: center;
-        align-items: center;
-        gap: 40px;
-        transform: translateY(3px);
-    }
-    .top-navbar ul li:nth-child(1) {
-        transform: translateY(-3px);
-    }
-}
-@media (min-width: 1200px) {
-    .top-navbar {
-        margin-right: 3rem;
-    }
-    .top-navbar ul {
-        gap: 55px;
-    }
-}
 
 /*-----------------------------------------------------------------------------
 / BOTÕES de "CRIAR CONTA" e "ENTRAR" do menu lateral
