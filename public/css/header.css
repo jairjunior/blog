@@ -1241,7 +1241,16 @@
     transition: color 0.2s ease, background-color 0.2s ease;
 }
 
+.category-navbar-list li.category-all-item {
+    height: auto;
+    border-radius: 0;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
 .category-navbar-list li.category-all-item a {
+    height: 2.8rem;
     color: var(--accent-primary);
     background-color: var(--accent-soft);
     font-weight: 550;
@@ -1296,7 +1305,7 @@
         display: none;
     }
 
-    /* Layout em duas faixas no desktop: "Todos os artigos" centralizado no topo da dock
+    /* Layout em duas faixas no desktop: "Todos os artigos" alinhado à esquerda no topo da dock
        (mantendo a ordem natural do DOM/TAB) e as categorias distribuídas logo abaixo */
     .category-navbar-list {
         flex-direction: row;
@@ -1318,6 +1327,7 @@
         justify-content: flex-start;
         border-radius: 0;
         padding-bottom: 0.65rem;
+        margin-bottom: 0;
         border-bottom: 1px solid var(--border-subtle);
     }
 
