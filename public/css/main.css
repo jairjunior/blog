@@ -1,8 +1,14 @@
-/******************************************************************************
-/******************************************************************************
-/ ESTILO DAS PARTES PRINCIPAIS DO SITE - HEADER, CORPO e FOOTER
-/******************************************************************************
-/*****************************************************************************/
+/*=============================================================================
+  ESTILOS GLOBAIS DA APLICAÇÃO — RESET, CONTAINER, MAIN, ARTIGOS E FOOTER
+  =============================================================================
+  Obs.: Todos os estilos do <header> (barra superior, gaveta mobile, dock de
+  categorias, dropdown de usuário e modal de busca) residem em header.css.
+  ===========================================================================*/
+
+
+/*=============================================================================
+  RESET, TIPOGRAFIA BASE E CONTAINER
+  ===========================================================================*/
 *,
 *::before,
 *::after {
@@ -19,22 +25,26 @@ body {
     flex-direction: column;
     min-height: 100vh;
 }
+
 .container {
     width: 100%;
     max-width: 1600px;
     margin: 0 auto;
     padding-inline: var(--spacing-container);
 }
+
 h1 {
     font-size: var(--font-title);
     color: var(--text-primary);
     line-height: 1.2;
 }
+
 h2 {
     font-size: calc(var(--font-title) * 0.75);
     color: var(--text-primary);
     line-height: 1.25;
 }
+
 h3 {
     font-size: clamp(1.05rem, 1vw + 0.85rem, 1.4rem);
     color: var(--text-primary);
@@ -42,788 +52,28 @@ h3 {
 }
 
 
-/******************************************************************************
-/ CONJUNTO DE BOTÕES do topo da página
-/*****************************************************************************/
-.top-menu-button-wrapper {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-}
-/* Ajustes para telas maiores */
-@media (min-width: 576px) { 
-    .top-menu-button-wrapper {
-        gap: 20px;
-    }
-}
-@media (min-width: 950px) { 
-    .top-menu-button-wrapper {
-        order: 3;
-        gap: 1.5rem;
-    }
-}
-
-/*-----------------------------------------------------------------------------
-/ BOTÃO DA LUPA no topo da página (abre modal de pesquisa)
-/----------------------------------------------------------------------------*/
-.top-search-btn {
-    background-color: #1f79f821;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 50%;
-    justify-content: center;
-    color: black;
-    padding: 8px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-    font-size: 1rem;
-    position: relative;
-}
-
-#topSearchBtnNoUser {
-    display: none; /* Em teleas muito pequenas esse botão não aparece. */
-}
-
-.top-search-btn-icon {
-    display: inline-block;
-    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    transform-origin: center center;
-}
-
-.top-search-btn:hover .top-search-btn-icon {
-    transform: scale(1.15);
-}
-
-/*---------------------------------------------------------------------------*/
-/* Ajustes do botão de Pesquisar para telas maiores */
-@media (min-width: 420px) { 
-    #topSearchBtnNoUser {
-        display: block;
-    }
-}
-@media (min-width: 576px) { 
-    .top-search-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 1.2rem;
-    }
-}
-@media (min-width: 950px) { 
-    .top-search-btn {
-        width: 48px;
-        height: 48px;
-        font-size: 1.4rem;
-    }
-}
-
-/*-----------------------------------------------------------------------------
-/ BOTÕES de "CRIAR CONTA" e "ENTRAR" no topo da página
-/----------------------------------------------------------------------------*/
-.top-auth-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    justify-content: center;
-    padding: 0px;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: nowrap;
-    cursor: pointer;
-    position: relative;
-    text-decoration: none;
-    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
-}
-.top-auth-btn:hover {
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
-}
-.top-auth-btn-icon {
-    width: 17px;
-    height: 17px;
-    stroke-width: 2.7px;
-}
-.top-auth-btn span {
-    display: none;
-    white-space: nowrap;
-}
-
-/*---------------------------------------------*/
-/* Botão CRIAR CONTA (top menu) */
-#topCreateAccountBtn {
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-}
-#topCreateAccountBtnIcon {
-    transform: translateY(-10px);
-    transform: translateX(0.5px);
-    transition: transform 0.2s ease;
-}
-#topCreateAccountBtn:hover {
-    background-color: #1d4ed8;
-    transform: translateY(-1px);
-}
-#topCreateAccountBtn:active {
-    transform: translateY(0);
-    box-shadow: 0 0.2rem 0.5rem rgba(36, 87, 197, 0.2);
-}
-#topCreateAccountBtn:hover svg {
-    transform: scale(1.05);
-}
-
-/*---------------------------------------------*/
-/* Botão ENTRAR (top menu) */
-#topLoginBtn {
-    background-color: transparent;
-    color: #475569;
-    border: 1px solid #cbd5e1;
-}
-#topLoginBtnIcon {
-    transform: translateX(-1.5px);
-    transition: transform 0.2s ease;
-}
-#topLoginBtn:hover {
-    background-color: #f1f5f9;
-    border-color: #94a3b88f;
-    transform: translateY(-1px);
-}
-#topLoginBtn:hover svg {
-    transform: translateX(1px);
-}
-
-/*---------------------------------------------------------------------------*/
-/* Ajustes dos botões "CRIAR CONTA" e "ENTRAR" para telas maiores */
-@media (min-width: 576px) { 
-    .top-auth-btn {
-        width: 44px;
-        height: 44px;
-    }
-    .top-auth-btn-icon {
-        width: 22px;
-        height: 22px;
-    }
-    #topCreateAccountBtn:hover .top-auth-btn-icon {
-        transform: scale(1.05);
-    }
-}
-@media (min-width: 950px) { 
-    .top-auth-btn {
-        width: 48px;
-        height: 48px;
-    }
-    .top-auth-btn-icon {
-        width: 25px;
-        height: 25px;
-        stroke-width: 2.4px;
-    }
-}
-@media (min-width: 1350px) { 
-    .top-auth-btn {
-        padding: 12px 20px;
-        gap: 10px;
-        border-radius: 8px;
-        font-size: 0.975rem;
-        font-weight: 600;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-        transition: all 0.25s ease;
-        width: auto;
-        height: 45px;
-    }
-    .top-auth-btn span {
-        display: inline;
-    }
-}
-
-
-
-
-/*-----------------------------------------------------------------------------
-/ BOTÕES de "CRIAR CONTA" e "ENTRAR" do menu lateral
-/----------------------------------------------------------------------------*/
-.mobile-menu-item {
-    width: 100%;
-    list-style: none;
-    margin: 0;
-    font-size: 1.2rem;
-}
-
-.mobile-menu-item a {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-/* BOTÃO DE CRIAR CONTA */
-.mobile-menu-item .btn-mobile-signup {
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-    margin-top: 7px;
-}
-
-.mobile-menu-item .btn-mobile-signup:hover {
-    background-color: #1d4ed8;
-    color: rgba(255, 255, 255, 0.822);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
-}
-
-/* BOTÃO DE ENTRAR */
-.mobile-menu-item .btn-mobile-login {
-    background-color: transparent;
-    color: #475569;
-    border: 1px solid #cbd5e1;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
-}
-
-.mobile-menu-item .btn-mobile-login:hover {
-    background-color: #f1f5f9;
-    color: #0f172a;
-    border-color: #94a3b8;
-}
-
-/* Estilo e animações para os ícones dos botões */
-.mobile-menu-item .btn-icon {
-    width: 18px;
-    height: 18px;
-    stroke: currentColor;
-    transition: transform 0.2s ease;
-}
-
-.mobile-menu-item .btn-mobile-signup:hover .btn-icon {
-    transform: scale(1.1);
-}
-
-.mobile-menu-item .btn-mobile-login:hover .btn-icon {
-    transform: translateX(2px);
-}
-
-/*-----------------------------------------------------------------------------
-/ CAMPO DE BUSCA dentro do menu lateral
-/----------------------------------------------------------------------------*/
-.mobile-menu-item.search-menu-item {
-    margin-top: auto;
-}
-
-.mobile-menu-item.search-menu-item span {
-    font-size: 1rem;
-    color: #00000090;
-    margin-left: 4px;
-}
-
-.mobile-menu-item .search-menu-form .search-menu-wrapper {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 5px;
-    background: #f8fafc;
-    border: 2px solid #b4b8be;
-    border-radius: 12px;
-    padding: 6px 10px 6px 6px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.mobile-menu-item .search-menu-form .search-menu-wrapper:focus-within {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
-    background: #ffffff;
-}
-
-.mobile-menu-item .search-menu-form .search-menu-input {
-    width: clamp(80%, 5vw, 90%);
-    flex-grow: 1;
-    border: none;
-    background: transparent;
-    padding: 10px 14px;
-    font-size: 1.1rem;
-    color: #0f172a;
-    outline: none;
-}
-
-.mobile-menu-item .search-menu-form input::placeholder {
-    color: #00000055;
-}
-
-/*---------------------------------------------------------------------------*/
-/* Em telas maiores, os botões e a barra de pesquisa desaparecem */
-@media (min-width: 1032px) {
-    .mobile-menu-item {
-        display: none;
-    }
-}
-
-
-/******************************************************************************
-/******************************************************************************
-/ MODAL DE PESQUISA (fullscreen)
-/******************************************************************************
-/*****************************************************************************/
-.search-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px 15px;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-    z-index: 9999;
-    overflow-y: auto;
-}
-
-.search-modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-}
-
-.search-modal-container {
-    width: 100%;
-    max-width: 1100px;
-    background: #ffffff;
-    border-radius: 16px;
-    padding: 40px 18px 30px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    position: relative;
-    transform: translateY(-20px);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.search-modal-overlay.active .search-modal-container {
-    transform: translateY(0);
-}
-
-/* Botão de Fechar */
-.search-close-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: #f1f5f9;
-    border: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 1.5rem;
-    color: #475569;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color 0.2s, color 0.2s;
-}
-
-.search-close-btn:hover {
-    background-color: #fee2e2;
-    color: #dc2626;
-}
-
-/* Formulário de Pesquisa */
-.search-modal-form {
-    margin-top: 10px;
-    margin-bottom: 30px;
-}
-
-.search-input-wrapper {
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 5px;
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 6px 10px 6px 6px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.search-input-wrapper:focus-within {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
-    background: #ffffff;
-}
-
-.search-modal-input {
-    width: clamp(80%, 5vw, 90%);
-    flex-grow: 1;
-    border: none;
-    background: transparent;
-    padding: 10px 14px;
-    font-size: 1.1rem;
-    color: #0f172a;
-    outline: none;
-}
-
-.search-modal-input::placeholder {
-    color: #94a3b8;
-}
-
-.search-submit-btn {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    background-color: #2563eb;
-    color: #ffffff;
-    border: none;
-    padding: 10px 18px;
-    height: 100%;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.search-submit-btn:hover {
-    background-color: #1d4ed8;
-}
-
-.search-submit-text {
-    display: none;
-}
-
-.search-submit-icon {
-    width: 16px;
-    height: 16px;
-}
-
-/* Grid de Colunas (Mobile-First: Empilhadas por padrão) */
-.search-columns-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-.search-column {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.search-col-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #1e293b;
-    border-bottom: 2px solid #f1f5f9;
-    padding-bottom: 6px;
-}
-
-/* Estilo das Pílulas (Mais Buscados e Tags) */
-.search-pill-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.search-pill {
-    background-color: #f1f5f9;
-    color: #334155;
-    padding: 6px 14px;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 0.15s, color 0.15s, transform 0.15s;
-}
-
-.search-pill:hover {
-    background-color: #2563eb;
-    color: #ffffff;
-    transform: translateY(-1px);
-}
-
-.tag-pill {
-    background-color: #eff6ff;
-    color: #1d4ed8;
-}
-
-.tag-pill:hover {
-    background-color: #1d4ed8;
-    color: #ffffff;
-}
-
-/* Lista de Categorias (Texto comum) */
-.search-category-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.search-category-link {
-    text-decoration: none;
-    color: #475569;
-    font-size: 0.95rem;
-    transition: color 0.15s, padding-left 0.15s;
-    display: inline-block;
-}
-
-.search-category-link:hover {
-    color: #2563eb;
-    padding-left: 6px;
-}
-
-.search-empty-text {
-    font-size: 0.875rem;
-    color: #94a3b8;
-    font-style: italic;
-}
-
-
-/*-------------------------------------------------*/
-/* Ajustes do Modal para telas maiores */
-@media (min-width: 950px) {
-    .search-modal-container {
-        padding: 60px 40px 40px;
-    }
-    .search-submit-btn {
-        padding: 10px 20px;
-    }
-    .search-submit-text {
-        display: inline;
-    }
-    .search-columns-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0;
-    }
-    .search-column {
-        padding: 0 24px;
-    }
-    .search-column:first-child {
-        padding-left: 0;
-    }
-    .search-column:last-child {
-        padding-right: 0;
-    }
-    .search-column:not(:last-child) {
-        border-right: 1px solid #e2e8f0;
-    }
-}
-
-
-/******************************************************************************
-/******************************************************************************
-/ MENU DO USUÁRIO LOGADO + DROPDOWN
-/******************************************************************************
-/*****************************************************************************/
-.user-profile-menu {
-    position: relative;
-    display: inline-block;
-}
-
-.profile-toggle-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    border-radius: 50%;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.profile-toggle-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
-}
-
-.profile-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-.profile-avatar-fallback {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 1.2rem;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/*---------------------------------------------------------------------------*/
-/* Menu Dropdown */
-.profile-dropdown {
-    position: absolute;
-    visibility: hidden;
-    opacity: 0;
-    width: 345px;
-    max-width: 92vw;
-    top: calc(100% + 17px);
-    right: -55px;
-    padding: 10px 0px;
-    background-color: #ffffff;
-    border: 1px solid #c3c8ce;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.7);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    z-index: 1000;
-}
-/* Aba triangular no topo do dropdown */
-.profile-dropdown::before {
-    content: '';
-    position: absolute;
-    top: -7px;
-    right: 67px;
-    width: 12px;
-    height: 12px;
-    background-color: #ffffff;
-    border-top: 1px solid #c3c8ce;
-    border-left: 1px solid #c3c8ce;
-    transform: rotate(45deg);
-    z-index: 1001;
-}
-/* Classe ativada via JS para mostrar o menu */
-.profile-dropdown.active {
-    opacity: 1;
-    visibility: visible;
-}
-/* Conteúdo do menu dropdown */
-.dropdown-header {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: 10px 25px;
-}
-.dropdown-header-name {
-    font-size: 1rem;
-    color: #475569;
-    word-break: normal;
-    font-weight: 600;
-}
-.dropdown-header-email {
-    font-size: 0.875rem;
-    color: #475569;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-/* Divisor de seção */
-.dropdown-divider {
-    height: 0.6px;
-    background-color: #c2c9cf81;
-    margin: 6px 0;
-}
-/* Itens de link do menu */
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
-    color: #334155;
-    text-decoration: none;
-    font-size: 1.05rem;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}
-.dropdown-item:hover {
-    background-color: #f0f1f1;
-    color: #0f172a;
-}
-/* Estilo específico para o item de Sair */
-.dropdown-item.logout-item:hover {
-    background-color: #fef2f2;
-    color: #dc2626;
-}
-.dropdown-icon {
-    font-size: 1rem;
-    line-height: 1;
-}
-
-/*---------------------------------------------------------------------------*/
-/* Menu dropdown do Usuário para telas maiores */
-@media (min-width: 576px) {
-    .profile-avatar {
-        width: 44px;
-        height: 44px;
-    }
-    .profile-avatar-fallback {
-        width: 44px;
-        height: 44px;
-    }
-    .profile-dropdown::before {
-        right: 70px;
-    }
-}
-@media (min-width: 950px) {
-    .profile-avatar {
-        width: 55px;
-        height: 55px;
-    }
-    .profile-avatar-fallback {
-        width: 50px;
-        height: 50px;
-    }
-    .profile-dropdown {
-        width: 360px;
-        right: -10px;
-    }
-    .profile-dropdown::before {
-        top: -7px;
-        right: 30px;
-        width: 12px;
-        height: 12px;
-    }
-}
-@media (min-width: 1200px) {
-    .profile-dropdown {
-        width: 400px;
-    }
-}
-
-/******************************************************************************
-/******************************************************************************
-/ MAIN
-/******************************************************************************
-/*****************************************************************************/
-main {
+/*=============================================================================
+  TRANSIÇÕES E ESTADOS DE DESFOQUE (MAIN E FOOTER)
+  ===========================================================================*/
+main,
+.site-footer {
     transition: filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: filter;
 }
-main.is-blurred {
+
+main.is-blurred,
+.site-footer.is-blurred {
     filter: blur(2px);
 }
 
 
-/******************************************************************************
-/******************************************************************************
-/ BREADCRUMB
-/******************************************************************************
-/*****************************************************************************/
+/*=============================================================================
+  BREADCRUMB
+  ===========================================================================*/
 .breadcrumb {
     margin-bottom: 20px;
     font-size: 0.9rem;
-    color: #64748b;
+    color: var(--text-muted);
 }
 
 .breadcrumb-list {
@@ -837,22 +87,23 @@ main.is-blurred {
 }
 
 .breadcrumb-item a {
-    color: #3b82f6;
+    color: var(--text-link);
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
-.breadcrumb-item a:hover {
-    color: #1d4ed8;
+.breadcrumb-item a:hover,
+.breadcrumb-item a:focus-visible {
+    color: var(--accent-primary-hover);
     text-decoration: underline;
 }
 
 .breadcrumb-separator {
-    color: #cbd5e1;
+    color: var(--border-strong);
 }
 
 .breadcrumb-item.active {
-    color: #475569;
+    color: var(--text-secondary);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -861,12 +112,9 @@ main.is-blurred {
 }
 
 
-
-/******************************************************************************
-/******************************************************************************
-/ CONTEÚDO PRINCIPAL (MAIN)
-/******************************************************************************
-/*****************************************************************************/
+/*=============================================================================
+  CONTEÚDO PRINCIPAL E GRADE DE ARTIGOS
+  ===========================================================================*/
 .main-content {
     flex: 1;
     padding-bottom: 50px;
@@ -875,7 +123,7 @@ main.is-blurred {
 .articles-section h2 {
     font-size: 1.5rem;
     margin-bottom: 25px;
-    color: #1f2937;
+    color: var(--text-primary);
 }
 
 .articles-grid {
@@ -889,18 +137,20 @@ main.is-blurred {
 }
 
 .article-card {
-    background: #ffffff;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     display: flex;
     flex-direction: column;
 }
 
 .article-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-default);
 }
 
 .article-cover {
@@ -918,7 +168,7 @@ main.is-blurred {
 
 .article-date {
     font-size: 0.85rem;
-    color: #6b7280;
+    color: var(--text-muted);
     margin-bottom: 8px;
 }
 
@@ -929,54 +179,60 @@ main.is-blurred {
 
 .article-info h3 a {
     text-decoration: none;
-    color: #111827;
-    transition: color 0.2s;
+    color: var(--text-primary);
+    transition: color 0.2s ease;
 }
 
-.article-info h3 a:hover {
-    color: #2563eb;
+.article-info h3 a:hover,
+.article-info h3 a:focus-visible {
+    color: var(--accent-primary);
 }
 
 .article-summary {
     font-size: 0.95rem;
-    color: #4b5563;
+    color: var(--text-secondary);
     margin-bottom: 20px;
     flex: 1;
 }
 
 .read-more {
     text-decoration: none;
-    color: #2563eb;
+    color: var(--text-link);
     font-weight: 600;
-    font-size: 1.0rem;
+    font-size: 1rem;
     align-self: flex-start;
+    transition: color 0.2s ease;
 }
 
-.read-more:hover {
+.read-more:hover,
+.read-more:focus-visible {
+    color: var(--accent-primary-hover);
     text-decoration: underline;
 }
 
 .article-author {
     font-size: 0.9rem;
+    color: var(--text-muted);
 }
 
 .no-articles {
-    color: #6b7280;
+    color: var(--text-muted);
     grid-column: 1 / -1;
     text-align: center;
     padding: 40px;
 }
 
 /*---------------------------------------------------------------------------*/
-/* Ajuste para telas maiores */
-@media (min-width: 768px) { 
+/* Ajustes da grade de artigos para telas maiores */
+@media (min-width: 768px) {
     .articles-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr); 
+        grid-template-columns: repeat(2, 1fr);
         gap: 40px 3%;
         align-items: stretch;
     }
 }
+
 @media (min-width: 1200px) {
     .articles-grid {
         grid-template-columns: repeat(3, 1fr);
@@ -985,14 +241,13 @@ main.is-blurred {
 }
 
 
-/******************************************************************************
-/******************************************************************************
-/ RODAPÉ (FOOTER)
-/******************************************************************************
-/*****************************************************************************/
+/*=============================================================================
+  RODAPÉ (FOOTER)
+  ===========================================================================*/
 .site-footer {
-    background-color: #1f2937;
-    color: #9ca3af;
+    background-color: var(--surface-subtle);
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-muted);
     padding: 25px 0;
     margin-top: auto;
 }
@@ -1012,21 +267,33 @@ main.is-blurred {
 }
 
 .footer-links a {
-    color: #9ca3af;
+    color: var(--text-secondary);
     text-decoration: none;
-    transition: color 0.2s;
+    transition: color 0.2s ease;
 }
 
-.footer-links a:hover {
-    color: #ffffff;
+.footer-links a:hover,
+.footer-links a:focus-visible {
+    color: var(--accent-primary);
 }
 
 
-/******************************************************************************
-/******************************************************************************
-/ CLASSES AUXILIARES
-/******************************************************************************
-/*****************************************************************************/
-body.modal-open {
+/*=============================================================================
+  CLASSES UTILITÁRIAS E ACESSIBILIDADE
+  ===========================================================================*/
+body.modal-open,
+body.drawer-open {
     overflow: hidden;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }

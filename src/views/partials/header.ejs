@@ -1,9 +1,29 @@
+<%
+    // Lista padrão de categorias (fallback caso locals.siteCategories não seja fornecida pelo middleware)
+    const defaultCategories = [
+        { slug: 'engenharia-de-software', name: 'Engenharia de Software' },
+        { slug: 'ciberseguranca', name: 'Cibersegurança' },
+        { slug: 'infra-e-cloud', name: 'Infra & Cloud' },
+        { slug: 'inteligencia-artificial', name: 'Inteligência Artificial' },
+        { slug: 'devsecops-e-observabilidade', name: 'DevSecOps e Observabilidade' }
+    ];
+    const headerCategories = (typeof siteCategories !== 'undefined' && Array.isArray(siteCategories) && siteCategories.length > 0)
+        ? siteCategories
+        : defaultCategories;
+
+    const safeUser = (typeof user !== 'undefined' && user) ? user : null;
+    const safeCurrentPath = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
+    const safeCurrentUrl = (typeof currentUrl !== 'undefined' && currentUrl) ? currentUrl : '/';
+    const safeIsHomePage = (typeof isHomePage !== 'undefined' && isHomePage);
+    const loginRedirectUrl = `/login?redirectTo=${encodeURIComponent(safeCurrentUrl)}`;
+%>
+
     <header class="site-header">
-        
+
         <%# Banner persistente para usuário logado que ainda não verificou o e-mail %>
-        <% if (typeof user !== 'undefined' && user && user.isVerified === false) { %>
-            <div class="container banner-email-verification" role="status">
-                <div class="banner-email-verification-content">
+        <% if (safeUser && safeUser.isVerified === false) { %>
+            <div class="banner-email-verification" role="status" data-drawer-inert-target>
+                <div class="container banner-email-verification-content">
                     <p class="banner-email-verification-text">
                         <svg 
                             class="banner-email-verification-icon" 
@@ -22,7 +42,7 @@
                             <line x1="12" y1="16" x2="12.01" y2="16"></line>
                         </svg>
                         <span>
-                            Sua conta ainda não foi ativada. Verifique o e-mail enviado para <strong><%= user.email %></strong> para curtir artigos, comentar e acessar todos os recursos.
+                            Sua conta ainda não foi ativada. Verifique o e-mail enviado para <strong><%= safeUser.email %></strong> para curtir artigos, comentar e acessar todos os recursos.
                         </span>
                     </p>
                     <a href="/informacoes-para-verificar-conta" class="btn-banner-email-verification">
@@ -32,375 +52,451 @@
             </div>
         <% } %>
 
-        <%# Barra de navegação superior %>
-        <div class="container header-top">
-            
 
-            <%# Nome / Logomarca do site %>
-            <div class="brand-title">
-                <a
-                    href="/"
-                    <% if (isHomePage) { %>aria-current="page"<% } else { %>title="Voltar para a Página Principal"<% } %>
-                >
-                    outOfBounds
-                </a>
-            </div>
+        <%# Barra de navegação superior (full-width para cobrir a dock retrátil atrás dela) %>
+        <div class="header-top-bar">
+            <div class="container header-top">
 
-
-            <%# Menu Principal (em mobile aparece na lateral) %>
-            <nav id="mainNavBar" class="main-navbar">
-                <ul>
-                    <%# Links para Artigos, Sobre, Contato, Newsletter %>
-                    <li>
-                        <button id="articlesToggleButton" aria-expanded="false" aria-controls="">
-                            <svg 
-                                class="main-navbar-item-icon" 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                viewBox="0 0 24 24" 
-                                fill="none" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true" 
-						        focusable="false"
-                            >
-                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                            </svg>
-                            <span>Artigos</span>
-                            <svg
-                                class="main-navbar-button-chevron"
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                                focusable="false"
-                            >
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </button>
-                    </li>
-                    <li>
-                        <a href="/sobre" class="main-navbar-link">
-                            <svg 
-                                class="main-navbar-item-icon" 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                viewBox="0 0 24 24" 
-                                fill="none" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true" 
-						        focusable="false"
-                            >
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="12" y1="16" x2="12" y2="12"></line>
-                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                            </svg>
-                            <span>Sobre</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/contato" class="main-navbar-link">
-                            <svg 
-                                class="main-navbar-item-icon" 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                viewBox="0 0 24 24" 
-                                fill="none" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true" 
-						        focusable="false"
-                            >
-                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                <polyline points="22,6 12,13 2,6"></polyline>
-                            </svg>
-                            <span>Contato</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" class="main-navbar-link">
-                            <svg 
-                                class="main-navbar-item-icon" 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                viewBox="0 0 24 24" 
-                                fill="none" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true" 
-						        focusable="false"
-                            >
-                                <path d="M4 11a9 9 0 0 1 9 9"></path>
-                                <path d="M4 4a16 16 0 0 1 16 16"></path>
-                                <circle cx="5" cy="19" r="1"></circle>
-                            </svg>
-                            <span>Newsletter</span>
-                        </a>
-                    </li>
-
-                    <%# Botões de "Criar Conta" e "Entrar" (visível apenas em mobile para usuários não logados / não cadastrados) %>
-                    <% if (!(typeof user !== 'undefined' && user)) { %>
-                        <li class="mobile-menu-item">
-                            <a class="btn-mobile-signup" 
-                                href="/cadastrar"
-                                title="Criar Conta">
-                                <svg 
-                                    class="btn-icon" 
-                                    xmlns="http://www.w3.org/2000/svg" 
-                                    viewBox="0 0 24 24" 
-                                    fill="none" 
-                                    stroke="currentColor" 
-                                    stroke-width="2" 
-                                    stroke-linecap="round" 
-                                    stroke-linejoin="round" 
-                                    aria-hidden="true" 
-						            focusable="false"
-                                >
-                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="8.5" cy="7" r="4"></circle>
-                                    <line x1="20" y1="8" x2="20" y2="14"></line>
-                                    <line x1="23" y1="11" x2="17" y2="11"></line>
-                                </svg>
-                                Criar Conta
-                            </a>
-                        </li>
-                        <li class="mobile-menu-item">
-                            <a 
-                                class="btn-mobile-login"
-                                href="/login?redirectTo=<%= encodeURIComponent((typeof currentUrl !== 'undefined' && currentUrl) ? currentUrl : '/') %>"
-                                title="Entrar">
-                                <svg 
-                                    class="btn-icon" 
-                                    xmlns="http://www.w3.org/2000/svg" 
-                                    viewBox="0 0 24 24" 
-                                    fill="none" 
-                                    stroke="currentColor" 
-                                    stroke-width="2" 
-                                    stroke-linecap="round" 
-                                    stroke-linejoin="round" 
-                                    aria-hidden="true" 
-						            focusable="false"
-                                >
-                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                                    <polyline points="10 17 15 12 10 7"></polyline>
-                                    <line x1="15" y1="12" x2="3" y2="12"></line>
-                                </svg>
-                                Entrar
-                            </a>
-                        </li>
-                    <% } %>
-
-                    <%# Barra de pesquisa do menu lateral (visível apenas em mobile) %>
-                    <li class="mobile-menu-item search-menu-item">
-                        <span>ou então:</span>
-                        <form action="/search" method="GET" class="search-menu-form" id="menuSearchForm">
-                            <div class="search-menu-wrapper">
-                                <input 
-                                    type="text" 
-                                    name="q" 
-                                    id="menuSearchInput" 
-                                    class="search-menu-input" 
-                                    placeholder="Pesquise aqui" 
-                                    autocomplete="off" 
-                                    required
-                                >
-                            </div>
-                        </form>
-                    </li>
-
-                </ul>
-            </nav>
-
-
-
-
-
-
-            <%# Conjunto de botões (Lupa, Criar Conta, Entrar, Burger) %>
-            <div class="top-menu-button-wrapper">
-
-                <%# USUÁRIO LOGADO %>
-                <% if (typeof user !== 'undefined' && user) { %>
-                    
-                    <%# Botão da Lupa  %>
-                    <button 
-                        id="topSearchBtnLoggedUser" 
-                        class="top-search-btn" 
-                        title="Pesquisar" 
-                        data-drawer-inert-target
+                <%# Nome / Logomarca do site %>
+                <div class="brand-title" data-drawer-inert-target>
+                    <a
+                        href="/"
+                        <% if (safeIsHomePage) { %>aria-current="page"<% } else { %>title="Voltar para a Página Principal" aria-label="outOfBounds — Voltar para a página principal"<% } %>
                     >
-                            <span class="top-search-btn-icon">&#x1F50D;</span>
-                    </button>
+                        outOfBounds
+                    </a>
+                </div>
 
-                    <%# Foto de perfil redonda %>
-                    <div id="userMenuContainer" class="user-profile-menu">
+
+                <%# Menu Principal (em mobile < 1032px abre como gaveta lateral; no desktop >= 1032px fica no topo) %>
+                <nav id="mainNavBar" class="main-navbar" aria-label="Navegação principal">
+                    <ul class="main-navbar-list">
+                        <%# Botão Artigos (no mobile abre sub-menu acordeão; no desktop faz toggle da categoryDock) %>
+                        <li class="main-navbar-item main-navbar-articles-item">
+                            <button
+                                type="button"
+                                id="articlesToggleButton"
+                                class="main-navbar-toggle"
+                                aria-expanded="false"
+                                aria-controls="categoryNavbar"
+                            >
+                                <svg 
+                                    class="main-navbar-item-icon" 
+                                    xmlns="http://www.w3.org/2000/svg" 
+                                    viewBox="0 0 24 24" 
+                                    fill="none" 
+                                    stroke="currentColor" 
+                                    stroke-width="2" 
+                                    stroke-linecap="round" 
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+                                    focusable="false"
+                                >
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
+                                <span>Artigos</span>
+                                <svg
+                                    class="main-navbar-button-chevron"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="20"
+                                    height="20"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+
+                            <%# Sub-menu acordeão de categorias (visível apenas dentro da gaveta mobile) %>
+                            <ul id="mobileArticlesSubmenu" class="mobile-articles-submenu" aria-label="Categorias de artigos" hidden>
+                                <li>
+                                    <a href="/artigos" class="mobile-submenu-link">Todos os artigos</a>
+                                </li>
+                                <% headerCategories.forEach(cat => { %>
+                                    <li>
+                                        <a href="/artigos/<%= cat.slug %>" class="mobile-submenu-link"><%= cat.name %></a>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        </li>
+
+                        <li class="main-navbar-item">
+                            <a
+                                href="/sobre"
+                                class="main-navbar-link"
+                                <% if (safeCurrentPath === '/sobre') { %>aria-current="page"<% } %>
+                            >
+                                <svg 
+                                    class="main-navbar-item-icon" 
+                                    xmlns="http://www.w3.org/2000/svg" 
+                                    viewBox="0 0 24 24" 
+                                    fill="none" 
+                                    stroke="currentColor" 
+                                    stroke-width="2" 
+                                    stroke-linecap="round" 
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+                                    focusable="false"
+                                >
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                </svg>
+                                <span>Sobre</span>
+                            </a>
+                        </li>
+
+                        <li class="main-navbar-item">
+                            <a
+                                href="/contato"
+                                class="main-navbar-link"
+                                <% if (safeCurrentPath === '/contato') { %>aria-current="page"<% } %>
+                            >
+                                <svg 
+                                    class="main-navbar-item-icon" 
+                                    xmlns="http://www.w3.org/2000/svg" 
+                                    viewBox="0 0 24 24" 
+                                    fill="none" 
+                                    stroke="currentColor" 
+                                    stroke-width="2" 
+                                    stroke-linecap="round" 
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+                                    focusable="false"
+                                >
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                                <span>Contato</span>
+                            </a>
+                        </li>
+
+                        <%# Link provisório de Newsletter (a implementar rota dedicada futuramente) %>
+                        <li class="main-navbar-item">
+                            <a href="#" class="main-navbar-link">
+                                <svg 
+                                    class="main-navbar-item-icon" 
+                                    xmlns="http://www.w3.org/2000/svg" 
+                                    viewBox="0 0 24 24" 
+                                    fill="none" 
+                                    stroke="currentColor" 
+                                    stroke-width="2" 
+                                    stroke-linecap="round" 
+                                    stroke-linejoin="round" 
+                                    aria-hidden="true" 
+                                    focusable="false"
+                                >
+                                    <path d="M4 11a9 9 0 0 1 9 9"></path>
+                                    <path d="M4 4a16 16 0 0 1 16 16"></path>
+                                    <circle cx="5" cy="19" r="1"></circle>
+                                </svg>
+                                <span>Newsletter</span>
+                            </a>
+                        </li>
+
+                        <%# Botões de "Criar Conta" e "Entrar" (visíveis apenas na gaveta mobile para visitantes não logados) %>
+                        <% if (!safeUser) { %>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-signup" href="/cadastrar" title="Criar Conta">
+                                    <svg 
+                                        class="btn-icon" 
+                                        xmlns="http://www.w3.org/2000/svg" 
+                                        viewBox="0 0 24 24" 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        stroke-width="2" 
+                                        stroke-linecap="round" 
+                                        stroke-linejoin="round" 
+                                        aria-hidden="true" 
+                                        focusable="false"
+                                    >
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="8.5" cy="7" r="4"></circle>
+                                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                                    </svg>
+                                    <span>Criar Conta</span>
+                                </a>
+                            </li>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-login" href="<%= loginRedirectUrl %>" title="Entrar">
+                                    <svg 
+                                        class="btn-icon" 
+                                        xmlns="http://www.w3.org/2000/svg" 
+                                        viewBox="0 0 24 24" 
+                                        fill="none" 
+                                        stroke="currentColor" 
+                                        stroke-width="2" 
+                                        stroke-linecap="round" 
+                                        stroke-linejoin="round" 
+                                        aria-hidden="true" 
+                                        focusable="false"
+                                    >
+                                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                        <polyline points="10 17 15 12 10 7"></polyline>
+                                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                                    </svg>
+                                    <span>Entrar</span>
+                                </a>
+                            </li>
+                        <% } %>
+
+                        <%# Barra de pesquisa da gaveta lateral (visível apenas em mobile) %>
+                        <li class="mobile-menu-item search-menu-item">
+                            <span class="search-menu-hint">ou então:</span>
+                            <form action="/artigos/busca" method="GET" class="search-menu-form" id="menuSearchForm" role="search">
+                                <label for="menuSearchInput" class="sr-only">Pesquisar artigos no site</label>
+                                <div class="search-menu-wrapper">
+                                    <input 
+                                        type="search" 
+                                        name="q" 
+                                        id="menuSearchInput" 
+                                        class="search-menu-input" 
+                                        placeholder="Pesquise aqui" 
+                                        autocomplete="off" 
+                                        required
+                                    >
+                                </div>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+
+
+                <%# Conjunto de botões de ações no topo (Lupa, Conta/Login, Burger) %>
+                <div class="top-menu-button-wrapper">
+
+                    <%# USUÁRIO LOGADO %>
+                    <% if (safeUser) { %>
+
+                        <%# Botão da Lupa %>
                         <button 
-                            id="profileToggleBtn" 
-                            class="profile-toggle-btn" 
-                            title="Menu do usuário" 
-                            aria-label="Menu do usuário" 
-                            aria-expanded="false" 
-                            aria-controls="profileDropdown" 
+                            type="button"
+                            id="topSearchBtnLoggedUser" 
+                            class="top-search-btn" 
+                            title="Pesquisar em todo o site"
+                            aria-label="Pesquisar em todo o site"
+                            aria-expanded="false"
+                            aria-controls="searchModal"
                             data-drawer-inert-target
                         >
-                            <% if (user.avatarUrl) { %>
-                                <img src="/img/profiles/<%= user.avatarUrl %>" alt="Foto de perfil para <%= user.firstName %>" class="profile-avatar">
-                            <% } else { %>
-                                <div class="profile-avatar-fallback">
-                                    <%= user.firstName ? user.firstName.charAt(0).toUpperCase() : 'U' %>
-                                </div>
-                            <% } %>
+                            <svg 
+                                class="top-search-btn-icon" 
+                                xmlns="http://www.w3.org/2000/svg" 
+                                viewBox="0 0 24 24" 
+                                fill="none" 
+                                stroke="currentColor" 
+                                stroke-width="2.2" 
+                                stroke-linecap="round" 
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+                                focusable="false"
+                            >
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
                         </button>
 
-                        <%# Menu Dropdown %>
-                        <div id="profileDropdown" class="profile-dropdown">
-                            <div class="dropdown-header">
-                                <span class="dropdown-header-name"><%= user.firstName %> <%= user.lastName %></span>
-                                <span class="dropdown-header-email"><%= user.email %></span>
+                        <%# Avatar e Menu Dropdown do Usuário %>
+                        <div id="userMenuContainer" class="user-profile-menu">
+                            <button 
+                                type="button"
+                                id="profileToggleBtn" 
+                                class="profile-toggle-btn" 
+                                title="Menu do usuário" 
+                                aria-label="Menu do usuário" 
+                                aria-haspopup="menu"
+                                aria-expanded="false" 
+                                aria-controls="profileDropdown" 
+                                data-drawer-inert-target
+                            >
+                                <% if (safeUser.avatarUrl) { %>
+                                    <img src="/img/profiles/<%= safeUser.avatarUrl %>" alt="Foto de perfil de <%= safeUser.firstName %>" class="profile-avatar">
+                                <% } else { %>
+                                    <div class="profile-avatar-fallback" aria-hidden="true">
+                                        <%= safeUser.firstName ? safeUser.firstName.charAt(0).toUpperCase() : 'U' %>
+                                    </div>
+                                <% } %>
+                            </button>
+
+                            <%# Menu Dropdown (itens internos são placeholders para futuras rotas da área do leitor) %>
+                            <div id="profileDropdown" class="profile-dropdown" role="menu" aria-label="Opções da conta">
+                                <div class="dropdown-header">
+                                    <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
+                                    <span class="dropdown-header-email"><%= safeUser.email %></span>
+                                </div>
+                                <div class="dropdown-divider" role="separator"></div>
+                                <a href="/conta/informacoes" class="dropdown-item" role="menuitem">
+                                    <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="12" cy="7" r="4"></circle>
+                                    </svg>
+                                    <span>Informações da conta</span>
+                                </a>
+                                <a href="/conta/artigos-salvos" class="dropdown-item" role="menuitem">
+                                    <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    <span>Artigos salvos</span>
+                                </a>
+                                <a href="/conta/comentarios" class="dropdown-item" role="menuitem">
+                                    <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    <span>Meus comentários</span>
+                                </a>
+                                <div class="dropdown-divider" role="separator"></div>
+                                <a href="/api/auth/logout" class="dropdown-item logout-item" role="menuitem">
+                                    <svg class="dropdown-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                        <polyline points="16 17 21 12 16 7"></polyline>
+                                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                                    </svg>
+                                    <span>Sair</span>
+                                </a>
                             </div>
-                            <div class="dropdown-divider"></div>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <a href="/conta/informacoes" class="dropdown-item">
-                                <span class="dropdown-icon">⚙️</span>
-                                <span>Informações da conta</span>
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <a href="/api/auth/logout" class="dropdown-item logout-item">
-                                <span class="dropdown-icon">🚪</span>
-                                <span>Sair</span>
-                            </a>
                         </div>
-                    </div>
-                
-                <%# USUÁRIO NÃO LOGADO %>
-                <% } else { %>
-                    <%# Botão da Lupa  %>
+
+                    <%# USUÁRIO NÃO LOGADO %>
+                    <% } else { %>
+                        <%# Botão da Lupa %>
+                        <button 
+                            type="button"
+                            id="topSearchBtnNoUser" 
+                            class="top-search-btn" 
+                            title="Pesquisar em todo o site" 
+                            aria-label="Pesquisar em todo o site" 
+                            aria-expanded="false"
+                            aria-controls="searchModal"
+                            data-drawer-inert-target
+                        >
+                            <svg 
+                                class="top-search-btn-icon" 
+                                xmlns="http://www.w3.org/2000/svg" 
+                                viewBox="0 0 24 24" 
+                                fill="none" 
+                                stroke="currentColor" 
+                                stroke-width="2.2" 
+                                stroke-linecap="round" 
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+                                focusable="false"
+                            >
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+
+                        <%# Botão de Criar Conta %>
+                        <a 
+                            id="topCreateAccountBtn" 
+                            class="top-auth-btn" 
+                            href="/cadastrar" 
+                            title="Criar conta gratuitamente" 
+                            aria-label="Criar conta gratuitamente" 
+                            data-drawer-inert-target
+                        >
+                            <svg 
+                                id="topCreateAccountBtnIcon" 
+                                class="top-auth-btn-icon" 
+                                xmlns="http://www.w3.org/2000/svg" 
+                                viewBox="0 0 24 24" 
+                                fill="none" 
+                                stroke="currentColor" 
+                                stroke-width="2" 
+                                stroke-linecap="round" 
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+                                focusable="false"
+                            >
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <line x1="20" y1="8" x2="20" y2="14"></line>
+                                <line x1="23" y1="11" x2="17" y2="11"></line>
+                            </svg>
+                            <span>Criar Conta</span>
+                        </a>
+                        
+                        <%# Botão de Login %>
+                        <a 
+                            id="topLoginBtn" 
+                            class="top-auth-btn" 
+                            href="<%= loginRedirectUrl %>" 
+                            title="Entrar" 
+                            aria-label="Entrar" 
+                            data-drawer-inert-target
+                        >
+                            <svg 
+                                id="topLoginBtnIcon" 
+                                class="top-auth-btn-icon" 
+                                xmlns="http://www.w3.org/2000/svg" 
+                                viewBox="0 0 24 24" 
+                                fill="none" 
+                                stroke="currentColor" 
+                                stroke-width="2" 
+                                stroke-linecap="round" 
+                                stroke-linejoin="round" 
+                                aria-hidden="true" 
+                                focusable="false"
+                            >
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                <polyline points="10 17 15 12 10 7"></polyline>
+                                <line x1="15" y1="12" x2="3" y2="12"></line>
+                            </svg>
+                            <span>Entrar</span>
+                        </a>
+                    <% } %>
+
+                    <%# Botão Hamburger (visível apenas em mobile < 1032px; não recebe data-drawer-inert-target pois fecha a gaveta) %>
                     <button 
-                        id="topSearchBtnNoUser" 
-                        class="top-search-btn" 
-                        title="Pesquisar" 
-                        aria-label="Pesquisar em todo o site" 
-                        data-drawer-inert-target
+                        type="button"
+                        id="burgerButton" 
+                        class="btn-hamburger" 
+                        aria-label="Abrir menu principal" 
+                        aria-expanded="false" 
+                        aria-controls="mainNavBar"
+                        title="Abrir menu principal"
                     >
-                            <span class="top-search-btn-icon">&#x1F50D;</span>
+                        <span class="hamburger-bar" aria-hidden="true"></span>
+                        <span class="hamburger-bar" aria-hidden="true"></span>
+                        <span class="hamburger-bar" aria-hidden="true"></span>
                     </button>
 
-                    <%#  Botão de Criar Conta %>
-                    <a 
-                        id="topCreateAccountBtn" 
-                        class="top-auth-btn" 
-                        href="/cadastrar" 
-                        title="Criar conta gratuitamente" 
-                        aria-label="Criar conta gratuitamente" 
-                        data-drawer-inert-target
-                    >
-                        <svg 
-                            id="topCreateAccountBtnIcon" 
-                            class="top-auth-btn-icon" 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            viewBox="0 0 24 24" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            stroke-width="2" 
-                            stroke-linecap="round" 
-                            stroke-linejoin="round"
-                            aria-hidden="true" 
-						    focusable="false"
-                        >
-                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="8.5" cy="7" r="4"></circle>
-                            <line x1="20" y1="8" x2="20" y2="14"></line>
-                            <line x1="23" y1="11" x2="17" y2="11"></line>
-                        </svg>
-                        <span>Criar Conta</span>
-                    </a>
-                    
-                    <%# Botão de Login  %>
-                    <a 
-                        id="topLoginBtn" 
-                        class="top-auth-btn" 
-                        href="/login?redirectTo=<%= encodeURIComponent((typeof currentUrl !== 'undefined' && currentUrl) ? currentUrl : '/') %>" 
-                        title="Entrar" 
-                        aria-label="Entrar" 
-                        data-drawer-inert-target
-                    >
-                        <svg 
-                            id="topLoginBtnIcon" 
-                            class="top-auth-btn-icon" 
-                            xmlns="http://www.w3.org/2000/svg" 
-                            viewBox="0 0 24 24" 
-                            fill="none" 
-                            stroke="currentColor" 
-                            stroke-width="2" 
-                            stroke-linecap="round" 
-                            stroke-linejoin="round"
-                            aria-hidden="true" 
-						    focusable="false"
-                        >
-                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                            <polyline points="10 17 15 12 10 7"></polyline>
-                            <line x1="15" y1="12" x2="3" y2="12"></line>
-                        </svg>
-                        <span>Entrar</span>
-                    </a>
-                <% } %>
-    
-                <%# Botão Hamburger (visível apenas em mobile) %>
-                <button id="burgerButton" class="btn-hamburger" aria-label="Abrir menu principal" aria-expanded="false" title="Menu principal">
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                </button>
-
+                </div>
             </div>
         </div>
 
 
-        <%# Menu Retrátil de Categorias (sobreposto) + Aba Grudada na Base da Nav %>
-        <div class="category-dock" id="categoryDock">
+        <%# Dock Retrátil de Categorias (escondida sob a header-top-bar; no mobile exibe a aba senoidal; no desktop é aberta pelo botão Artigos) %>
+        <div class="category-dock" id="categoryDock" data-drawer-inert-target>
             <nav class="category-navbar" id="categoryNavbar" aria-label="Categorias do site">
-                <div class="container">
+                <div class="container category-navbar-content" id="categoryNavbarContent">
                     <ul>
-                        <!-- <li><a href="/">Home</a></li> -->
-                        <li><a href="/artigos/engenharia-de-software">Engenharia de Software</a></li>
-                        <li><a href="/artigos/ciberseguranca">Cibersegurança</a></li>
-                        <li><a href="/artigos/infra-e-cloud">Infra &amp; Cloud</a></li>
-                        <li><a href="/artigos/inteligencia-artificial">Inteligência Artificial</a></li>
-                        <li><a href="/artigos/devsecops-e-observabilidade">DevSecOps e Observabilidade</a></li>
+                        <% headerCategories.forEach(cat => { %>
+                            <li><a href="/artigos/<%= cat.slug %>"><%= cat.name %></a></li>
+                        <% }) %>
                     </ul>
                 </div>
 
-                <div class="btn-category-tab-opener-wrapper">
+                <%# Aba senoidal grudada na base da barra (visível apenas em telas < 1032px) %>
+                <div class="category-tab-wrapper">
                     <button
                         type="button"
                         id="categoryToggleBtn"
-                        class="btn-category-tab-opener"
+                        class="category-tab-btn"
                         aria-expanded="false"
                         aria-controls="categoryNavbar"
                         aria-label="Abrir menu de categorias"
                         title="Abrir menu de categorias" 
-                        data-drawer-inert-target
                     >
-                        <%# Fundo em curva senoidal suave integrado à borda inferior da nav %>
+                        <%# Fundo em curva senoidal suave (usa currentColor para responder automaticamente aos tokens de tema) %>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             class="category-tab-bg"
@@ -412,14 +508,14 @@
                         >
                             <path
                                 d="M 0 0 L 220 0 C 174 0, 154 50, 110 50 C 66 50, 46 0, 0 0 Z"
-                                fill="#ffffff"
+                                fill="currentColor"
                             />
                         </svg>
 
-                        <%# Duplo chevron/carrot que oscila na vertical e inverte ao abrir %>
+                        <%# Duplo chevron que oscila na vertical e gira 180deg ao abrir %>
                         <span class="category-tab-oscillator" aria-hidden="true">
                             <svg
-                                class="category-double-carrot"
+                                class="category-tab-chevron"
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="20"
                                 height="20"
@@ -429,6 +525,7 @@
                                 stroke-width="3"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
+                                aria-hidden="true"
                                 focusable="false"
                             >
                                 <polyline points="6 5 12 11 18 5"></polyline>
@@ -442,21 +539,35 @@
 
 
         <%# Modal de Busca Global %>
-        <div class="search-modal-overlay" id="searchModal" aria-hidden="true">
+        <div
+            class="search-modal-overlay"
+            id="searchModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="searchModalTitle"
+            aria-hidden="true"
+        >
             <div class="search-modal-container">
                 <%# Botão de Fechar o Modal %>
-                <button class="search-close-btn" id="searchCloseBtn" aria-label="Fechar busca">&times;</button>
+                <button
+                    type="button"
+                    class="search-close-btn"
+                    id="searchCloseBtn"
+                    aria-label="Fechar janela de busca"
+                    title="Fechar busca"
+                >&times;</button>
 
                 <%# Formulário e Campo de Pesquisa %>
-                <h3>Buscar em todo o site:</h3>
-                <form action="/search" method="GET" class="search-modal-form" id="searchModalForm">
+                <h2 id="searchModalTitle" class="search-modal-title">Buscar em todo o site:</h2>
+                <form action="/artigos/busca" method="GET" class="search-modal-form" id="searchModalForm" role="search">
+                    <label for="searchModalInput" class="sr-only">Digite o que deseja buscar no site</label>
                     <div class="search-input-wrapper">
                         <input 
-                            type="text" 
+                            type="search" 
                             name="q" 
                             id="searchModalInput" 
                             class="search-modal-input" 
-                            placeholder="" 
+                            placeholder="Digite um tema, tecnologia ou palavra-chave..." 
                             autocomplete="off" 
                             required
                         >
@@ -471,6 +582,8 @@
                                 stroke-width="2.5" 
                                 stroke-linecap="round" 
                                 stroke-linejoin="round"
+                                aria-hidden="true"
+                                focusable="false"
                             >
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -513,19 +626,11 @@
                     <div class="search-column">
                         <h3 class="search-col-title">Categorias</h3>
                         <ul class="search-category-list">
-                            <% if (locals.siteCategories && siteCategories.length > 0) { %>
-                                <% siteCategories.forEach(cat => { %>
-                                    <li>
-                                        <a href="/artigos/<%= cat.slug %>" class="search-category-link"><%= cat.name %></a>
-                                    </li>
-                                <% }) %>
-                            <% } else { %>
-                                <li><a href="/artigos/engenharia-de-software" class="search-category-link">Engenharia de Software</a></li>
-                                <li><a href="/artigos/ciberseguranca" class="search-category-link">Cibersegurança</a></li>
-                                <li><a href="/artigos/infra-e-cloud" class="search-category-link">Infra & Cloud</a></li>
-                                <li><a href="/artigos/inteligencia-artificial" class="search-category-link">Inteligência Artificial</a></li>
-                                <li><a href="/artigos/devsecops-e-observabilidade" class="search-category-link">DevSecOps e Observabilidade</a></li>
-                            <% } %>
+                            <% headerCategories.forEach(cat => { %>
+                                <li>
+                                    <a href="/artigos/<%= cat.slug %>" class="search-category-link"><%= cat.name %></a>
+                                </li>
+                            <% }) %>
                         </ul>
                     </div>
                 </div>
