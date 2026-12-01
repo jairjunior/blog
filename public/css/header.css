@@ -1243,8 +1243,8 @@
 
 .category-navbar-list li.category-all-item a {
     color: var(--accent-primary);
-    font-weight: 600;
     background-color: var(--accent-soft);
+    font-weight: 550;
 }
 
 .category-all-arrow {
@@ -1315,7 +1315,7 @@
         flex: 0 0 100%;
         height: auto;
         display: flex;
-        justify-content: center;
+        justify-content: flex-start;
         border-radius: 0;
         padding-bottom: 0.65rem;
         border-bottom: 1px solid var(--border-subtle);
