@@ -7,12 +7,27 @@ document.addEventListener("DOMContentLoaded", () => {
     const burgerButton = document.getElementById('burgerButton');
     const articlesToggleButton = document.getElementById('articlesToggleButton');
     const inertTargets = document.querySelectorAll('[data-drawer-inert-target]');
-    const isDesktop = window.matchMedia(`(min-width: 1032px)`).matches;
+    const desktopMediaQuery = window.matchMedia(`(min-width: 1032px)`);
 
     if (!mainNavBar || !burgerButton || inertTargets.length === 0) return
 
+    // Função que altera o estado dos botões caso o viewport
+    const syncInertWithViewport = () => {
+        const isDesktop = desktopMediaQuery.matches;
+        const isMenuOpen = navbar.classList.contains('is-open');
+
+        inertTargets.forEach((element) => {
+            element.inert = !isDesktop && isMenuOpen;
+        });
+
+        mainNavBar.inert = isDesktop ? false : !isMenuOpen;
+    }
+
+    // Escuta o evento de mudança no viewport
+    desktopMediaQuery.addEventListener('change', syncInertWithViewport);
+
     // Se não estiver no desktop, o menu .main-navbar deve começar inerte, pois está engavetado.
-    if (!isDesktop) {
+    if (!desktopMediaQuery.matches) {
         mainNavBar.inert = true;
     }
 
