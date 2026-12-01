@@ -1,29 +1,14 @@
-/****************************************************************************** 
-/ Reset e Variáveis de Estilo
-******************************************************************************/
-:root {
-    --primary-blue: #2563eb;
-    --primary-blue-hover: #1d4ed8;
-    --gradient-accent: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-    --bg-page: #f4f6f8;
-    --bg-card: #ffffff;
-    --text-main: #111827;
-    --text-muted: #4b5563;
-    --border-color: #cbd5e1;
-    --error-color: #e11d48;
-    --success-color: #059669;
-    --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.4);
-}
-
-* {
+/*=============================================================================
+  PÁGINA DE CADASTRO DE NOVO USUÁRIO — RESET & BASE
+  ===========================================================================*/
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-/****************************************************************************** 
-/ Corpo da página
-******************************************************************************/
 body {
     min-height: 100vh;
     padding: 2rem 1rem;
@@ -31,14 +16,16 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: var(--text-main);
-    background: var(--bg-page);
+    color: var(--text-primary);
+    background-color: var(--surface-page);
+    background-image: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 62%);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
-/****************************************************************************** 
-/ Logotipo
-******************************************************************************/
+
+/*=============================================================================
+  LOGOTIPO
+  ===========================================================================*/
 .title-box {
     display: flex;
     justify-content: center;
@@ -46,64 +33,60 @@ body {
     margin-bottom: 2rem;
 }
 
-h1.blog-title {
+.blog-title {
     font-family: 'Outfit', sans-serif;
     font-size: clamp(2.8rem, 3vw, 4.5rem);
     font-weight: 800;
     letter-spacing: -0.03em;
 }
 
-h1.blog-title a {
-    color: var(--text-main);
+.blog-title a {
+    color: var(--text-primary);
     text-decoration: none;
     position: relative;
     display: inline-block;
     transition: color 0.3s ease;
 }
 
-h1.blog-title a:hover,
-h1.blog-title a:focus-visible {
-    color: var(--primary-blue);
+.blog-title a:hover,
+.blog-title a:focus-visible {
+    color: var(--accent-primary);
     outline: none;
 }
 
-h1.blog-title a::after {
+.blog-title a::after {
     content: '';
     position: absolute;
     width: 100%;
     height: 3px;
     bottom: -4px;
     left: 0;
-    background-color: var(--primary-blue);
+    background-color: var(--accent-primary);
     transform: scaleX(0);
     transform-origin: right;
     transition: transform 0.35s cubic-bezier(0.65, 0.05, 0.36, 1);
 }
 
-h1.blog-title a:hover::after,
-h1.blog-title a:focus-visible::after {
+.blog-title a:hover::after,
+.blog-title a:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Título em telas maiores  */
-@media (min-width: 640px) { 
-    h1.blog-title {
+@media (min-width: 640px) {
+    .blog-title {
         font-size: clamp(3.3rem, 3vw, 4.5rem);
     }
 }
 
-/****************************************************************************** 
-/ Layout Principal
-******************************************************************************/
-main {
-    min-height: 60vh;
-}
 
+/*=============================================================================
+  LAYOUT PRINCIPAL DE CADASTRO
+  ===========================================================================*/
 .register-container {
     width: 100%;
     max-width: 1500px;
+    min-height: 60vh;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -111,22 +94,34 @@ main {
     justify-content: center;
 }
 
+.card-hover-effect {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform, box-shadow;
+}
+
+.card-hover-effect:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: var(--shadow-lg);
+}
+
 /*---------------------------------------------------------------------------*/
-/* Card 1: Vantagens */
+/* Card 1: Vantagens do cadastro */
 .benefits-card {
     width: 100%;
     max-width: 32rem;
-    background: var(--bg-card);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-top: 5px solid var(--accent-primary);
     padding: 2rem;
     border-radius: 1rem;
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 8%);
-    border-top: 5px solid var(--primary-blue);
+    box-shadow: var(--shadow-md);
 }
 
 .badge-quick {
     display: inline-block;
-    background: #eff6ff;
-    color: var(--primary-blue);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-subtle);
     font-size: 0.85rem;
     font-weight: 700;
     padding: 0.4rem 0.8rem;
@@ -139,10 +134,7 @@ main {
     font-size: 1.75rem;
     font-weight: 750;
     margin-bottom: 0.5rem;
-    background: var(--gradient-accent);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--accent-primary);
 }
 
 .benefits-subtitle {
@@ -153,7 +145,7 @@ main {
 }
 
 .benefits-subtitle strong {
-    color: var(--primary-blue);
+    color: var(--accent-primary);
 }
 
 .benefits-list {
@@ -170,16 +162,18 @@ main {
     padding: 0.7rem;
     border-radius: 0.5rem;
     border: 1px solid transparent;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
+
 .benefit-item:hover {
-    border-color: var(--border-color);
-    background-color: #eeeeee2c;
+    border-color: var(--border-default);
+    background-color: var(--surface-interactive-hover);
 }
 
 .benefit-icon {
     font-size: 1.5rem;
-    background: #f3f4f6;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
     padding: 0.6rem;
     border-radius: 0.5rem;
     display: flex;
@@ -188,34 +182,37 @@ main {
     line-height: 1;
 }
 
-.benefit-item h3 {
+.benefit-item-title {
     font-size: 1rem;
     font-weight: 700;
+    color: var(--text-primary);
     margin-bottom: 0.2rem;
 }
 
-.benefit-item p {
+.benefit-item-desc {
     font-size: 0.875rem;
     color: var(--text-muted);
     line-height: 1.4;
 }
 
 /*---------------------------------------------------------------------------*/
-/* Card 2: Formulário */
-.register-box {
+/* Card 2: Formulário de cadastro */
+.register-card {
     width: 100%;
     max-width: 32rem;
-    background: var(--bg-card);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-bottom: 5px solid var(--accent-primary);
     padding: 2rem;
     border-radius: 1rem;
-    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 8%);
-    border-bottom: 5px solid var(--primary-blue);
+    box-shadow: var(--shadow-md);
 }
 
-.form-title {
+.register-form-title {
     font-family: 'Outfit', sans-serif;
     font-size: 1.75rem;
     font-weight: 750;
+    color: var(--text-primary);
     margin-bottom: 1.5rem;
 }
 
@@ -231,63 +228,78 @@ main {
     flex-direction: column;
 }
 
-label {
+.form-label {
     font-size: 0.9rem;
     font-weight: 600;
+    color: var(--text-primary);
     margin-bottom: 0.4rem;
 }
 
-.required {
-    color: var(--error-color);
+.required-asterisk {
+    color: var(--status-danger-text);
 }
 
-input {
+.form-input {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
     border-radius: 0.4rem;
     font: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
-input::placeholder {
-    color: #a9b9cf;
+
+.form-input::placeholder {
+    color: var(--text-muted);
     font-size: 0.94rem;
 }
 
-input:focus-visible {
+.form-input:focus-visible {
     outline: none;
-    border-color: var(--primary-blue);
-    box-shadow: var(--focus-ring);
+    border-color: var(--accent-primary);
+    background-color: var(--surface-page);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
 /*---------------------------------------------------------------------------*/
-/* Conjunto de input + botão de visualizar/ocultar senha  */
+/* Input e botão de visualizar/ocultar senha */
 .password-wrapper {
     position: relative;
     display: flex;
     align-items: center;
 }
-.password-wrapper input {
+
+.password-wrapper .form-input {
     padding-right: 45px;
 }
-button.btn-toggle-password {
+
+.btn-toggle-password {
     position: absolute;
     right: 9px;
     background: transparent;
     border: none;
     cursor: pointer;
     font-size: 1.2rem;
-    color: #444;
+    color: var(--text-secondary);
     padding: 3px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 0.3rem;
-    transition: background-color 0.2s ease-in;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
-button.btn-toggle-password:hover {
-    background-color: #1d4fd80e;
+
+.btn-toggle-password:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
 }
+
+.btn-toggle-password:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
 .input-hint {
     font-size: 0.85rem;
     color: var(--text-muted);
@@ -295,7 +307,7 @@ button.btn-toggle-password:hover {
 }
 
 /*---------------------------------------------------------------------------*/
-/* Mensagem de feedback  */
+/* Mensagem de feedback */
 .feedback-message {
     font-size: 0.875rem;
     margin: 0.75rem 0;
@@ -303,39 +315,31 @@ button.btn-toggle-password:hover {
     border-radius: 0.4rem;
     padding: 0;
 }
+
 .feedback-message.success {
-    color: var(--success-color);
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
+    color: var(--status-success-text);
+    background-color: var(--status-success-bg);
+    border: 1px solid var(--status-success-border);
     padding: 0.75rem;
 }
+
 .feedback-message.error {
-    color: var(--error-color);
-    background: #fff1f2;
-    border: 1px solid #fecdd3;
+    color: var(--status-danger-text);
+    background-color: var(--status-danger-bg);
+    border: 1px solid var(--status-danger-border);
     padding: 0.75rem;
 }
 
-
 /*---------------------------------------------------------------------------*/
-/* Erro e Botão */
-/* .error-message {
-    color: var(--error-color);
-    font-size: 0.875rem;
-    margin-top: 0.5rem;
-    min-height: 1.25rem;
-} */
-
-/*---------------------------------------------------------------------------*/
-/* Botão Submit do formulário */
-button.btn-submit {
+/* Botão submit do formulário */
+.btn-submit {
     width: 100%;
     margin-top: 1rem;
     padding: 0.9rem;
     border: 0;
     border-radius: 0.5rem;
-    color: #fff;
-    background: var(--gradient-accent);
+    color: var(--text-on-accent);
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%);
     font: inherit;
     font-weight: 700;
     cursor: pointer;
@@ -345,29 +349,34 @@ button.btn-submit {
     gap: 0.5rem;
     transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
 }
-button.btn-submit:hover {
+
+.btn-submit:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(36, 87, 197, 0.35);
+    box-shadow: var(--shadow-md);
 }
-button.btn-submit:active {
+
+.btn-submit:active {
     transform: translateY(0);
-    box-shadow: 0 3px 10px rgba(36, 87, 197, 0.2);
+    box-shadow: var(--shadow-sm);
 }
-button.btn-submit:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
+
+.btn-submit:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
 }
-button.btn-submit:disabled {
+
+.btn-submit:disabled {
     opacity: 0.7;
     cursor: not-allowed;
 }
-button.btn-submit svg {
+
+.btn-submit svg {
     width: 20px;
     height: 20px;
     stroke: currentColor;
 }
 
-.divider-text {
+.register-divider-text {
     display: block;
     width: 100%;
     margin: 1.5rem 0 0.5rem;
@@ -376,38 +385,25 @@ button.btn-submit svg {
     font-size: 0.9rem;
 }
 
-.login-link {
+.auth-footer-link {
     text-align: center;
 }
 
-.login-link a {
-    color: var(--primary-blue);
+.auth-footer-link a {
+    color: var(--text-link);
     text-decoration: none;
     font-weight: 600;
 }
 
-.login-link a:hover,
-.login-link a:focus-visible {
+.auth-footer-link a:hover,
+.auth-footer-link a:focus-visible {
+    color: var(--accent-primary-hover);
     text-decoration: underline;
     outline: none;
 }
 
-/****************************************************************************** 
-/ Classe Universal de Hover
-******************************************************************************/
-.card-hover-effect {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    will-change: transform, box-shadow;
-}
-
-.card-hover-effect:hover {
-    transform: translateY(-4px) scale(1.01);
-    box-shadow: 0 0.75rem 3rem rgb(0 0 0 / 20%);
-}
-
-/****************************************************************************** 
-/ Animação do Ícone de Engrenagem (Spinner SVG)
-******************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Animação do spinner SVG */
 .spinner-icon {
     width: 1.2rem;
     height: 1.2rem;
@@ -419,32 +415,34 @@ button.btn-submit svg {
     to { transform: rotate(360deg); }
 }
 
-/****************************************************************************** 
-/ Responsividade (Media Queries)
-******************************************************************************/
-/* Telas intermediárias: Nome e Sobrenome lado a lado */
+
+/*=============================================================================
+  RESPONSIVIDADE (MEDIA QUERIES)
+  ===========================================================================*/
 @media (min-width: 600px) {
     .form-row {
         flex-direction: row;
     }
+
     .form-row .form-group {
         flex: 1;
     }
 }
 
-/* Telas grandes (≥ 1200px): Lado a lado com limite total de 1500px */
 @media (min-width: 1200px) {
     .title-box {
         margin-bottom: 3.5rem;
     }
+
     .register-container {
         flex-direction: row;
         align-items: stretch;
         justify-content: center;
     }
+
     .benefits-card,
-    .register-box {
-        max-width: 650px; /* Juntas + gap não ultrapassam 1500px */
+    .register-card {
+        max-width: 650px;
         flex: 1;
     }
 }

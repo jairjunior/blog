@@ -1,7 +1,6 @@
-/* ==========================================================================
-   Reset & Base (Mobile-First — Tema Claro)
-   Dica: Mantenha o CSS anterior salvo como referência para o futuro Dark Mode.
-   ========================================================================== */
+/*=============================================================================
+  PÁGINAS DE ERRO HTTP (404 / 500) — RESET & BASE
+  ===========================================================================*/
 *,
 *::before,
 *::after {
@@ -10,25 +9,10 @@
     padding: 0;
 }
 
-:root {
-    --bg-page: #f4f6f8;
-    --bg-surface: #ffffff;
-    --bg-subtle: #eff6ff;
-    --border-subtle: #e2e8f0;
-    --text-primary: #111827;
-    --text-secondary: #4b5563;
-    --primary-blue: #2563eb;
-    --primary-blue-hover: #1d4ed8;
-    --primary-blue-soft: rgba(37, 99, 235, 0.1);
-    --primary-blue-border: rgba(37, 99, 235, 0.25);
-    --shadow-card: 0 14px 34px rgba(15, 23, 42, 0.08);
-    --focus-ring: 0 8px 18px rgba(37, 99, 235, 0.4);
-}
-
 html,
 body {
     min-height: 100%;
-    background-color: var(--bg-page);
+    background-color: var(--surface-page);
     color: var(--text-primary);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.6;
@@ -43,19 +27,19 @@ body {
     min-height: 100dvh;
     padding: 1.25rem 1rem 2rem;
     margin: 0;
-    background-image: radial-gradient(circle at 50% 0%, var(--primary-blue-soft), transparent 62%);
+    background-image: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 62%);
 }
-/*---------------------------------------------------------------------------*/
-/* body em telas maiores  */
-@media (min-width: 768px) { 
+
+@media (min-width: 768px) {
     body {
         padding: 2rem 1rem;
     }
 }
 
-/* ==========================================================================
-   Cabeçalho da Marca (com linha deslizante igual ao padrão do site)
-   ========================================================================== */
+
+/*=============================================================================
+  CABEÇALHO DA MARCA
+  ===========================================================================*/
 .title-box {
     display: flex;
     flex-direction: column;
@@ -81,7 +65,7 @@ body {
 
 .blog-title a:hover,
 .blog-title a:focus-visible {
-    color: var(--primary-blue);
+    color: var(--accent-primary);
     outline: none;
 }
 
@@ -92,7 +76,7 @@ body {
     height: 3px;
     bottom: -4px;
     left: 0;
-    background-color: var(--primary-blue);
+    background-color: var(--accent-primary);
     transform: scaleX(0);
     transform-origin: right;
     transition: transform 0.35s cubic-bezier(0.65, 0.05, 0.36, 1);
@@ -104,22 +88,21 @@ body {
     transform-origin: left;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Título em telas maiores  */
-@media (min-width: 768px) { 
+@media (min-width: 768px) {
     .title-box {
         margin-bottom: 2rem;
     }
-    h1.blog-title {
+
+    .blog-title {
         font-size: clamp(3.3rem, 3vw, 4.5rem);
     }
 }
 
 
-/* ==========================================================================
-   Área Principal e Card
-   ========================================================================== */
-main {
+/*=============================================================================
+  ÁREA PRINCIPAL E CARD DE ERRO
+  ===========================================================================*/
+.error-main {
     width: 100%;
     display: flex;
     justify-content: center;
@@ -130,12 +113,12 @@ main {
 .error-card {
     width: 100%;
     max-width: 520px;
-    background-color: var(--bg-surface);
+    background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: 1.25rem;
     padding: 2rem;
     text-align: center;
-    box-shadow: var(--shadow-card);
+    box-shadow: var(--shadow-lg);
 }
 
 .status-pill {
@@ -144,17 +127,18 @@ main {
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: var(--primary-blue);
-    background-color: var(--bg-subtle);
-    border: 1px solid var(--primary-blue-border);
+    color: var(--accent-primary);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-default);
     border-radius: 999px;
     padding: 0.25rem 0.85rem;
     margin-bottom: 1rem;
 }
 
-/* ==========================================================================
-   Ilustração SVG
-   ========================================================================== */
+
+/*=============================================================================
+  ILUSTRAÇÃO SVG
+  ===========================================================================*/
 .illustration-wrapper {
     width: 100%;
     max-width: 240px;
@@ -168,9 +152,10 @@ main {
     overflow: visible;
 }
 
-/* ==========================================================================
-   Tipografia & Botão Principal (Área de toque >= 48px)
-   ========================================================================== */
+
+/*=============================================================================
+  TIPOGRAFIA & BOTÃO PRINCIPAL
+  ===========================================================================*/
 .error-title {
     font-family: "Outfit", sans-serif;
     font-size: 1.45rem;
@@ -190,13 +175,10 @@ main {
 .error-message .code-phrase {
     font-style: italic;
     font-weight: 600;
-    color: var(--primary-blue);
-    background-color: var(--bg-subtle);
-    padding: 0.05rem 0.12rem;
+    color: var(--accent-primary);
+    background-color: var(--accent-soft);
+    padding: 0.05rem 0.35rem;
     border-radius: 0.35rem;
-}
-.error-message .right-little-padding {
-    padding-right: 0.12rem;
 }
 
 .btn-wrapper {
@@ -213,34 +195,38 @@ main {
     min-height: 48px;
     padding: 0.85rem 1.5rem;
     border-radius: 0.75rem;
-    background-color: var(--primary-blue);
-    color: #ffffff;
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
     font-family: "Outfit", sans-serif;
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
+
 .btn-home:hover {
-    background: var(--primary-blue-hover);
+    background-color: var(--accent-primary-hover);
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(36, 87, 197, 0.35);
-}
-.btn-home:active {
-    transform: translateY(0);
-    box-shadow: 0 3px 10px rgba(36, 87, 197, 0.2);
-}
-.btn-home:focus-visible {
-    outline: none;
-    box-shadow: var(--focus-ring);
+    box-shadow: var(--shadow-md);
 }
 
-/* ==========================================================================
-   Animações Keyframes (404 Astronauta & 500 Robô)
-   ========================================================================== */
+.btn-home:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-home:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
+
+/*=============================================================================
+  ANIMAÇÕES KEYFRAMES (404 ASTRONAUTA & 500 ROBÔ)
+  ===========================================================================*/
 @keyframes floatSpace {
     0%, 100% {
-        transform: translateY(0px) rotate(-3deg);
+        transform: translateY(0) rotate(-3deg);
     }
     50% {
         transform: translateY(-10px) rotate(4deg);
@@ -305,12 +291,8 @@ main {
 }
 
 @keyframes spinGear {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 @keyframes pulseAlert {
@@ -387,9 +369,10 @@ main {
     }
 }
 
-/* ==========================================================================
-   Telas Maiores (Tablet / Desktop)
-   ========================================================================== */
+
+/*=============================================================================
+  RESPONSIVIDADE (TABLET / DESKTOP)
+  ===========================================================================*/
 @media (min-width: 640px) {
     .error-card {
         padding: 2.5rem 2.25rem;

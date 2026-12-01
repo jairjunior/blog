@@ -606,7 +606,7 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-#topSearchBtnNoUser {
+.top-search-btn-guest {
     display: none; /* Em telas menores que 420px a busca fica apenas dentro da gaveta lateral */
 }
 
@@ -623,7 +623,7 @@
 }
 
 @media (min-width: 420px) {
-    #topSearchBtnNoUser {
+    .top-search-btn-guest {
         display: flex;
     }
 }
@@ -693,48 +693,48 @@
 }
 
 /* Botão Criar Conta */
-#topCreateAccountBtn {
+.top-signup-btn {
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
     border: none;
 }
 
-#topCreateAccountBtnIcon {
+.top-signup-btn-icon {
     transform: translateX(0.5px);
 }
 
-#topCreateAccountBtn:hover {
+.top-signup-btn:hover {
     background-color: var(--accent-primary-hover);
     transform: translateY(-1px);
 }
 
-#topCreateAccountBtn:active {
+.top-signup-btn:active {
     transform: translateY(0);
 }
 
-#topCreateAccountBtn:hover .top-auth-btn-icon {
+.top-signup-btn:hover .top-auth-btn-icon {
     transform: scale(1.05);
 }
 
 /* Botão Entrar */
-#topLoginBtn {
+.top-login-btn {
     background-color: transparent;
     color: var(--text-secondary);
     border: 1px solid var(--border-default);
 }
 
-#topLoginBtnIcon {
+.top-login-btn-icon {
     transform: translateX(-1.5px);
 }
 
-#topLoginBtn:hover {
+.top-login-btn:hover {
     background-color: var(--surface-interactive-hover);
     color: var(--text-primary);
     border-color: var(--border-strong);
     transform: translateY(-1px);
 }
 
-#topLoginBtn:hover .top-auth-btn-icon {
+.top-login-btn:hover .top-auth-btn-icon {
     transform: translateX(1px);
 }
 

@@ -366,11 +366,11 @@
 
                     <%# USUÁRIO NÃO LOGADO %>
                     <% } else { %>
-                        <%# Botão da Lupa %>
+                        <%# Botão da Lupa (oculto em telas < 420px via .top-search-btn-guest) %>
                         <button 
                             type="button"
                             id="topSearchBtnNoUser" 
-                            class="top-search-btn" 
+                            class="top-search-btn top-search-btn-guest" 
                             title="Pesquisar em todo o site" 
                             aria-label="Pesquisar em todo o site" 
                             aria-expanded="false"
@@ -397,7 +397,7 @@
                         <%# Botão de Criar Conta (title é exibido apenas < 1350px via JS) %>
                         <a 
                             id="topCreateAccountBtn" 
-                            class="top-auth-btn" 
+                            class="top-auth-btn top-signup-btn" 
                             href="/cadastrar" 
                             title="Criar conta gratuitamente" 
                             data-compact-title="Criar conta gratuitamente"
@@ -406,7 +406,7 @@
                         >
                             <svg 
                                 id="topCreateAccountBtnIcon" 
-                                class="top-auth-btn-icon" 
+                                class="top-auth-btn-icon top-signup-btn-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 
@@ -428,7 +428,7 @@
                         <%# Botão de Login (title é exibido apenas < 1350px via JS) %>
                         <a 
                             id="topLoginBtn" 
-                            class="top-auth-btn" 
+                            class="top-auth-btn top-login-btn" 
                             href="<%= loginRedirectUrl %>" 
                             title="Entrar" 
                             data-compact-title="Entrar"
@@ -437,7 +437,7 @@
                         >
                             <svg 
                                 id="topLoginBtnIcon" 
-                                class="top-auth-btn-icon" 
+                                class="top-auth-btn-icon top-login-btn-icon" 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 viewBox="0 0 24 24" 
                                 fill="none" 

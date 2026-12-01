@@ -19,7 +19,7 @@
 <body>
 
     <!-- Cabeçalho Principal do site (topo da página) -->
-    <%- include('partials/header', { currentUrl: currentUrl, user: user }) %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: typeof user !== 'undefined' ? user : null }) %>
 
     <!-- Conteúdo Principal -->
     <main class="container main-content">
@@ -27,19 +27,19 @@
         <!-- Breadcrumb de Navegação -->
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator">/</li>
-                <li class="breadcrumb-item">
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item active" aria-current="page">
                     Início
                 </li>
             </ol>
         </nav>
 
-        <!-- Seção para mostrar os artigos da categoria -->
+        <!-- Seção para mostrar os artigos mais recentes -->
         <section class="articles-section">
             <h2>Últimos Artigos</h2>
 
             <div class="articles-grid">
-                <% if (latestArticles && latestArticles.length > 0) { %>
+                <% if (typeof latestArticles !== 'undefined' && Array.isArray(latestArticles) && latestArticles.length > 0) { %>
                     <% latestArticles.forEach(article => { %>
                         <article class="article-card">
                             <% if (article.cover_image) { %>

@@ -18,9 +18,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
 </head>
 <body>
+    <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
 
     <!-- Cabeçalho Principal -->
-    <%- include('partials/header', { currentUrl: currentUrl, user: user }) %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: safeUser }) %>
 
     <!-- Conteúdo Principal do Artigo -->
     <main class="container main-content">
@@ -28,21 +29,21 @@
         <!-- Breadcrumb -->
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item">
                     <a href="/">Início</a>
                 </li>
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item">
                     <a href="/artigos">Artigos</a>
                 </li>
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item">
                     <a href="/artigos/<%= article.category_slug %>">
                         <%= article.category_name %>
                     </a>
                 </li>
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item active" aria-current="page">
                     <%= article.title %>
                 </li>
@@ -67,7 +68,7 @@
                     <span class="article-meta-item">
                         📅 Publicado em <%= new Date(article.published_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) %>
                     </span>
-                    <span class="article-meta-divider">•</span>
+                    <span class="article-meta-divider" aria-hidden="true">•</span>
                     <span class="article-meta-item">
                         ✍️ Por <strong><%= article.author_name || 'Autor Desconhecido' %></strong>
                     </span>
@@ -84,7 +85,7 @@
 
         <!-- Seção sobre o Autor -->
         <section class="author-section">
-            <h2>Sobre o autor</h2>
+            <h2 class="author-section-title">Sobre o autor</h2>
             <div class="author-box">
                 <div class="author-avatar-wrapper">
                     <img class="author-avatar" src="/img/profiles/<%= article.author_avatar %>" alt="Foto de perfil do autor <%= article.author_name %>">
@@ -100,13 +101,14 @@
 
         <!-- Seção de comentários do artigo -->
         <section class="comments-section" id="comments">
-            <h2>Comentários</h2>
-            <% if (user && user.isVerified === true) { %>
+            <h2 class="comments-section-title">Comentários</h2>
+            <% if (safeUser && safeUser.isVerified === true) { %>
                 <form id="commentForm" class="comment-form">
-                    <div class="form-group">
+                    <div class="comment-form-group">
                         <label for="commentTextArea" class="sr-only">Escreva seu comentário</label>
                         <textarea 
                             id="commentTextArea" 
+                            class="comment-textarea"
                             name="content" 
                             rows="3" 
                             placeholder="O que você achou deste artigo?" 
@@ -114,7 +116,7 @@
                         ></textarea>
                     </div>
                     
-                    <p id="commentFeedbackMessage" class="comment-feedback-message error-message"></p>
+                    <p id="commentFeedbackMessage" class="comment-feedback-message error-message" role="alert" aria-live="polite"></p>
 
                     <div class="comment-submit-btn-wrapper">
                         <button type="submit" id="commentSubmitBtn" class="comment-submit-btn">
@@ -138,7 +140,7 @@
                         </button>
                     </div>
                 </form>
-            <% } else if (user && user.isVerified === false) { %>
+            <% } else if (safeUser && safeUser.isVerified === false) { %>
                 <div class="auth-prompt">
                     <p>Você precisa <a href="/informacoes-para-verificar-conta">verificar a sua conta</a> 
                         para deixar um comentário.</p>
@@ -157,14 +159,14 @@
 
             <!-- Lista de Comentários -->
             <div class="comments-list">
-                <% if (comments && comments.length > 0) { %>
+                <% if (typeof comments !== 'undefined' && Array.isArray(comments) && comments.length > 0) { %>
                     <% comments.forEach(function(comment) { %>
                         <div class="comment-item">
                             <img
                                 class="comment-avatar"
                                 src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>" 
-                                alt="Avatar do usuário <%= comment.author_name %>"
-                            />
+                                alt="Avatar do usuário <%= comment.author_name || comment.user_name %>"
+                            >
                             <div class="comment-body">
                                 <div class="comment-meta">
                                     <span class="comment-author"><%= comment.user_name %></span>
@@ -188,18 +190,18 @@
 
 
     <!-- Modal de Re-login rápido -->
-    <div id="reauthModal" class="reauth-modal">
-        <div class="modal-content">
-            <h3>Sua sessão expirou</h3>
-            <p class="modal-info-message">Efetue o login novamente para enviar seu comentário sem perdê-lo.</p>
+    <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-labelledby="reauthModalTitle">
+        <div class="reauth-modal-card">
+            <h3 id="reauthModalTitle" class="reauth-modal-title">Sua sessão expirou</h3>
+            <p class="reauth-modal-info">Efetue o login novamente para enviar seu comentário sem perdê-lo.</p>
             <form id="reauthModalForm">
                 <label for="modalEmail" class="sr-only">E-mail:</label>
-                <input type="email" id="modalEmail" name="email" autocomplete="email" placeholder="seu.email@exemplo.com" required>
+                <input type="email" id="modalEmail" class="reauth-modal-input" name="email" autocomplete="email" placeholder="seu.email@exemplo.com" required>
 
                 <label for="modalPassword" class="sr-only">Senha:</label>
-                <input type="password" id="modalPassword" name="password" autocomplete="current-password" placeholder="Senha" required>
+                <input type="password" id="modalPassword" class="reauth-modal-input" name="password" autocomplete="current-password" placeholder="Senha" required>
                 
-                <p id="modalLoginFeedbackMessage" class="error-message"></p>
+                <p id="modalLoginFeedbackMessage" class="error-message" role="alert"></p>
 
                 <button type="submit" class="reauth-modal-btn">Efetuar Login e Postar Comentário</button>
             </form>

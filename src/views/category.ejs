@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= categoryName %> | outOfBounds</title>
-    <meta name="description" content="<%= categoryDescription %>">
+    <%
+        const safeCategoryName = (typeof categoryName !== 'undefined' && categoryName) ? categoryName : 'Artigos';
+        const safeCategoryDesc = (typeof categoryDescription !== 'undefined' && categoryDescription) ? categoryDescription : 'Artigos técnicos do site outOfBounds.';
+    %>
+    <title><%= safeCategoryName %> | outOfBounds</title>
+    <meta name="description" content="<%= safeCategoryDesc %>">
     
     <!-- Link para o arquivo CSS estático -->
     <link rel="stylesheet" href="/css/tokens.css">
@@ -19,7 +23,7 @@
 <body>
 
     <!-- Cabeçalho Principal -->
-    <%- include('partials/header', { currentUrl: currentUrl, user: user }) %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/artigos', user: typeof user !== 'undefined' ? user : null }) %>
 
     <!-- Conteúdo Principal -->
     <main class="container main-content">
@@ -27,26 +31,26 @@
         <!-- Breadcrumb de Navegação -->
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item">
                     <a href="/">Início</a>
                 </li>
 
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
 
-                <% if (categoryName === 'Artigos') { %>
-                    <li class="breadcrumb-item">
-                        <%= categoryName %>
+                <% if (safeCategoryName === 'Artigos') { %>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <%= safeCategoryName %>
                     </li>
                 <% } else { %>
                     <li class="breadcrumb-item">
                         <a href="/artigos">Artigos</a>
                     </li>
 
-                    <li class="breadcrumb-separator">/</li>
+                    <li class="breadcrumb-separator" aria-hidden="true">/</li>
 
-                    <li class="breadcrumb-item">
-                        <%= categoryName %>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <%= safeCategoryName %>
                     </li>
                 <% } %>
             </ol>
@@ -54,10 +58,10 @@
 
         <!-- Seção para mostrar os artigos da categoria -->
         <section class="articles-section">
-            <h2>Últimos Artigos</h2>
+            <h2><%= safeCategoryName === 'Artigos' ? 'Últimos Artigos' : safeCategoryName %></h2>
 
             <div class="articles-grid">
-                <% if (articles && articles.length > 0) { %>
+                <% if (typeof articles !== 'undefined' && Array.isArray(articles) && articles.length > 0) { %>
                     <% articles.forEach(article => { %>
                         <article class="article-card">
                             <% if (article.cover_image) { %>

@@ -24,9 +24,9 @@
 
     <main class="register-container">
         <!-- Card 1: Vantagens e Destaque -->
-        <section class="benefits-card card-hover-effect" aria-labelledby="benefitsheading">
-            <div class="badge-quick">⚡ Cadastro Rápido & Descomplicado</div>
-            <h2 id="benefitsheading" class="benefits-title">Desbloqueie acesso total</h2>
+        <section class="benefits-card card-hover-effect" aria-labelledby="benefitsHeading">
+            <div class="badge-quick">⚡ Cadastro Rápido &amp; Descomplicado</div>
+            <h2 id="benefitsHeading" class="benefits-title">Desbloqueie acesso total</h2>
             <p class="benefits-subtitle">
                 Precisamos apenas do seu <strong>nome e e-mail</strong> para criar uma conta gratuitamente!
             </p>
@@ -35,51 +35,52 @@
                 <li class="benefit-item">
                     <div class="benefit-icon" aria-hidden="true">💬</div>
                     <div>
-                        <h3>Comente nos artigos</h3>
-                        <p>Participe de discussões técnicas sobre os diversos temas do site.</p>
+                        <h3 class="benefit-item-title">Comente nos artigos</h3>
+                        <p class="benefit-item-desc">Participe de discussões técnicas sobre os diversos temas do site.</p>
                     </div>
                 </li>
                 <li class="benefit-item">
                     <div class="benefit-icon" aria-hidden="true">👍</div>
                     <div>
-                        <h3>Like & Dislike</h3>
-                        <p>Avalie conteúdos, dê feedback direto nos artigos e ajude a comunidade.</p>
+                        <h3 class="benefit-item-title">Like &amp; Dislike</h3>
+                        <p class="benefit-item-desc">Avalie conteúdos, dê feedback direto nos artigos e ajude a comunidade.</p>
                     </div>
                 </li>
                 <li class="benefit-item">
                     <div class="benefit-icon" aria-hidden="true">🧠</div>
                     <div>
-                        <h3>Quizzes técnicos interativos</h3>
-                        <p>Teste o que aprendeu ao final dos artigos com gabaritos comentados.</p>
+                        <h3 class="benefit-item-title">Quizzes técnicos interativos</h3>
+                        <p class="benefit-item-desc">Teste o que aprendeu ao final dos artigos com gabaritos comentados.</p>
                     </div>
                 </li>
                 <li class="benefit-item">
                     <div class="benefit-icon" aria-hidden="true">📋</div>
                     <div>
-                        <h3>Cópia rápida de code snippets</h3>
-                        <p>Copie trechos de código com um clique.</p>
+                        <h3 class="benefit-item-title">Cópia rápida de code snippets</h3>
+                        <p class="benefit-item-desc">Copie trechos de código com um clique.</p>
                     </div>
                 </li>
                 <li class="benefit-item">
                     <div class="benefit-icon" aria-hidden="true">📬</div>
                     <div>
-                        <h3>Newsletter Exclusiva</h3>
-                        <p>Receba resumos semanais de artigos técnicos e novidades no seu e-mail.</p>
+                        <h3 class="benefit-item-title">Newsletter Exclusiva</h3>
+                        <p class="benefit-item-desc">Receba resumos semanais de artigos técnicos e novidades no seu e-mail.</p>
                     </div>
                 </li>
             </ul>
         </section>
 
         <!-- Card 2: Formulário de Cadastro -->
-        <section class="register-box" aria-labelledby="formheading">
-            <h2 id="formheading" class="form-title">Criar Conta</h2>
+        <section class="register-card" aria-labelledby="formHeading">
+            <h2 id="formHeading" class="register-form-title">Criar Conta</h2>
             
             <form id="registerForm" novalidate>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="firstNameInput">Primeiro Nome <span class="required" aria-hidden="true">*</span></label>
+                        <label for="firstNameInput" class="form-label">Primeiro Nome <span class="required-asterisk" aria-hidden="true">*</span></label>
                         <input 
                             id="firstNameInput" 
+                            class="form-input"
                             name="firstName" 
                             type="text" 
                             autocomplete="given-name" 
@@ -90,9 +91,10 @@
                         >
                     </div>
                     <div class="form-group">
-                        <label for="lastNameInput">Sobrenome <span class="required" aria-hidden="true">*</span></label>
+                        <label for="lastNameInput" class="form-label">Sobrenome <span class="required-asterisk" aria-hidden="true">*</span></label>
                         <input 
                             id="lastNameInput" 
+                            class="form-input"
                             name="lastName" 
                             type="text" 
                             autocomplete="family-name" 
@@ -105,24 +107,25 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="emailInput">E-mail <span class="required" aria-hidden="true">*</span></label>
+                    <label for="emailInput" class="form-label">E-mail <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <input 
                         id="emailInput" 
+                        class="form-input"
                         name="email" 
                         type="email" 
                         autocomplete="email" 
                         required 
                         placeholder="seu.email@exemplo.com"
                         aria-required="true"
-                        aria-describedby="emailHelp"
                     >
                 </div>
 
                 <div class="form-group">
-                    <label for="passwordInput">Senha <span class="required" aria-hidden="true">*</span></label>
+                    <label for="passwordInput" class="form-label">Senha <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <div class="password-wrapper">
                         <input 
                             id="passwordInput" 
+                            class="form-input"
                             name="password" 
                             type="password" 
                             autocomplete="new-password" 
@@ -130,9 +133,10 @@
                             minlength="8"
                             placeholder="Escolha uma senha forte"
                             aria-required="true"
+                            aria-describedby="passwordHint"
                         >
                         <button type="button" class="btn-toggle-password" aria-label="Visualizar senha" title="Visualizar senha">
-							<svg 
+                            <svg 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 width="20" 
                                 height="20" 
@@ -145,20 +149,21 @@
                                 aria-hidden="true" 
                                 focusable="false"
                             > 
-								<path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
-							</svg>
-						</button>
+                                <path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
+                            </svg>
+                        </button>
                     </div>
-                    <small class="input-hint">
-						A senha deve ter no mínimo 8 caracteres, incluindo uma letra maiúscula, uma minúscula, um número e um caractere especial (ex: @, #, $, !).
-					</small>
+                    <small id="passwordHint" class="input-hint">
+                        A senha deve ter no mínimo 8 caracteres, incluindo uma letra maiúscula, uma minúscula, um número e um caractere especial (ex: @, #, $, !).
+                    </small>
                 </div>
 
                 <div class="form-group">
-                    <label for="confirmPasswordInput">Confirme a senha <span class="required" aria-hidden="true">*</span></label>
+                    <label for="confirmPasswordInput" class="form-label">Confirme a senha <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <div class="password-wrapper">
                         <input 
                             id="confirmPasswordInput" 
+                            class="form-input"
                             name="confirmPassword" 
                             type="password" 
                             autocomplete="new-password" 
@@ -168,7 +173,7 @@
                             aria-required="true"
                         >
                         <button type="button" class="btn-toggle-password" aria-label="Visualizar senha" title="Visualizar senha">
-							<svg 
+                            <svg 
                                 xmlns="http://www.w3.org/2000/svg" 
                                 width="20" 
                                 height="20" 
@@ -181,9 +186,9 @@
                                 aria-hidden="true" 
                                 focusable="false"
                             > 
-								<path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
-							</svg>
-						</button>
+                                <path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -199,7 +204,7 @@
                         stroke-linecap="round" 
                         stroke-linejoin="round"
                         aria-hidden="true" 
-						focusable="false"
+                        focusable="false"
                     >
                         <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                         <circle cx="8.5" cy="7" r="4"></circle>
@@ -210,8 +215,8 @@
                 </button>
             </form>
 
-            <span class="text-center divider-text">Já possui uma conta?</span>
-            <p class="login-link"><a href="/login">Fazer Login</a></p>
+            <span class="register-divider-text">Já possui uma conta?</span>
+            <p class="auth-footer-link"><a href="/login">Fazer Login</a></p>
         </section>
     </main>
 

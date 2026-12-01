@@ -17,25 +17,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
 </head>
-
-
 <body>
+
     <!-- Cabeçalho Principal -->
-    <%- include('partials/header', { currentUrl: currentUrl, user: user }) %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/contato', user: typeof user !== 'undefined' ? user : null }) %>
 
     <main class="contact-container">
 
         <!-- Breadcrumb de Navegação -->
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
                 <li class="breadcrumb-item">
                     <a href="/">Início</a>
                 </li>
 
-                <li class="breadcrumb-separator">/</li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
 
-                <li class="breadcrumb-item">
+                <li class="breadcrumb-item active" aria-current="page">
                     Contato
                 </li>
             </ol>
@@ -56,8 +55,8 @@
         <section class="contact-form-section">
             <form id="contactForm" class="contact-form">
                 
-                <div class="form-group">
-                    <label for="contactName">Nome: <span class="required">*</span></label>
+                <div class="contact-form-group">
+                    <label for="contactName" class="contact-form-label">Nome: <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <input 
                         type="text" 
                         id="contactName" 
@@ -65,25 +64,25 @@
                         maxlength="150" 
                         required 
                         placeholder="Nome e sobrenome" 
-                        class="form-input"
+                        class="contact-form-input"
                     >
                 </div>
 
-                <div class="form-group">
-                    <label for="contactEmail">E-mail: <span class="required">*</span></label>
+                <div class="contact-form-group">
+                    <label for="contactEmail" class="contact-form-label">E-mail: <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <input 
                         type="email" 
                         id="contactEmail" 
                         name="email" 
                         placeholder="seu.email@exemplo.com" 
-                        class="form-input" 
+                        class="contact-form-input" 
                         required
                     >
                 </div>
 
-                <div class="form-group">
-                    <label for="subject">Assunto: <span class="required">*</span></label>
-                    <select id="subject" name="subject" required class="form-input">
+                <div class="contact-form-group">
+                    <label for="subject" class="contact-form-label">Assunto: <span class="required-asterisk" aria-hidden="true">*</span></label>
+                    <select id="subject" name="subject" required class="contact-form-input">
                         <option value="" disabled selected>Selecione o motivo do contato...</option>
                         <option value="Contato profissional">1) Contato profissional</option>
                         <option value="Contato social">2) Contato social</option>
@@ -96,19 +95,19 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="message">Mensagem: <span class="required">*</span></label>
+                <div class="contact-form-group">
+                    <label for="message" class="contact-form-label">Mensagem: <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <textarea 
                         id="message" 
                         name="message" 
                         rows="6" 
                         required 
                         placeholder="Escreva sua mensagem..." 
-                        class="form-input"
+                        class="contact-form-input contact-form-textarea"
                     ></textarea>
                 </div>
 
-                <button type="submit" id="contactSubmitBtn" class="btn-submit">
+                <button type="submit" id="contactSubmitBtn" class="contact-submit-btn">
                     <svg 
                         xmlns="http://www.w3.org/2000/svg" 
                         viewBox="0 0 24 24" 
@@ -120,7 +119,7 @@
                         stroke-linecap="round" 
                         stroke-linejoin="round" 
                         aria-hidden="true"
-						focusable="false"
+                        focusable="false"
                     >
                         <rect width="20" height="16" x="2" y="4" rx="2"></rect>
                         <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
@@ -132,17 +131,17 @@
     </main>
 
     <!-- Modal de Feedback (Sucesso / Erro) -->
-    <div id="contactFeedbackModal" class="modal-overlay" aria-hidden="true">
-        <div class="modal-card" role="dialog" aria-labelledby="modalMessage">
-            <header class="modal-header">
-                <div id="modalIcon" class="modal-icon"></div>
-                <h2 id="modalTitle" class="modal-title"></h2>
+    <div id="contactFeedbackModal" class="contact-modal-overlay" aria-hidden="true">
+        <div class="contact-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+            <header class="contact-modal-header">
+                <div id="modalIcon" class="contact-modal-icon" aria-hidden="true"></div>
+                <h2 id="modalTitle" class="contact-modal-title"></h2>
             </header>
-            <div class="modal-body">
-                <p id="modalMessage" class="modal-message"></p>
+            <div class="contact-modal-body">
+                <p id="modalMessage" class="contact-modal-message"></p>
             </div>
-            <div class="modal-footer">
-                <button type="button" id="modalActionBtn" class="modal-action-btn">Fechar</button>
+            <div class="contact-modal-footer">
+                <button type="button" id="modalActionBtn" class="contact-modal-action-btn">Fechar</button>
             </div>
         </div>
     </div>

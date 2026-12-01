@@ -22,9 +22,9 @@
         </h1>
     </header>
     
-    <main>
+    <main class="auth-main">
         <div 
-            class="main-box card-hover-effect" 
+            class="auth-card card-hover-effect" 
             id="verificationCard" 
             data-email-failed="<%= (typeof verificationEmailFailed !== 'undefined' && verificationEmailFailed) ? 'true' : 'false' %>"
             data-first-visit="<%= (typeof isFirstVisitAfterRegister !== 'undefined' && isFirstVisitAfterRegister) ? 'true' : 'false' %>"
@@ -48,25 +48,24 @@
             </div>
 
             <% if (typeof isFirstVisitAfterRegister !== 'undefined' && isFirstVisitAfterRegister) { %>
-                <h2>Quase lá<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %>!</h2>
+                <h2 class="auth-title">Quase lá<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %>!</h2>
             <% } else { %>
-                <h2>Confirme seu e-mail<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %></h2>
+                <h2 class="auth-title">Confirme seu e-mail<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %></h2>
             <% } %>
 
-            
             <% if (typeof verificationEmailFailed !== 'undefined' && verificationEmailFailed) { %>
                 <div class="feedback-message error" role="alert">
-                    <span class="feedback-error-icon">⚠️</span>
+                    <span class="feedback-error-icon" aria-hidden="true">⚠️</span>
                     <p><strong>Aviso:</strong> Sua conta foi criada com sucesso, mas tivemos uma falha temporária 
                         ao enviar o e-mail de confirmação. Você pode tentar reenviar o link agora mesmo no botão abaixo.</p>
                     <p>Se o problema persistir, entre em contato conosco pela <a href="/contato">página de suporte</a>.</p>
                 </div>
             <% } else if (typeof isFirstVisitAfterRegister !== 'undefined' && isFirstVisitAfterRegister) { %>
-                <p class="description-text">
+                <p class="auth-description">
                     Enviamos um link de confirmação para o endereço:
                 </p>
             <% } else { %>
-                <p class="description-text">
+                <p class="auth-description">
                     Sua conta ainda está pendente de ativação. Solicite um novo link de confirmação para o endereço:
                 </p>
             <% } %>
@@ -91,12 +90,12 @@
             <p id="feedbackMessage" class="feedback-message hidden"></p>
 
             <% if (typeof email !== 'undefined' && email) { %>
-                <button id="resendBtn" class="btn-secondary">Reenviar e-mail de confirmação</button>
+                <button type="button" id="resendBtn" class="btn-resend-email">Reenviar e-mail de confirmação</button>
             <% } %>
 
-            <div class="box-divider"></div>
+            <div class="auth-divider"></div>
 
-            <p class="back-to-homepage">
+            <p class="auth-footer-link">
                 <a href="/">🏠 Página Principal</a>
             </p>
         </div>

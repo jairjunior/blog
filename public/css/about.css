@@ -1,14 +1,12 @@
-/******************************************************************************
-/******************************************************************************
-/ PÁGINA SOBRE O BLOG E O AUTOR
-/******************************************************************************
-/*****************************************************************************/
+/*=============================================================================
+  PÁGINA SOBRE O SITE E O AUTOR
+  ===========================================================================*/
 .about-container {
     width: 95vw;
     max-width: 900px;
     margin: 0 auto 3rem;
     padding: 0 1rem;
-    color: #1e293b;
+    color: var(--text-secondary);
     font-family: inherit;
 }
 
@@ -20,72 +18,79 @@
     font-size: 2rem;
     margin-bottom: 1rem;
     font-weight: 800;
+    color: var(--text-primary);
 }
 
 .about-header-text {
     font-size: 1.125rem;
     line-height: 1.6;
-    color: #475569;
+    color: var(--text-secondary);
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Animação dos cards da página --- */
 
+/*=============================================================================
+  CARDS, SEÇÕES E EFEITOS DE ELEVAÇÃO
+  ===========================================================================*/
 .card-hover-effect {
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
 }
 
 .card-hover-effect:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.25), 0 4px 6px -2px rgba(0, 0, 0, 0.15);
+    transform: translateY(-4px) scale(1.015);
+    box-shadow: var(--shadow-lg);
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Sections & Cards General --- */
-.about-section, .about-card {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+.about-section,
+.about-card {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
     border-radius: 8px;
     padding: 1.25rem;
     margin-bottom: 3rem;
+    box-shadow: var(--shadow-sm);
 }
 
-.about-section h2, .about-card h2 {
+.about-section h2,
+.about-card h2 {
     font-size: 1.35rem;
     margin-bottom: 0.75rem;
-    color: #0f172a;
+    color: var(--text-primary);
 }
 
-.about-section p, .about-card p {
+.about-section p,
+.about-card p {
     line-height: 1.6;
     margin-bottom: 0.75rem;
     overflow-wrap: break-word;
+    color: var(--text-secondary);
 }
 
-.about-section p:last-child {
+.about-section p:last-child,
+.about-card p:last-child {
     margin-bottom: 0;
 }
 
-code {
-    background-color: #f1f5f9;
-    color: #0f172a;
+.inline-code {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
     padding: 0.15rem 0.35rem;
     border-radius: 4px;
     font-size: 0.9em;
     font-family: monospace;
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Layout Grid (Mobile-First stack) --- */
+
+/*=============================================================================
+  GRADE DE TÓPICOS E TAGS DE STACK
+  ===========================================================================*/
 .about-grid {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Stack Tags --- */
 .stack-tags {
     display: flex;
     flex-wrap: wrap;
@@ -93,42 +98,45 @@ code {
     margin-top: 1rem;
 }
 
-.tag {
-    background-color: #1e293b;
-    color: #f8fafc;
+.stack-tag {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    border: 1px solid var(--border-subtle);
     font-size: 0.8rem;
+    font-weight: 600;
     font-family: monospace;
     padding: 0.3rem 0.6rem;
     border-radius: 4px;
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Listas --- */
-.about-list, .benefits-list {
+.about-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.about-list li, .benefits-list li {
+.about-list li {
     position: relative;
     padding-left: 1.25rem;
     margin-bottom: 0.75rem;
     line-height: 1.5;
+    color: var(--text-secondary);
 }
 
-.about-list li::before, .benefits-list li::before {
+.about-list li::before {
     content: "•";
     position: absolute;
     left: 0;
-    color: #2563eb;
+    color: var(--accent-primary);
     font-weight: bold;
 }
 
-/*---------------------------------------------------------------------------*/
-/* --- Community Block --- */
+
+/*=============================================================================
+  BLOCO COMUNIDADE, NEWSLETTER E CHAMADA DE CONTATO
+  ===========================================================================*/
 .community-card {
-    border-left: 4px solid #2563eb;
+    border-left: 4px solid var(--accent-primary);
     margin-bottom: 3rem;
 }
 
@@ -137,24 +145,32 @@ code {
 }
 
 /*---------------------------------------------------------------------------*/
-/* --- Newsletter Block --- */
+/* Card de Newsletter */
 .newsletter-card {
-    background-color: #0f172a;
-    color: #f8fafc;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
     border-radius: 8px;
     padding: 1.5rem 1.25rem;
     margin-top: 3rem;
     margin-bottom: 3rem;
+    box-shadow: var(--shadow-sm);
 }
 
 .newsletter-card h2 {
-    color: #ffffff;
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
+}
+
+.newsletter-card p {
+    color: var(--text-secondary);
+    line-height: 1.6;
 }
 
 .newsletter-disclaimer {
     font-size: 0.85rem;
-    color: #94a3b8;
+    color: var(--text-muted);
+    margin-top: 0.35rem;
     margin-bottom: 1rem;
 }
 
@@ -164,89 +180,106 @@ code {
     gap: 0.75rem;
 }
 
-.form-input {
+.newsletter-input {
     width: 100%;
     padding: 0.75rem;
     border-radius: 6px;
-    border: 1px solid #334155;
-    background-color: #1e293b;
-    color: #ffffff;
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-page);
+    color: var(--text-primary);
     font-size: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-input:focus {
-    outline: 2px solid #2563eb;
+.newsletter-input::placeholder {
+    color: var(--text-muted);
+}
+
+.newsletter-input:focus-visible {
+    outline: none;
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
 /*---------------------------------------------------------------------------*/
-/* --- Contact Block --- */
-.contact-block {
+/* Card de Contato */
+.contact-callout-card {
     text-align: center;
     margin-top: 3rem;
     padding: 2rem 1rem;
-    background-color: #f8fafc;
+    background-color: var(--surface-subtle);
     border-radius: 8px;
-    border: 1px dashed #cbd5e1;
-    box-shadow: 0 2px 8px rgba(22, 60, 143, 0.5);
+    border: 1px dashed var(--border-strong);
+    box-shadow: var(--shadow-sm);
 }
 
-.contact-block h2 {
+.contact-callout-card h2 {
+    color: var(--text-primary);
     margin-bottom: 0.5rem;
 }
 
-.contact-block p {
+.contact-callout-card p {
     margin-bottom: 1.25rem;
-    color: #64748b;
+    color: var(--text-secondary);
 }
 
-/* --- Botões Utilitários --- */
-.btn {
+
+/*=============================================================================
+  BOTÕES DA PÁGINA SOBRE
+  ===========================================================================*/
+.about-btn {
     display: inline-block;
     width: 100%;
     text-align: center;
     padding: 0.75rem 1.25rem;
     border-radius: 6px;
+    font: inherit;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
     border: none;
-    transition: background-color 0.2s, opacity 0.2s;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-primary {
-    background-color: #2563eb;
-    color: #ffffff;
+.about-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
 }
 
-.btn-primary:hover {
-    background-color: #1d4ed8;
+.about-btn-primary {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
 }
 
-.btn-secondary {
-    background-color: #38bdf8;
-    color: #0f172a;
+.about-btn-primary:hover {
+    background-color: var(--accent-primary-hover);
+    transform: translateY(-1px);
 }
 
-.btn-secondary:hover {
-    background-color: #0284c7;
-    color: #ffffff;
+.about-btn-secondary {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
 }
 
-.btn-outline {
+.about-btn-secondary:hover {
+    background-color: var(--accent-primary-hover);
+}
+
+.about-btn-outline {
     background-color: transparent;
-    border: 2px solid #0f172a;
-    color: #0f172a;
+    border: 2px solid var(--accent-primary);
+    color: var(--accent-primary);
 }
 
-.btn-outline:hover {
-    background-color: #0f172a;
-    color: #ffffff;
+.about-btn-outline:hover {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
 }
 
-/* ==========================================
-   MEDIA QUERIES (Ajustes para telas maiores)
-   ========================================== */
 
+/*=============================================================================
+  RESPONSIVIDADE (TELAS MAIORES)
+  ===========================================================================*/
 @media (min-width: 640px) {
     .about-grid {
         display: grid;
@@ -257,11 +290,11 @@ code {
         flex-direction: row;
     }
 
-    .form-input {
+    .newsletter-input {
         flex: 1;
     }
 
-    .btn {
+    .about-btn {
         width: auto;
     }
 }
