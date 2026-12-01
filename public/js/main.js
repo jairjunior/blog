@@ -1,5 +1,6 @@
 /******************************************************************************
- * INICIALIZAÇÃO CENTRALIZADA DOS COMPONENTES DE NAVEGAÇÃO, BUSCA E CONTA
+ * NAVEGAÇÃO GLOBAL, BUSCA E MENU DE CONTA
+ * Inicialização centralizada dos componentes presentes em header.ejs.
  *****************************************************************************/
 document.addEventListener('DOMContentLoaded', () => {
     const DESKTOP_BREAKPOINT = 1032;
@@ -15,10 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
-/******************************************************************************
- * Gerencia o menu principal (#mainNavBar), o sub-menu acordeão mobile, a dock
- * de categorias (#categoryDock) e o bloqueio de foco (inert) + desfoque (2px).
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Gerencia o menu principal (#mainNavBar), o sub-menu acordeão mobile, a    */
+/* dock de categorias (#categoryDock) e o bloqueio de foco (inert) + blur.   */
+/*---------------------------------------------------------------------------*/
 function initHeaderNavigation(desktopMediaQuery) {
     const mainNavBar = document.getElementById('mainNavBar');
     const burgerButton = document.getElementById('burgerButton');
@@ -172,9 +173,11 @@ function initHeaderNavigation(desktopMediaQuery) {
 
         if (isDesktop) {
             mainNavBar.inert = false;
-            inertTargets.forEach((element) => {
-                element.inert = false;
-            });
+            if (!document.getElementById('searchModal')?.classList.contains('is-open')) {
+                inertTargets.forEach((element) => {
+                    element.inert = false;
+                });
+            }
             if (categoryToggleBtn) categoryToggleBtn.inert = true;
             articlesToggleButton.setAttribute('aria-controls', 'categoryNavbar');
             articlesToggleButton.setAttribute('aria-expanded', 'false');
@@ -261,10 +264,10 @@ function initHeaderNavigation(desktopMediaQuery) {
 }
 
 
-/******************************************************************************
- * Remove o atributo title dos botões Criar Conta e Entrar quando o texto
- * visível já está sendo exibido (>= 1350px), mantendo-o apenas no modo ícone.
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Remove o atributo title dos botões Criar Conta e Entrar quando o texto     */
+/* visível já está sendo exibido (>= 1350px), mantendo-o apenas no modo ícone.*/
+/*---------------------------------------------------------------------------*/
 function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
     const authButtons = [
         document.getElementById('topCreateAccountBtn'),
@@ -293,9 +296,9 @@ function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
 }
 
 
-/******************************************************************************
- * Gerencia abertura e fechamento do modal de busca global (#searchModal).
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Gerencia abertura e fechamento do modal de busca global (#searchModal).    */
+/*---------------------------------------------------------------------------*/
 function initSearchModal() {
     const searchTriggers = [
         document.getElementById('topSearchBtnLoggedUser'),
@@ -382,9 +385,9 @@ function initSearchModal() {
 }
 
 
-/******************************************************************************
- * Gerencia abertura e fechamento do menu dropdown de perfil (#profileDropdown).
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Gerencia abertura e fechamento do menu dropdown de perfil (#profileDropdown).*/
+/*---------------------------------------------------------------------------*/
 function initProfileDropdown() {
     const profileToggleBtn = document.getElementById('profileToggleBtn');
     const dropdownMenu = document.getElementById('profileDropdown');
@@ -425,9 +428,9 @@ function initProfileDropdown() {
 }
 
 
-/******************************************************************************
- * Destaca a categoria ativa na dock e no sub-menu mobile conforme a URL atual.
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Destaca a categoria ativa na dock e no sub-menu mobile conforme a URL atual.*/
+/*---------------------------------------------------------------------------*/
 function highlightActiveCategory() {
     const segments = window.location.pathname.split('/');
     const targetIndex = segments.indexOf('artigos');
