@@ -4,3 +4,4 @@ public/img/*
 .env
 docs/*
 *-bkp.*
+.agents/
