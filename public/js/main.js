@@ -318,10 +318,7 @@ function initSearchModal() {
     searchModal.inert = true;
 
     const getBackgroundSections = () => {
-        const headerSiblings = siteHeader
-            ? Array.from(siteHeader.children).filter((child) => child !== searchModal)
-            : [];
-        return [...headerSiblings, mainElement, footerElement].filter(Boolean);
+        return [siteHeader, mainElement, footerElement].filter(Boolean);
     };
 
     const setModalState = (shouldOpen) => {
