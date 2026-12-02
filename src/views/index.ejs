@@ -1,20 +1,15 @@
+<%#=============================================================================
+  VIEW DA PÁGINA INICIAL (HOME)
+  Lista os artigos técnicos mais recentes do blog outOfBounds.
+  =========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | outOfBounds</title>
-    <meta name="description" content="Página principal do site outOfBounds, com os principais artigos sobre engenharia de software, inteligência artificial, cibersegurança, cloud & DevOps e também notícias do universo da tecnologia da informação.">
-    
-    <!-- Link para o arquivo CSS estático -->
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <link rel="stylesheet" href="/css/header.css">
-    
-    <!-- Importação da fonte Outfit do Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Home | outOfBounds',
+        metaDescription: 'Página principal do site outOfBounds, com os principais artigos sobre engenharia de software, inteligência artificial, cibersegurança, cloud & DevOps e também notícias do universo da tecnologia da informação.',
+        stylesheets: ['/css/main.css', '/css/header.css']
+    }) %>
 </head>
 <body>
 
@@ -40,21 +35,8 @@
 
             <div class="articles-grid">
                 <% if (typeof latestArticles !== 'undefined' && Array.isArray(latestArticles) && latestArticles.length > 0) { %>
-                    <% latestArticles.forEach(article => { %>
-                        <article class="article-card">
-                            <% if (article.cover_image) { %>
-                                <img src="/img/<%= article.cover_image %>" alt="Imagem representativa do artigo <%= article.title %>" class="article-cover">
-                            <% } %>
-                            <div class="article-info">
-                                <span class="article-date">
-                                    <%= new Date(article.published_at).toLocaleDateString('pt-BR') %>
-                                </span>
-                                <h3><a href="/artigos/<%= article.category_slug %>/<%= article.slug %>"><%= article.title %></a></h3>
-                                <p class="article-summary"><%= article.summary || 'Leia o artigo completo...' %></p>
-                                <p class="article-author">Por <%= article.author_name %></p>
-                                <a href="/artigos/<%= article.category_slug %>/<%= article.slug %>" class="read-more">Ler artigo &rarr;</a>
-                            </div>
-                        </article>
+                    <% latestArticles.forEach((article) => { %>
+                        <%- include('partials/article-card', { article }) %>
                     <% }) %>
                 <% } else { %>
                     <p class="no-articles">Nenhum artigo encontrado no momento.</p>
@@ -65,8 +47,8 @@
 
     <!-- Rodapé -->
     <%- include('partials/footer') %>
-    
-    <script src="/js/main.js"></script>
+
+    <script type="module" src="/js/main.js"></script>
 
 </body>
 </html>

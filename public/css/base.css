@@ -1,0 +1,71 @@
+/*=============================================================================
+  ESTILOS BASE DA APLICAÇÃO — RESET, TIPOGRAFIA, UTILITÁRIOS E SPINNER
+  =============================================================================
+  Carregar imediatamente após tokens.css em todas as páginas do site.
+  Centraliza o reset CSS, a família tipográfica padrão, classes utilitárias de
+  acessibilidade/estado e a animação compartilhada do ícone de carregamento.
+  ===========================================================================*/
+
+
+/*=============================================================================
+  RESET UNIVERSAL E TIPOGRAFIA BASE
+  ===========================================================================*/
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--surface-page);
+    color: var(--text-primary);
+}
+
+
+/*=============================================================================
+  UTILITÁRIOS DE ACESSIBILIDADE, VISIBILIDADE E FORMULÁRIOS
+  ===========================================================================*/
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Impede rolagem da página enquanto um modal ou gaveta mobile está aberto */
+body.modal-open,
+body.drawer-open {
+    overflow: hidden;
+}
+
+.required-asterisk {
+    color: var(--status-danger-text);
+}
+
+
+/*=============================================================================
+  SPINNER SVG DE CARREGAMENTO EM BOTÕES ASSÍNCRONOS
+  ===========================================================================*/
+.spinner-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    animation: gear-spin 1.8s linear infinite;
+}
+
+@keyframes gear-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}

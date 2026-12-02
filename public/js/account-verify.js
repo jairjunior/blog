@@ -3,16 +3,32 @@
  * Gerencia a animação festiva (respeitando prefers-reduced-motion) e o
  * contador regressivo para redirecionamento automático à página inicial.
  *****************************************************************************/
+
+import { startRedirectCountdown } from './ui/countdown.js';
+
+
+/*---------------------------------------------------------------------------*/
+/* Inicialização da página                                                    */
+/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
+    const countdownNumber = document.getElementById('countdownNumber');
+
     launchCelebrationConfetti();
-    startRedirectCountdown(30, '/');
+    startRedirectCountdown({
+        numberEl: countdownNumber,
+        initialSeconds: 30,
+        redirectPath: '/'
+    });
 });
 
 
 /*---------------------------------------------------------------------------*/
-/* Dispara confetes apenas se a biblioteca estiver disponível e o usuário não */
-/* preferir movimento reduzido (WCAG / acessibilidade).                        */
+/* Animação festiva acessível                                                 */
 /*---------------------------------------------------------------------------*/
+/**
+ * Dispara confetes apenas se a biblioteca global estiver carregada e o usuário
+ * não tiver preferência de movimento reduzido (WCAG / acessibilidade).
+ */
 function launchCelebrationConfetti() {
     if (typeof confetti !== 'function') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -42,26 +58,4 @@ function launchCelebrationConfetti() {
             origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
         });
     }, 250);
-}
-
-
-/*---------------------------------------------------------------------------*/
-/* Inicia a contagem regressiva exibida no card e redireciona ao término.      */
-/*---------------------------------------------------------------------------*/
-function startRedirectCountdown(initialSeconds, redirectPath) {
-    const countdownNumber = document.getElementById('countdownNumber');
-    if (!countdownNumber) return;
-
-    let secondsRemaining = initialSeconds;
-    countdownNumber.textContent = String(secondsRemaining);
-
-    const timer = setInterval(() => {
-        secondsRemaining -= 1;
-        countdownNumber.textContent = String(Math.max(secondsRemaining, 0));
-
-        if (secondsRemaining <= 0) {
-            clearInterval(timer);
-            window.location.href = redirectPath;
-        }
-    }, 1000);
 }

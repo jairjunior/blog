@@ -61,10 +61,6 @@
     color: var(--text-primary);
 }
 
-.required-asterisk {
-    color: var(--status-danger-text);
-}
-
 .contact-form-input {
     width: 100%;
     padding: 0.75rem;
@@ -135,16 +131,10 @@
 }
 
 /*---------------------------------------------------------------------------*/
-/* Animação para a engrenagem de carregamento */
-.spinner-icon {
+/* Ajuste dimensional do spinner específico do botão de contato             */
+.contact-submit-btn .spinner-icon {
     width: 1.45rem;
     height: 1.45rem;
-    animation: gear-spin 1.8s linear infinite;
-}
-
-@keyframes gear-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
 }
 
 

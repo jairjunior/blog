@@ -1,54 +1,48 @@
-<!doctype html>
+<%#=============================================================================
+  VIEW DE CONFIRMAÇÃO DE CONTA VIA TOKEN DE E-MAIL
+  Exibe o resultado da validação do token, animação comemorativa e contador.
+  =========================================================================== -%>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Confirmação de E-mail | outOfBounds</title>
-    <meta name="description" content="Confirmação de conta no site outOfBounds.">
-    <meta name="robots" content="noindex, nofollow">
-
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/account-verify.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Confirmação de E-mail | outOfBounds',
+        metaDescription: 'Confirmação de conta no site outOfBounds.',
+        noIndex: true,
+        stylesheets: ['/css/auth.css', '/css/account-verify.css']
+    }) %>
 </head>
 
 <body>
-    <header class="title-box">
-        <h1 class="blog-title">
-            <a href="/" aria-label="Página inicial do site outOfBounds">outOfBounds</a>
-        </h1>
-    </header>
-    
+    <%- include('partials/auth-header') %>
+
     <main class="auth-main">
         <% if (typeof success !== 'undefined' && success) { %>
             <div class="auth-card card-hover-effect">
                 <div class="status-icon-wrapper" aria-hidden="true">🎉</div>
                 <h2 class="auth-title">Conta Verificada!</h2>
                 <p class="auth-description">
-                    Olá, <strong><%= typeof userName !== 'undefined' ? userName : '' %></strong>! 
-                    Seu e-mail foi confirmado com sucesso. Agora você tem acesso total aos comentários, 
+                    Olá, <strong><%= typeof userName !== 'undefined' ? userName : '' %></strong>!
+                    Seu e-mail foi confirmado com sucesso. Agora você tem acesso total aos comentários,
                     quizzes interativos, reações e recursos exclusivos do <strong>outOfBounds</strong>.
                 </p>
-                
+
                 <div class="countdown-wrapper">
                     <p>Você será redirecionado para a página inicial em <span id="countdownNumber"></span> segundos...</p>
                 </div>
 
                 <a href="/" id="homeLink" class="btn-return-home">
-                    <svg 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        width="20" 
-                        height="20" 
-                        viewBox="0 0 24 24" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        stroke-width="2.2" 
-                        stroke-linecap="round" 
-                        stroke-linejoin="round" 
-                        aria-hidden="true" 
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
                         focusable="false"
                     >
                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -69,7 +63,7 @@
                 </p>
 
                 <div class="auth-divider"></div>
-                
+
                 <p class="auth-footer-link auth-footer-link-spaced">
                     <a href="/informacoes-para-verificar-conta">Solicitar um novo link de verificação</a>
                 </p>
@@ -88,7 +82,7 @@
             integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D"
             crossorigin="anonymous"
         ></script>
-        <script src="/js/account-verify.js"></script>
+        <script type="module" src="/js/account-verify.js"></script>
     <% } %>
 </body>
 </html>

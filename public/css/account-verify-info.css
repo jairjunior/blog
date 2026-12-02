@@ -1,117 +1,14 @@
 /*=============================================================================
-  PÁGINA DE INSTRUÇÕES PARA CONFIRMAÇÃO DE E-MAIL — RESET & BASE
+  PÁGINA DE INSTRUÇÕES PARA CONFIRMAÇÃO DE E-MAIL — ESTILOS ESPECÍFICOS
+  =============================================================================
+  Carregar após tokens.css, base.css e auth.css.
+  Define os blocos exclusivos desta tela: badge de ícone, destaque do e-mail,
+  caixa de instruções, aviso de spam e botão de reenvio com cooldown.
   ===========================================================================*/
-*,
-*::before,
-*::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    min-height: 100vh;
-    margin: 0;
-    padding: 2rem 1rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-primary);
-    background-color: var(--surface-page);
-    background-image: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 62%);
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-
-
-/*=============================================================================
-  TÍTULO / LOGOTIPO
-  ===========================================================================*/
-.title-box {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin-bottom: 2rem;
-}
-
-.blog-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(2.8rem, 3vw, 4.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    margin: auto;
-}
-
-.blog-title a {
-    color: var(--text-primary);
-    text-decoration: none;
-    position: relative;
-    display: inline-block;
-    transition: color 0.3s ease;
-}
-
-.blog-title a:hover,
-.blog-title a:focus-visible {
-    color: var(--accent-primary);
-    outline: none;
-}
-
-.blog-title a::after {
-    content: '';
-    position: absolute;
-    width: 100%;
-    height: 3px;
-    bottom: -4px;
-    left: 0;
-    background-color: var(--accent-primary);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 0.35s cubic-bezier(0.65, 0.05, 0.36, 1);
-}
-
-.blog-title a:hover::after,
-.blog-title a:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-}
-
-@media (min-width: 640px) {
-    .blog-title {
-        font-size: clamp(3.3rem, 3vw, 4.5rem);
-    }
-}
-
-
-/*=============================================================================
-  CONTEÚDO PRINCIPAL E CARD DE INSTRUÇÕES
-  ===========================================================================*/
-.auth-main {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 60vh;
-}
-
 .auth-card {
-    width: min(100%, 520px);
-    margin: 0;
     padding: 2.25rem 2rem;
-    background-color: var(--surface-elevated);
-    border: 1px solid var(--border-subtle);
     border-top: 5px solid var(--accent-primary);
-    border-radius: 0.75rem;
-    box-shadow: var(--shadow-md);
     text-align: center;
-}
-
-.card-hover-effect {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.card-hover-effect:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
 }
 
 .icon-badge {
@@ -128,21 +25,17 @@ body {
 }
 
 .auth-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.75rem;
-    font-weight: 750;
-    color: var(--text-primary);
     margin-bottom: 0.75rem;
 }
 
 .auth-description {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    line-height: 1.5;
     margin-bottom: 0.75rem;
 }
 
-/* Destaque do E-mail */
+
+/*=============================================================================
+  DESTAQUE DE E-MAIL, INSTRUÇÕES E AVISO DE SPAM
+  ===========================================================================*/
 .email-highlight {
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-default);
@@ -155,7 +48,6 @@ body {
     margin-bottom: 1.5rem;
 }
 
-/* Lista de Instruções */
 .instructions-box {
     text-align: left;
     background-color: var(--surface-subtle);
@@ -192,30 +84,18 @@ body {
     margin-bottom: 1.25rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Campo de feedback */
+
+/*=============================================================================
+  FEEDBACK E BOTÃO DE REENVIO COM COOLDOWN
+  ===========================================================================*/
 .feedback-message {
     font-size: 0.875rem;
     padding: 0.75rem;
-    line-height: 1.4;
-    border-radius: 0.4rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-}
-
-.feedback-message.success {
-    color: var(--status-success-text);
-    background-color: var(--status-success-bg);
-    border: 1px solid var(--status-success-border);
-}
-
-.feedback-message.error {
-    color: var(--status-danger-text);
-    background-color: var(--status-danger-bg);
-    border: 1px solid var(--status-danger-border);
 }
 
 .feedback-error-icon {
@@ -232,8 +112,6 @@ body {
     font-weight: bold;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botão Secundário (Reenviar E-mail) */
 .btn-resend-email {
     width: 100%;
     margin-top: 1.25rem;
@@ -283,47 +161,12 @@ body {
     color: var(--accent-primary);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Animação do spinner SVG */
 .spinner-icon {
     width: 1.15rem;
     height: 1.15rem;
-    animation: gear-spin 1.8s linear infinite;
-}
-
-@keyframes gear-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
-
-/*=============================================================================
-  LINKS INFERIORES E UTILITÁRIOS
-  ===========================================================================*/
-.auth-divider {
-    margin: 2rem 0;
-    border-bottom: 1px solid var(--border-subtle);
 }
 
 .auth-footer-link {
     margin-top: 0.5rem;
-    text-align: center;
     font-size: 0.95rem;
-}
-
-.auth-footer-link a {
-    color: var(--text-link);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.auth-footer-link a:hover,
-.auth-footer-link a:focus-visible {
-    color: var(--accent-primary-hover);
-    text-decoration: underline;
-    outline: none;
-}
-
-.hidden {
-    display: none !important;
 }

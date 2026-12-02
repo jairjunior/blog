@@ -1,46 +1,41 @@
-<!doctype html>
+<%#=============================================================================
+  VIEW DE INSTRUÇÕES PARA CONFIRMAÇÃO DE E-MAIL
+  Orienta o usuário recém-cadastrado ou pendente e permite reenvio controlado.
+  =========================================================================== -%>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Informações para Confirmação de E-mail | outOfBounds</title>
-    <meta name="description" content="Instruções para ativar sua conta no site outOfBounds.">
-    <meta name="robots" content="noindex, nofollow">
-
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/account-verify-info.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Informações para Confirmação de E-mail | outOfBounds',
+        metaDescription: 'Instruções para ativar sua conta no site outOfBounds.',
+        noIndex: true,
+        stylesheets: ['/css/auth.css', '/css/account-verify-info.css']
+    }) %>
 </head>
 
 <body>
-    <header class="title-box">
-        <h1 class="blog-title">
-            <a href="/" aria-label="Página inicial do site outOfBounds">outOfBounds</a>
-        </h1>
-    </header>
-    
+    <%- include('partials/auth-header') %>
+
     <main class="auth-main">
-        <div 
-            class="auth-card card-hover-effect" 
-            id="verificationCard" 
+        <div
+            class="auth-card card-hover-effect"
+            id="verificationCard"
             data-email-failed="<%= (typeof verificationEmailFailed !== 'undefined' && verificationEmailFailed) ? 'true' : 'false' %>"
             data-first-visit="<%= (typeof isFirstVisitAfterRegister !== 'undefined' && isFirstVisitAfterRegister) ? 'true' : 'false' %>"
         >
 
             <div class="icon-badge" aria-hidden="true">
-                <svg 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    width="32" 
-                    height="32" 
-                    viewBox="0 0 24 24" 
-                    fill="none" 
-                    stroke="currentColor" 
-                    stroke-width="2" 
-                    stroke-linecap="round" 
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="32"
+                    height="32"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
                     stroke-linejoin="round"
+                    focusable="false"
                 >
                     <rect width="20" height="16" x="2" y="4" rx="2"/>
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
@@ -56,7 +51,7 @@
             <% if (typeof verificationEmailFailed !== 'undefined' && verificationEmailFailed) { %>
                 <div class="feedback-message error" role="alert">
                     <span class="feedback-error-icon" aria-hidden="true">⚠️</span>
-                    <p><strong>Aviso:</strong> Sua conta foi criada com sucesso, mas tivemos uma falha temporária 
+                    <p><strong>Aviso:</strong> Sua conta foi criada com sucesso, mas tivemos uma falha temporária
                         ao enviar o e-mail de confirmação. Você pode tentar reenviar o link agora mesmo no botão abaixo.</p>
                     <p>Se o problema persistir, entre em contato conosco pela <a href="/contato">página de suporte</a>.</p>
                 </div>
@@ -102,7 +97,7 @@
     </main>
 
     <% if (typeof email !== 'undefined' && email) { %>
-        <script src="/js/account-verify-info.js"></script>
+        <script type="module" src="/js/account-verify-info.js"></script>
     <% } %>
 </body>
 </html>

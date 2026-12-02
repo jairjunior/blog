@@ -1,24 +1,19 @@
+<%#=============================================================================
+  VIEW DE LISTAGEM DE ARTIGOS E CATEGORIAS
+  Exibe todos os artigos ou os artigos filtrados por uma categoria específica.
+  =========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <%
         const safeCategoryName = (typeof categoryName !== 'undefined' && categoryName) ? categoryName : 'Artigos';
         const safeCategoryDesc = (typeof categoryDescription !== 'undefined' && categoryDescription) ? categoryDescription : 'Artigos técnicos do site outOfBounds.';
     %>
-    <title><%= safeCategoryName %> | outOfBounds</title>
-    <meta name="description" content="<%= safeCategoryDesc %>">
-    
-    <!-- Link para o arquivo CSS estático -->
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <link rel="stylesheet" href="/css/header.css">
-    
-    <!-- Importação da fonte Outfit do Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: `${safeCategoryName} | outOfBounds`,
+        metaDescription: safeCategoryDesc,
+        stylesheets: ['/css/main.css', '/css/header.css']
+    }) %>
 </head>
 <body>
 
@@ -27,7 +22,7 @@
 
     <!-- Conteúdo Principal -->
     <main class="container main-content">
-        
+
         <!-- Breadcrumb de Navegação -->
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
@@ -62,21 +57,8 @@
 
             <div class="articles-grid">
                 <% if (typeof articles !== 'undefined' && Array.isArray(articles) && articles.length > 0) { %>
-                    <% articles.forEach(article => { %>
-                        <article class="article-card">
-                            <% if (article.cover_image) { %>
-                                <img src="/img/<%= article.cover_image %>" alt="Imagem representativa do artigo <%= article.title %>" class="article-cover">
-                            <% } %>
-                            <div class="article-info">
-                                <span class="article-date">
-                                    <%= new Date(article.published_at).toLocaleDateString('pt-BR') %>
-                                </span>
-                                <h3><a href="/artigos/<%= article.category_slug %>/<%= article.slug %>"><%= article.title %></a></h3>
-                                <p class="article-summary"><%= article.summary || 'Leia o artigo completo...' %></p>
-                                <p class="article-author">Por <%= article.author_name %></p>
-                                <a href="/artigos/<%= article.category_slug %>/<%= article.slug %>" class="read-more">Ler artigo &rarr;</a>
-                            </div>
-                        </article>
+                    <% articles.forEach((article) => { %>
+                        <%- include('partials/article-card', { article }) %>
                     <% }) %>
                 <% } else { %>
                     <p class="no-articles">Nenhum artigo encontrado no momento.</p>
@@ -88,7 +70,7 @@
     <!-- Rodapé -->
     <%- include('partials/footer') %>
 
-    <script src="/js/main.js"></script>
+    <script type="module" src="/js/main.js"></script>
 
 </body>
 </html>
