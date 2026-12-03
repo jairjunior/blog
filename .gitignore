@@ -1,8 +1,44 @@
+# Dependencies
 node_modules/
+
+# Environment variables & secrets (local, staging, production)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+
+# Database schemas, dumps & backups
+*.sql
+*.dump
+*.bak
+*-bkp.*
+backups/
+
+# Logs, caches & temporary files
+logs/
+*.log
+npm-debug.log*
+tmp/
+.DS_Store
+Thumbs.db
+
+# Infrastructure & server-specific overrides
+deploy/
+*.local.conf
+docker-compose.override.yml
+
+# Editorial media & uploads
 public/img/*
 !public/img/.gitkeep
-.env
+
+# Strategic & business documentation (keep only versioned ADRs)
 docs/*
 !docs/adr/
-*-bkp.*
+
+# Local AI agent rules & workflows
 .agents/
