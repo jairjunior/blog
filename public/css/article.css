@@ -420,6 +420,10 @@
     padding: 1rem;
 }
 
+.reauth-modal.is-open {
+    display: flex;
+}
+
 .reauth-modal-card {
     background-color: var(--surface-overlay);
     border: 1px solid var(--border-subtle);

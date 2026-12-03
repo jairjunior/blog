@@ -1,27 +1,21 @@
-<!doctype html>
+<%#=============================================================================
+  VIEW DE LOGIN
+  Autentica usuários cadastrados preservando parâmetro seguro redirectTo.
+  =========================================================================== -%>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Entrar | outOfBounds</title>
-    <meta name="description" content="Realizar login no site outOfBounds.">
-    <meta name="robots" content="noindex, nofollow">
-
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/login.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Entrar | outOfBounds',
+        metaDescription: 'Realizar login no site outOfBounds.',
+        noIndex: true,
+        stylesheets: ['/css/auth.css', '/css/login.css']
+    }) %>
 </head>
 
 <body>
-    <header class="title-box">
-        <h1 class="blog-title">
-            <a href="/" aria-label="Página inicial do site outOfBounds">outOfBounds</a>
-        </h1>
-    </header>
-    
+    <%- include('partials/auth-header') %>
+
     <main class="auth-main">
         <div class="auth-card card-hover-effect">
             <h2 class="auth-title">Entrar</h2>
@@ -30,63 +24,40 @@
 
                 <div class="form-group">
                     <label for="emailInput" class="form-label">E-mail <span class="required-asterisk" aria-hidden="true">*</span></label>
-                    <input 
-                        id="emailInput" 
+                    <input
+                        id="emailInput"
                         class="form-input"
-                        name="email" 
-                        type="email" 
-                        autocomplete="email" 
-                        placeholder="seu.email@exemplo.com" 
+                        name="email"
+                        type="email"
+                        autocomplete="email"
+                        placeholder="seu.email@exemplo.com"
                         required
                     >
                 </div>
 
-                <div class="form-group">
-                    <label for="passwordInput" class="form-label">Senha <span class="required-asterisk" aria-hidden="true">*</span></label>
-                    <div class="password-wrapper">
-                        <input 
-                            id="passwordInput" 
-                            class="form-input"
-                            name="password" 
-                            type="password" 
-                            autocomplete="current-password" 
-                            placeholder="Sua senha" 
-                            required
-                        >
-                        <button type="button" id="togglePassword" class="btn-toggle-password" aria-label="Visualizar senha" title="Visualizar senha">
-                            <svg 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                width="20" 
-                                height="20" 
-                                viewBox="0 0 24 24" 
-                                fill="currentColor" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true" 
-                                focusable="false"
-                            > 
-                                <path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                <%- include('partials/password-field', {
+                    id: 'passwordInput',
+                    name: 'password',
+                    label: 'Senha',
+                    autocomplete: 'current-password',
+                    placeholder: 'Sua senha',
+                    toggleId: 'togglePassword'
+                }) %>
 
                 <p id="feedbackMessage" class="feedback-message"></p>
 
                 <button type="submit" id="submitBtn" class="btn-submit">
-                    <svg 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        width="20" 
-                        height="20" 
-                        viewBox="0 0 24 24" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        stroke-width="2.1" 
-                        stroke-linecap="round" 
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.1"
+                        stroke-linecap="round"
                         stroke-linejoin="round"
-                        aria-hidden="true" 
+                        aria-hidden="true"
                         focusable="false"
                     >
                         <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
@@ -110,7 +81,7 @@
         </div>
     </main>
 
-    <script src="/js/login.js"></script>
+    <script type="module" src="/js/login.js"></script>
 
 </body>
 </html>

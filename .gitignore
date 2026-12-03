@@ -3,4 +3,6 @@ public/img/*
 !public/img/.gitkeep
 .env
 docs/*
+!docs/adr/
 *-bkp.*
+.agents/

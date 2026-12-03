@@ -1,21 +1,16 @@
+<%#=============================================================================
+  VIEW SOBRE O SITE E O AUTOR
+  Apresenta a história do projeto outOfBounds, stack tecnológica, benefícios
+  de cadastro e assinatura da newsletter.
+  =========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sobre | outOfBounds</title>
-    <meta name="description" content="Apresentação do site e do seu autor, Jair Junior. Descreve a origem, trajetória, objetivos, temas abordados e canais de comunicação. Site sobre Engenharia de Software, Clean Code e Desenvolvimento Fullstack por Jair Junior (JJ). Tutoriais práticos, arquitetura web e padrões da indústria.">
-    
-    <!-- CSS principal do site e estilo específico da página Sobre -->
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <link rel="stylesheet" href="/css/header.css">
-    <link rel="stylesheet" href="/css/about.css">
-
-    <!-- Importação da fonte Outfit do Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Sobre | outOfBounds',
+        metaDescription: 'Apresentação do site e do seu autor, Jair Junior. Descreve a origem, trajetória, objetivos, temas abordados e canais de comunicação. Site sobre Engenharia de Software, Clean Code e Desenvolvimento Fullstack por Jair Junior (JJ). Tutoriais práticos, arquitetura web e padrões da indústria.',
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/about.css']
+    }) %>
 </head>
 <body>
 
@@ -142,7 +137,7 @@
 
     <%- include('partials/footer') %>
 
-    <script src="/js/main.js"></script>
+    <script type="module" src="/js/main.js"></script>
 
 </body>
 </html>

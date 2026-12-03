@@ -1,91 +1,85 @@
-// SVG de Engrenagem Animada para o estado de Carregamento
-const gearIcon = `
-    <svg class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-    </svg>
-`;
+/******************************************************************************
+ * PÁGINA DE SOLICITAÇÃO DE RECUPERAÇÃO DE SENHA
+ * Valida o e-mail informado e envia a solicitação de envio do link de
+ * redefinição para a API de autenticação.
+ *****************************************************************************/
 
-/*****************************************************************************
-* Função executada ao carregar a página.
-*
-* Envia a solicitação de alteração de senha (recuperar senha).
-******************************************************************************/
+import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
+import { isValidEmail } from './core/validators.js';
+import {
+    setButtonLoading,
+    restoreButton,
+    setFeedbackState,
+    clearFeedbackState
+} from './ui/feedback.js';
+
+
+/*---------------------------------------------------------------------------*/
+/* Inicialização do formulário                                                */
+/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const forgotForm = document.getElementById('forgotForm');
     const emailInput = document.getElementById('emailInput');
     const feedbackMessage = document.getElementById('feedbackMessage');
     const submitBtn = document.getElementById('submitBtn');
-    
-    /*****************************************************************************
-    * Limpa feedbackMessage quando usuário começa a digitar no campo de e-mail
-    ******************************************************************************/
+
+    if (!forgotForm || !emailInput || !feedbackMessage || !submitBtn) return;
+
+    let isSubmitting = false;
+
+    // Limpa validade customizada e feedback visual ao digitar
     emailInput.addEventListener('input', () => {
         emailInput.setCustomValidity('');
-        feedbackMessage.className = 'feedback-message';
-        feedbackMessage.textContent = '';
+        clearFeedbackState(feedbackMessage);
     });
 
-    /*****************************************************************************
-    * Submissão do formulário.
-    ******************************************************************************/
+    // Submissão do formulário de recuperação
     forgotForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        feedbackMessage.className = 'feedback-message';
-        feedbackMessage.textContent = '';
-        
-        // Valida se os campos atendem às regras nativas do HTML5 (required, minlength, etc.)
+        if (isSubmitting) return;
+
+        clearFeedbackState(feedbackMessage);
+
+        const normalizedEmail = emailInput.value.trim();
+        emailInput.value = normalizedEmail;
+
         if (!forgotForm.checkValidity()) {
             forgotForm.reportValidity();
             return;
         }
 
-        // Validação do e-mail via RegEx
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        if (!emailRegex.test(emailInput.value.trim())) {
+        if (!isValidEmail(normalizedEmail)) {
             emailInput.setCustomValidity('Por favor, insira um e-mail válido (ex: nome@dominio.com).');
             emailInput.reportValidity();
             return;
-        } else {
-            emailInput.setCustomValidity('');
         }
 
-        // Desabilita botão de submit e fica em estado de carregamento (Loading...)
-        const originalBtnHtml = submitBtn.innerHTML;
-        submitBtn.innerHTML = `${gearIcon} <span>Enviando...</span>`;
-        submitBtn.disabled = true;
+        emailInput.setCustomValidity('');
 
-        /*****************************************************************************
-        * Realiza requisição HTTP
-        ******************************************************************************/
+        const originalBtnHtml = setButtonLoading(submitBtn, 'Enviando...');
+        isSubmitting = true;
+
         try {
-            const responseHttpRequest = await fetch('/api/auth/forgot-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: emailInput.value.trim() })
-            });
-            const responseData = await responseHttpRequest.json();
-            
-            if (responseHttpRequest.ok) {
-                feedbackMessage.setAttribute('role', 'status');
-                feedbackMessage.className = 'feedback-message success';
-                feedbackMessage.textContent = responseData.messagePt || 'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).';
-                emailInput.value = '';
-            } else {
-                throw new Error(responseData.messagePt);
-            }
+            const responseData = await postJsonSafe(
+                '/api/auth/forgot-password',
+                { email: normalizedEmail },
+                { defaultErrorMessage: 'Não foi possível processar a solicitação.' }
+            );
+
+            setFeedbackState(
+                feedbackMessage,
+                'success',
+                responseData.messagePt ||
+                    'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
+            );
+            emailInput.value = '';
         } catch (error) {
-            console.error('ERRO na requisição HTTP:\n', error);
-            feedbackMessage.setAttribute('role', 'alert');
-            feedbackMessage.className = 'feedback-message error';
-            feedbackMessage.textContent =
-                error instanceof Error && error.message
-                    ? error.message
-                    : 'Ocorreu um erro interno ao processar a solicitação.';
+            console.error('ERRO ao solicitar recuperação de senha:', error);
+            const friendlyMessage = getFriendlyErrorMessage(error);
+            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {
-            submitBtn.innerHTML = originalBtnHtml;
-            submitBtn.disabled = false;
+            isSubmitting = false;
+            restoreButton(submitBtn, originalBtnHtml);
         }
     });
-
 });

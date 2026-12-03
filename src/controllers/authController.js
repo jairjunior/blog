@@ -230,7 +230,7 @@ exports.login = async (req, res) => {
 
 
 /******************************************************************************
- * Função para tratar requisições GET no rota '/api/auth/logout'
+ * Função para tratar requisições POST na rota '/api/auth/logout'
  *
  * Faz logout da aplicação invalidando o token de autenticação no navegador 
  * do usuário.

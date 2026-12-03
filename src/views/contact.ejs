@@ -1,21 +1,15 @@
+<%#=============================================================================
+  VIEW DE CONTATO
+  Exibe o formulário de contato e o modal acessível de feedback de envio.
+  =========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contato | outOfBounds</title>
-    <meta name="description" content="Entre em contato com Jair Junior, criador do outOfBounds, para envio de propostas profissionais, dúvidas técnicas, sugestões de pautas ou feedback sobre o site outOfBounds.">
-    
-    <!-- CSS principal do site e estilo específico de contato -->
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/main.css">
-    <link rel="stylesheet" href="/css/header.css">
-    <link rel="stylesheet" href="/css/contact.css">
-
-    <!-- Importação da fonte Outfit do Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle: 'Contato | outOfBounds',
+        metaDescription: 'Entre em contato com Jair Junior, criador do outOfBounds, para envio de propostas profissionais, dúvidas técnicas, sugestões de pautas ou feedback sobre o site outOfBounds.',
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/contact.css']
+    }) %>
 </head>
 <body>
 
@@ -149,8 +143,8 @@
     <%- include('partials/footer') %>
 
     <!-- Script de manipulação do formulário e do modal -->
-    <script src="/js/main.js"></script>
-    <script src="/js/contact.js"></script>
+    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/contact.js"></script>
 
 </body>
 </html>

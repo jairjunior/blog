@@ -1,0 +1,27 @@
+<%#=============================================================================
+  PARTIAL BASE DO <HEAD>
+  Centraliza metadados essenciais (UTF-8, viewport, SEO/noindex), tokens CSS,
+  folha base compartilhada, folhas específicas da página e Google Fonts Outfit.
+  Parâmetros esperados: pageTitle, metaDescription, noIndex (opcional), stylesheets.
+  ===========================================================================%>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %></title>
+    <meta name="description" content="<%= metaDescription %>">
+    <% if (typeof noIndex !== 'undefined' && noIndex) { %>
+        <meta name="robots" content="noindex, nofollow">
+    <% } %>
+
+    <!-- Folhas de estilo compartilhadas (tokens e base) + específicas da view -->
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/base.css">
+    <% if (typeof stylesheets !== 'undefined' && Array.isArray(stylesheets)) { %>
+        <% stylesheets.forEach((href) => { %>
+            <link rel="stylesheet" href="<%= href %>">
+        <% }) %>
+    <% } %>
+
+    <!-- Importação da fonte Outfit do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">

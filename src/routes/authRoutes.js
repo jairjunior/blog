@@ -177,7 +177,7 @@ router.post('/login', loginLimiter, authController.login);
 router.post('/forgot-password', forgotPasswordLimiter, authController.forgotPassword);
 router.post('/reset-password', genericAuthLimiter, authController.resetPassword);
 router.post('/resend-verification-email', verificationEmailLimiter, authController.resendVerificationEmail);
-router.get('/logout', authController.logout);
+router.post('/logout', authController.logout);
 
 
 module.exports = router;

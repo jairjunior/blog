@@ -1,113 +1,133 @@
-// SVG de Engrenagem Animada para o estado de Carregamento
-const gearIcon = `
-    <svg class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1 z"/>
-    </svg>
-`;
+/******************************************************************************
+ * PÁGINA DE INSTRUÇÕES PARA CONFIRMAÇÃO DE E-MAIL
+ * Controla o reenvio do link de ativação da conta e o temporizador (cooldown)
+ * progressivo para prevenir cliques repetidos e abuso de SMTP.
+ *****************************************************************************/
 
-/****************************************************************************** 
-* Função para contorlar o reenvio do e-mail de verificação.
-******************************************************************************/
+import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
+import {
+    setButtonLoading,
+    restoreButton,
+    setFeedbackState,
+    clearFeedbackState
+} from './ui/feedback.js';
+
+
+/*---------------------------------------------------------------------------*/
+/* Constantes de configuração                                                 */
+/*---------------------------------------------------------------------------*/
+const COOLDOWN_STEPS_SECONDS = [120, 180, 300]; // Escalonamento progressivo após cada reenvio
+
+
+/*---------------------------------------------------------------------------*/
+/* Inicialização da página                                                    */
+/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const resendBtn = document.getElementById('resendBtn');
     const feedbackMessage = document.getElementById('feedbackMessage');
     const emailDisplay = document.getElementById('userEmailDisplay');
     const verificationCard = document.getElementById('verificationCard');
-    
-    if (!resendBtn || !emailDisplay) return;
 
-    const userEmail = emailDisplay.dataset.email.trim();
+    if (!resendBtn || !emailDisplay || !feedbackMessage) return;
+
+    const userEmail = (emailDisplay.dataset.email || '').trim();
     const emailFailed = verificationCard?.dataset.emailFailed === 'true';
     const isFirstVisit = verificationCard?.dataset.firstVisit === 'true';
 
-    // Escalonamento progressivo após cada clique bem-sucedido: 180s -> 180s -> 300s (fixo)
-    const cooldownSteps = [120, 180, 300];
     let resendAttempts = 0;
+    let isSubmitting = false;
+    let activeCooldownTimer = null;
 
-    // Apenas no primeiro acesso pós-cadastro e sem falha no envio do e-mail, 
-    // o botão inicia bloqueado por 60s.
-    // Em retornos posteriores ou em caso de falha no envio inicial, já começa habilitado.
+    /**
+     * Renderiza o texto do botão durante o cooldown mantendo o número em <span>
+     * estilizado e com espaços preservados para leitores de tela.
+     *
+     * @param {number} seconds - Segundos restantes para liberar novo envio.
+     */
+    const renderCooldownText = (seconds) => {
+        const prefix = document.createTextNode('Aguarde ');
+        const badge = document.createElement('span');
+        badge.textContent = String(seconds);
+        const suffix = document.createTextNode(' segundos para reenviar');
+        resendBtn.replaceChildren(prefix, badge, suffix);
+    };
+
+    /**
+     * Inicia ou reinicia o temporizador regressivo de bloqueio do botão de reenvio.
+     *
+     * @param {number} seconds - Duração do cooldown em segundos.
+     */
+    const startCooldown = (seconds) => {
+        if (activeCooldownTimer) {
+            clearInterval(activeCooldownTimer);
+        }
+
+        let remaining = seconds;
+        resendBtn.disabled = true;
+        renderCooldownText(remaining);
+
+        activeCooldownTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining > 0) {
+                renderCooldownText(remaining);
+            } else {
+                clearInterval(activeCooldownTimer);
+                activeCooldownTimer = null;
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Reenviar e-mail de confirmação';
+            }
+        }, 1000);
+    };
+
+    // Apenas no primeiro acesso pós-cadastro sem falha inicial o botão inicia em cooldown de 60s.
     if (isFirstVisit && !emailFailed) {
-        startCooldown(60, resendBtn);
+        startCooldown(60);
     } else {
         resendBtn.disabled = false;
     }
 
-    /******************************************************************************
-    * Click no botão de reenvio do e-mail de verificação.
-    *******************************************************************************/
+    // Evento de clique no botão de reenvio
     resendBtn.addEventListener('click', async () => {
-        if (!userEmail) return;
-        feedbackMessage.className = 'feedback-message hidden';
-        feedbackMessage.textContent = '';
+        if (isSubmitting || resendBtn.disabled) return;
 
-        // Desabilita botão de submit e fica em estado de carregamento (Loading...)
-        const originalBtnHtml = resendBtn.innerHTML;
-        resendBtn.innerHTML = `${gearIcon} Reenviando...`;
-        resendBtn.disabled = true;
+        if (!userEmail) {
+            setFeedbackState(feedbackMessage, 'error', 'Não foi possível identificar o e-mail da conta para reenvio.');
+            return;
+        }
+
+        clearFeedbackState(feedbackMessage, { hideWhenEmpty: true });
+
+        const originalBtnHtml = setButtonLoading(resendBtn, 'Reenviando...');
+        isSubmitting = true;
         let resendSucceeded = false;
 
-        /******************************************************************************
-        * Realiza requisição HTTP
-        ******************************************************************************/
         try {
-            const response = await fetch('/api/auth/resend-verification-email', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: userEmail })
-            });
-            const responseData = await response.json();
+            const responseData = await postJsonSafe(
+                '/api/auth/resend-verification-email',
+                { email: userEmail },
+                { defaultErrorMessage: 'Não foi possível reenviar o e-mail de confirmação.' }
+            );
 
-            // Sucesso!
-            if (response.ok) {
-                resendSucceeded = true;
-                feedbackMessage.setAttribute('role', 'status');
-                feedbackMessage.className = 'feedback-message success';
-                feedbackMessage.textContent = responseData.messagePt || 'Um novo link de confirmação foi enviado para o seu e-mail.';
-                
-                const stepIndex = Math.min(resendAttempts, cooldownSteps.length - 1);
-                const nextCooldown = cooldownSteps[stepIndex];
-                resendAttempts += 1;
-                startCooldown(nextCooldown, resendBtn);
-            } else {
-                throw new Error(responseData.messagePt || 'Não foi possível reenviar o e-mail.');
-            }
+            resendSucceeded = true;
+            setFeedbackState(
+                feedbackMessage,
+                'success',
+                responseData.messagePt || 'Um novo link de confirmação foi enviado para o seu e-mail.'
+            );
 
+            const stepIndex = Math.min(resendAttempts, COOLDOWN_STEPS_SECONDS.length - 1);
+            const nextCooldown = COOLDOWN_STEPS_SECONDS[stepIndex];
+            resendAttempts += 1;
+            startCooldown(nextCooldown);
         } catch (error) {
-            console.error('ERRO na requisição HTTP:\n', error);
-            feedbackMessage.setAttribute('role', 'alert');
-            feedbackMessage.className = 'feedback-message error';
-            feedbackMessage.textContent =
-                error instanceof Error && error.message
-                    ? error.message
-                    : 'Ocorreu um erro interno ao processar a solicitação.';
+            console.error('ERRO ao reenviar e-mail de confirmação:', error);
+            const friendlyMessage = getFriendlyErrorMessage(error);
+            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {
+            isSubmitting = false;
             if (!resendSucceeded) {
-                resendBtn.innerHTML = originalBtnHtml;
-                resendBtn.disabled = false;
+                restoreButton(resendBtn, originalBtnHtml);
             }
         }
     });
 });
-
-/******************************************************************************
-* Inicia um temporizador de bloqueio (cooldown) para evitar múltiplos
-* cliques seguidos no botão.
-******************************************************************************/
-function startCooldown (seconds, resendBtn) {
-    let remaining = seconds;
-    resendBtn.disabled = true;
-    resendBtn.innerHTML = `Aguarde<span>${remaining}</span>segundos para reenviar`;
-
-    const interval = setInterval(() => {
-        remaining -= 1;
-        if (remaining > 0) {
-            resendBtn.innerHTML = `Aguarde<span>${remaining}</span>segundos para reenviar`;
-        } else {
-            clearInterval(interval);
-            resendBtn.disabled = false;
-            resendBtn.innerHTML = `Reenviar e-mail de confirmação`;
-        }
-    }, 1000);
-};

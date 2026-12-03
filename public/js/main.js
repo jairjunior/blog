@@ -1,25 +1,52 @@
 /******************************************************************************
- * INICIALIZAÇÃO CENTRALIZADA DOS COMPONENTES DE NAVEGAÇÃO, BUSCA E CONTA
+ * NAVEGAÇÃO GLOBAL, BUSCA E MENU DE CONTA
+ * Inicialização centralizada e desacoplada dos componentes de header.ejs:
+ * gaveta mobile, dock de categorias, tooltips de auth, dropdown de perfil e
+ * modal global de pesquisa.
  *****************************************************************************/
+
+import { createModalController } from './ui/modal.js';
+
+
+/*---------------------------------------------------------------------------*/
+/* Ponto de entrada e orquestração entre os componentes do cabeçalho          */
+/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const DESKTOP_BREAKPOINT = 1032;
     const EXPANDED_AUTH_BTN_BREAKPOINT = 1350;
     const desktopMediaQuery = window.matchMedia(`(min-width: ${DESKTOP_BREAKPOINT}px)`);
     const expandedAuthBtnMediaQuery = window.matchMedia(`(min-width: ${EXPANDED_AUTH_BTN_BREAKPOINT}px)`);
 
-    initHeaderNavigation(desktopMediaQuery);
+    const profileController = initProfileDropdown();
+    const searchModalController = initSearchModal({
+        onBeforeOpen: () => profileController.close()
+    });
+
+    initHeaderNavigation(desktopMediaQuery, {
+        isSearchModalOpen: () => searchModalController.isOpen(),
+        onBeforeOpenDrawer: () => profileController.close()
+    });
     initAuthButtonsTooltip(expandedAuthBtnMediaQuery);
-    initSearchModal();
-    initProfileDropdown();
     highlightActiveCategory();
 });
 
 
-/******************************************************************************
- * Gerencia o menu principal (#mainNavBar), o sub-menu acordeão mobile, a dock
- * de categorias (#categoryDock) e o bloqueio de foco (inert) + desfoque (2px).
- *****************************************************************************/
-function initHeaderNavigation(desktopMediaQuery) {
+/*---------------------------------------------------------------------------*/
+/* Navegação principal (#mainNavBar), acordeão mobile e dock de categorias    */
+/*---------------------------------------------------------------------------*/
+/**
+ * Configura a gaveta lateral mobile, o sub-menu acordeão de Artigos, a dock de
+ * categorias e o gerenciamento de foco/inert do conteúdo principal da página.
+ *
+ * @param {MediaQueryList} desktopMediaQuery - Media query do breakpoint desktop (>= 1032px).
+ * @param {object} [callbacks] - Integrações desacopladas com perfil e modal de busca.
+ * @param {() => boolean} [callbacks.isSearchModalOpen] - Indica se o modal de busca está aberto.
+ * @param {() => void} [callbacks.onBeforeOpenDrawer] - Callback disparado ao abrir a gaveta mobile.
+ */
+function initHeaderNavigation(
+    desktopMediaQuery,
+    { isSearchModalOpen = () => false, onBeforeOpenDrawer = () => {} } = {}
+) {
     const mainNavBar = document.getElementById('mainNavBar');
     const burgerButton = document.getElementById('burgerButton');
     const articlesToggleButton = document.getElementById('articlesToggleButton');
@@ -37,15 +64,14 @@ function initHeaderNavigation(desktopMediaQuery) {
 
     if (!mainNavBar || !burgerButton || !articlesToggleButton) return;
 
-    // Retorna o primeiro elemento interativo visível dentro da gaveta mobile
+    /** Retorna o primeiro elemento focalizável visível dentro da gaveta mobile. */
     const getFirstDrawerFocusable = () => {
         return mainNavBar.querySelector('a[href], button:not([disabled]), input:not([disabled])');
     };
 
-    // Aplica/remove blur(2px) e inert no conteúdo principal (<main> e <footer>)
+    /** Aplica/remove blur(2px) e atributo inert em <main> e <footer>. */
     const setPageContentLocked = (isLocked) => {
-        const isSearchModalOpen = Boolean(document.getElementById('searchModal')?.classList.contains('is-open'));
-        const effectiveInert = isLocked || isSearchModalOpen;
+        const effectiveInert = isLocked || isSearchModalOpen();
 
         if (mainElement) {
             mainElement.inert = effectiveInert;
@@ -57,7 +83,7 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     };
 
-    // Controla o sub-menu acordeão de Artigos dentro da gaveta lateral (apenas mobile)
+    /** Controla o sub-menu acordeão de Artigos dentro da gaveta lateral (mobile). */
     const setMobileSubmenuState = (shouldOpen) => {
         if (!mobileArticlesSubmenu) return;
 
@@ -72,7 +98,7 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     };
 
-    // Controla a abertura/fechamento da dock de categorias (#categoryDock)
+    /** Controla abertura/fechamento da dock de categorias (#categoryDock). */
     const setCategoryDockState = (shouldOpen, { restoreFocus = false } = {}) => {
         if (!categoryDock || !categoryNavbar || !categoryNavbarContent) return;
 
@@ -94,7 +120,6 @@ function initHeaderNavigation(desktopMediaQuery) {
             }
         }
 
-        // Mantém <main> e <footer> desfocados e inertes enquanto a dock ou a gaveta estiver aberta
         const isDrawerOpen = mainNavBar.classList.contains('is-open');
         setPageContentLocked(shouldOpen || isDrawerOpen);
 
@@ -110,39 +135,28 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     };
 
-    // Controla abertura/fechamento da gaveta lateral mobile (#mainNavBar)
+    /** Controla abertura/fechamento da gaveta lateral mobile (#mainNavBar). */
     const setMobileDrawerState = (shouldOpen, { restoreFocus = true } = {}) => {
-        // Nunca mantém a gaveta em modo aberto no desktop
         if (desktopMediaQuery.matches && shouldOpen) return;
 
-        // Fecha a dock de categorias e o dropdown de perfil antes de abrir a gaveta
         if (shouldOpen && categoryDock?.classList.contains('is-open')) {
             setCategoryDockState(false);
         }
         if (shouldOpen) {
-            const profileDropdown = document.getElementById('profileDropdown');
-            const profileToggleBtn = document.getElementById('profileToggleBtn');
-            if (profileDropdown?.classList.contains('is-open')) {
-                profileDropdown.classList.remove('is-open');
-                profileDropdown.inert = true;
-                profileToggleBtn?.setAttribute('aria-expanded', 'false');
-            }
+            onBeforeOpenDrawer();
         }
 
         mainNavBar.classList.toggle('is-open', shouldOpen);
         mainNavBar.inert = desktopMediaQuery.matches ? false : !shouldOpen;
 
-        // Torna inertes todos os botões do topo, logo, banner e categoryDock quando a gaveta abre
         inertTargets.forEach((element) => {
             element.inert = !desktopMediaQuery.matches && shouldOpen;
         });
 
-        // Aplica/remove blur(2px) e inert no <main> e <footer>
         const isDockOpen = Boolean(categoryDock?.classList.contains('is-open'));
         setPageContentLocked(shouldOpen || isDockOpen);
         document.body.classList.toggle('drawer-open', shouldOpen);
 
-        // Atualiza estado visual e acessível do Burger Button (único botão clicável no topo ao abrir)
         burgerButton.classList.toggle('is-open', shouldOpen);
         const burgerLabel = shouldOpen ? 'Fechar menu principal' : 'Abrir menu principal';
         burgerButton.setAttribute('aria-label', burgerLabel);
@@ -161,20 +175,21 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     };
 
-    // Sincroniza acessibilidade (inert / aria-controls / layout) ao carregar ou redimensionar o viewport
+    /** Sincroniza acessibilidade (inert / aria-controls) ao carregar ou cruzar 1032px. */
     const syncViewportState = () => {
         const isDesktop = desktopMediaQuery.matches;
 
-        // Reseta estados transitórios ao cruzar o breakpoint de 1032px para evitar foco/elementos presos
         setMobileDrawerState(false, { restoreFocus: false });
         setCategoryDockState(false);
         setMobileSubmenuState(false);
 
         if (isDesktop) {
             mainNavBar.inert = false;
-            inertTargets.forEach((element) => {
-                element.inert = false;
-            });
+            if (!isSearchModalOpen()) {
+                inertTargets.forEach((element) => {
+                    element.inert = false;
+                });
+            }
             if (categoryToggleBtn) categoryToggleBtn.inert = true;
             articlesToggleButton.setAttribute('aria-controls', 'categoryNavbar');
             articlesToggleButton.setAttribute('aria-expanded', 'false');
@@ -193,18 +208,15 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     };
 
-    // Inicialização e listener para mudanças de largura da tela
     syncViewportState();
     desktopMediaQuery.addEventListener('change', syncViewportState);
 
-    // Clique no Burger Button (apenas mobile)
     burgerButton.addEventListener('click', (event) => {
         event.stopPropagation();
         const isCurrentlyOpen = mainNavBar.classList.contains('is-open');
         setMobileDrawerState(!isCurrentlyOpen, { restoreFocus: isCurrentlyOpen });
     });
 
-    // Clique no botão Artigos (Desktop: abre categoryDock | Mobile: abre acordeão interno)
     articlesToggleButton.addEventListener('click', (event) => {
         event.stopPropagation();
 
@@ -217,7 +229,6 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     });
 
-    // Clique na aba senoidal de categorias (visível apenas no mobile)
     if (categoryToggleBtn && categoryDock) {
         categoryToggleBtn.addEventListener('click', (event) => {
             event.stopPropagation();
@@ -228,7 +239,6 @@ function initHeaderNavigation(desktopMediaQuery) {
         });
     }
 
-    // Fecha gaveta mobile ou dock de categorias ao clicar fora
     document.addEventListener('click', (event) => {
         if (!desktopMediaQuery.matches && mainNavBar.classList.contains('is-open')) {
             if (!mainNavBar.contains(event.target) && !burgerButton.contains(event.target)) {
@@ -245,7 +255,6 @@ function initHeaderNavigation(desktopMediaQuery) {
         }
     });
 
-    // Fecha gaveta mobile ou dock de categorias ao pressionar ESC
     document.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape') return;
 
@@ -261,10 +270,15 @@ function initHeaderNavigation(desktopMediaQuery) {
 }
 
 
-/******************************************************************************
- * Remove o atributo title dos botões Criar Conta e Entrar quando o texto
- * visível já está sendo exibido (>= 1350px), mantendo-o apenas no modo ícone.
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Gerencia tooltips dos botões Criar Conta e Entrar conforme o viewport      */
+/*---------------------------------------------------------------------------*/
+/**
+ * Remove o atributo title quando o rótulo textual já está visível (>= 1350px)
+ * e o restaura no modo compacto de ícones (< 1350px).
+ *
+ * @param {MediaQueryList} expandedAuthBtnMediaQuery - Media query do breakpoint >= 1350px.
+ */
 function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
     const authButtons = [
         document.getElementById('topCreateAccountBtn'),
@@ -273,6 +287,7 @@ function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
 
     if (authButtons.length === 0) return;
 
+    /** Sincroniza o atributo title de cada botão de autenticação com o viewport. */
     const syncAuthTooltips = () => {
         const isExpanded = expandedAuthBtnMediaQuery.matches;
 
@@ -293,10 +308,17 @@ function initAuthButtonsTooltip(expandedAuthBtnMediaQuery) {
 }
 
 
-/******************************************************************************
- * Gerencia abertura e fechamento do modal de busca global (#searchModal).
- *****************************************************************************/
-function initSearchModal() {
+/*---------------------------------------------------------------------------*/
+/* Modal de busca global (#searchModal)                                       */
+/*---------------------------------------------------------------------------*/
+/**
+ * Inicializa o controlador do modal global de pesquisa usando o módulo de UI.
+ *
+ * @param {object} [options] - Callbacks de coordenação do cabeçalho.
+ * @param {() => void} [options.onBeforeOpen] - Executado imediatamente antes de abrir o modal.
+ * @returns {{ isOpen: () => boolean }} API mínima para consulta de estado.
+ */
+function initSearchModal({ onBeforeOpen = () => {} } = {}) {
     const searchTriggers = [
         document.getElementById('topSearchBtnLoggedUser'),
         document.getElementById('topSearchBtnNoUser')
@@ -305,94 +327,68 @@ function initSearchModal() {
     const searchModal = document.getElementById('searchModal');
     const searchCloseBtn = document.getElementById('searchCloseBtn');
     const searchModalInput = document.getElementById('searchModalInput');
-    const siteHeader = document.querySelector('header.site-header');
-    const mainElement = document.querySelector('main');
-    const footerElement = document.querySelector('footer.site-footer');
 
-    if (searchTriggers.length === 0 || !searchModal) return;
+    if (searchTriggers.length === 0 || !searchModal) {
+        return { isOpen: () => false };
+    }
 
-    let lastTriggerButton = null;
-    searchModal.inert = true;
-
-    const getBackgroundSections = () => {
-        const headerSiblings = siteHeader
-            ? Array.from(siteHeader.children).filter((child) => child !== searchModal)
-            : [];
-        return [...headerSiblings, mainElement, footerElement].filter(Boolean);
-    };
-
-    const setModalState = (shouldOpen) => {
-        // Fecha o dropdown de perfil caso esteja aberto ao abrir o modal de busca
-        if (shouldOpen) {
-            const profileDropdown = document.getElementById('profileDropdown');
-            const profileToggleBtn = document.getElementById('profileToggleBtn');
-            if (profileDropdown?.classList.contains('is-open')) {
-                profileDropdown.classList.remove('is-open');
-                profileDropdown.inert = true;
-                profileToggleBtn?.setAttribute('aria-expanded', 'false');
-            }
-        }
-
-        searchModal.classList.toggle('is-open', shouldOpen);
-        searchModal.setAttribute('aria-hidden', String(!shouldOpen));
-        searchModal.inert = !shouldOpen;
-        document.body.classList.toggle('modal-open', shouldOpen);
-
+    const syncTriggerExpanded = (isExpanded) => {
         searchTriggers.forEach((btn) => {
-            btn.setAttribute('aria-expanded', String(shouldOpen));
+            btn.setAttribute('aria-expanded', String(isExpanded));
         });
-
-        getBackgroundSections().forEach((el) => {
-            el.inert = shouldOpen;
-        });
-
-        if (shouldOpen) {
-            setTimeout(() => {
-                searchModalInput?.focus();
-            }, 80);
-        } else if (lastTriggerButton) {
-            lastTriggerButton.focus();
-            lastTriggerButton = null;
-        }
     };
+
+    const modalController = createModalController({
+        modalEl: searchModal,
+        openClass: 'is-open',
+        initialFocusEl: searchModalInput,
+        focusDelayMs: 80,
+        onOpen: () => {
+            onBeforeOpen();
+            syncTriggerExpanded(true);
+        },
+        onClose: () => {
+            syncTriggerExpanded(false);
+        }
+    });
 
     searchTriggers.forEach((triggerBtn) => {
         triggerBtn.addEventListener('click', (event) => {
             event.preventDefault();
-            lastTriggerButton = triggerBtn;
-            setModalState(true);
+            modalController.open(triggerBtn);
         });
     });
 
     if (searchCloseBtn) {
-        searchCloseBtn.addEventListener('click', () => setModalState(false));
+        searchCloseBtn.addEventListener('click', () => modalController.close({ restoreFocus: true }));
     }
 
-    searchModal.addEventListener('click', (event) => {
-        if (event.target === searchModal) {
-            setModalState(false);
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && searchModal.classList.contains('is-open')) {
-            setModalState(false);
-        }
-    });
+    return {
+        isOpen: () => modalController.isOpen()
+    };
 }
 
 
-/******************************************************************************
- * Gerencia abertura e fechamento do menu dropdown de perfil (#profileDropdown).
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Menu dropdown de perfil do usuário autenticado (#profileDropdown)          */
+/*---------------------------------------------------------------------------*/
+/**
+ * Gerencia abertura, fechamento por clique externo/ESC e estado inert do menu
+ * dropdown do usuário logado.
+ *
+ * @returns {{ close: () => void }} Controlador para fechamento coordenado por outros componentes.
+ */
 function initProfileDropdown() {
     const profileToggleBtn = document.getElementById('profileToggleBtn');
     const dropdownMenu = document.getElementById('profileDropdown');
 
-    if (!profileToggleBtn || !dropdownMenu) return;
+    if (!profileToggleBtn || !dropdownMenu) {
+        return { close: () => {} };
+    }
 
     dropdownMenu.inert = true;
 
+    /** Atualiza estado aberto/fechado e foco opcional do dropdown de conta. */
     const setDropdownState = (shouldOpen, { restoreFocus = false } = {}) => {
         dropdownMenu.classList.toggle('is-open', shouldOpen);
         dropdownMenu.inert = !shouldOpen;
@@ -422,12 +418,20 @@ function initProfileDropdown() {
             setDropdownState(false, { restoreFocus: true });
         }
     });
+
+    return {
+        close: () => setDropdownState(false)
+    };
 }
 
 
-/******************************************************************************
- * Destaca a categoria ativa na dock e no sub-menu mobile conforme a URL atual.
- *****************************************************************************/
+/*---------------------------------------------------------------------------*/
+/* Destaca a categoria ativa na dock e no sub-menu mobile conforme a URL atual*/
+/*---------------------------------------------------------------------------*/
+/**
+ * Marca o link correspondente à rota /artigos/:categoria com classe .active
+ * e atributo aria-current="page".
+ */
 function highlightActiveCategory() {
     const segments = window.location.pathname.split('/');
     const targetIndex = segments.indexOf('artigos');

@@ -1,8 +1,10 @@
-<!doctype html>
+<%#=============================================================================
+  VIEW DE PÁGINAS DE ERRO HTTP (404 / 500)
+  Exibe ilustração SVG temática e mensagem amigável sem expor detalhes internos.
+  =========================================================================== -%>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <%
         const safeStatusCode = (typeof statusCode !== 'undefined' && Number(statusCode)) ? Number(statusCode) : 500;
         const isNotFound = safeStatusCode === 404;
@@ -13,24 +15,16 @@
             ? 'A página solicitada saiu da órbita do outOfBounds.'
             : 'Ocorreu uma instabilidade temporária nos servidores do outOfBounds.';
     %>
-    <title><%= pageTitle %></title>
-    <meta name="description" content="<%= metaDesc %>">
-    <meta name="robots" content="noindex, nofollow">
-
-    <link rel="stylesheet" href="/css/tokens.css">
-    <link rel="stylesheet" href="/css/error.css">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <%- include('partials/head-base', {
+        pageTitle,
+        metaDescription: metaDesc,
+        noIndex: true,
+        stylesheets: ['/css/auth.css', '/css/error.css']
+    }) %>
 </head>
 
 <body>
-    <header class="title-box">
-        <h1 class="blog-title">
-            <a href="/" aria-label="Página inicial do site outOfBounds">outOfBounds</a>
-        </h1>
-    </header>
+    <%- include('partials/auth-header') %>
 
     <main class="error-main">
         <section class="error-card" aria-labelledby="errorHeading">

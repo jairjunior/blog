@@ -1,200 +1,157 @@
-/****************************************************************************** 
-/ Função principal que é carregada quando o documento está pronto.
-/ Configura evento do formulário e todo o comportamento de envio da mensagem
-/ e de feedback para o usuário.
-******************************************************************************/
+/******************************************************************************
+ * PÁGINA DE CONTATO
+ * Valida os campos do formulário, realiza envio seguro via fetch com timeout e
+ * controla a acessibilidade/exibição do modal de feedback.
+ *****************************************************************************/
+
+import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
+import { isValidEmail } from './core/validators.js';
+import { setButtonLoading, restoreButton } from './ui/feedback.js';
+import { createModalController } from './ui/modal.js';
+
+
+/*---------------------------------------------------------------------------*/
+/* Constantes de configuração                                                 */
+/*---------------------------------------------------------------------------*/
+const CONTACT_TIMEOUT_MS = 20000;
+
+
+/*---------------------------------------------------------------------------*/
+/* Inicialização do formulário de contato e modal                             */
+/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
-    
     const form = document.getElementById('contactForm');
-    const modal = document.getElementById('contactFeedbackModal');
+    const nameInput = document.getElementById('contactName');
+    const emailInput = document.getElementById('contactEmail');
+    const subjectSelect = document.getElementById('subject');
+    const messageInput = document.getElementById('message');
     const submitButton = document.getElementById('contactSubmitBtn');
-    
-    setModalEvents(modal);
+    const modal = document.getElementById('contactFeedbackModal');
+    const modalActionBtn = document.getElementById('modalActionBtn');
+
+    if (!form || !nameInput || !emailInput || !subjectSelect || !messageInput || !submitButton || !modal) {
+        return;
+    }
+
+    let isSubmitting = false;
+
+    const modalController = createModalController({
+        modalEl: modal,
+        openClass: 'active',
+        initialFocusEl: modalActionBtn,
+        returnFocusEl: submitButton,
+        focusDelayMs: 80
+    });
+
+    if (modalActionBtn) {
+        modalActionBtn.addEventListener('click', () => {
+            modalController.close({ restoreFocus: true });
+        });
+    }
+
+    // Limpa validade customizada ao editar os campos
+    [nameInput, emailInput, messageInput].forEach((field) => {
+        field.addEventListener('input', () => field.setCustomValidity(''));
+    });
+    subjectSelect.addEventListener('change', () => subjectSelect.setCustomValidity(''));
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (isSubmitting) return;
 
-        if (!validateEmail()) { return; }
+        const cleanName = nameInput.value.trim();
+        const cleanEmail = emailInput.value.trim();
+        const cleanSubject = subjectSelect.value.trim();
+        const cleanMessage = messageInput.value.trim();
+
+        nameInput.value = cleanName;
+        emailInput.value = cleanEmail;
+        messageInput.value = cleanMessage;
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        if (!isValidEmail(cleanEmail)) {
+            emailInput.setCustomValidity('Por favor, insira um e-mail válido no formato nome@dominio.com.');
+            emailInput.reportValidity();
+            return;
+        }
+
+        if (!cleanMessage) {
+            messageInput.setCustomValidity('Por favor, escreva uma mensagem antes de enviar.');
+            messageInput.reportValidity();
+            return;
+        }
 
         const formData = {
-            name: form.name.value,
-            email: form.email.value,
-            subject: form.subject.value,
-            message: form.message.value
+            name: cleanName,
+            email: cleanEmail,
+            subject: cleanSubject,
+            message: cleanMessage
         };
 
-        disableSubmitButton(submitButton);
+        const originalBtnHtml = setButtonLoading(submitButton, 'Enviando...');
+        isSubmitting = true;
+
         try {
-            const responseHttpRequest = await fetch('/api/contact', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(formData)
+            const responseData = await postJsonSafe('/api/contact', formData, {
+                timeoutMs: CONTACT_TIMEOUT_MS,
+                defaultErrorMessage: 'Erro inesperado ao enviar a mensagem.'
             });
 
-            const responseData = await responseHttpRequest.json();
-            if (responseHttpRequest.ok) {
-                openModal(modal, responseData.messagePt, true);
-                form.reset();
-            } else {
-                openModal(modal, responseData.messagePt || 'Erro inesperado ao enviar a mensagem.', false);
-            }
+            showFeedbackModal(
+                modalController,
+                responseData.messagePt || 'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.',
+                true
+            );
+            form.reset();
         } catch (error) {
-            console.error('Erro na requisição:\n', error);
-            openModal(modal, `Erro de conexão com o servidor. Tente novamente mais tarde.`, false);
+            console.error('ERRO ao enviar mensagem de contato:', error);
+            const friendlyMessage = getFriendlyErrorMessage(
+                error,
+                'Erro de conexão com o servidor. Tente novamente mais tarde.'
+            );
+            showFeedbackModal(modalController, friendlyMessage, false);
         } finally {
-            enableSubmitButton(submitButton);
+            isSubmitting = false;
+            restoreButton(submitButton, originalBtnHtml);
         }
     });
 });
 
-/****************************************************************************** 
-/ Função para abrir o modal de feedback com estilo e mensagem correspondentes.
-******************************************************************************/
-function openModal(modal, message, isSuccess) {
+
+/*---------------------------------------------------------------------------*/
+/* Configura conteúdo visual do modal de feedback e solicita abertura         */
+/*---------------------------------------------------------------------------*/
+/**
+ * Atualiza ícone, título, classes de cor e texto do modal de contato e o abre.
+ *
+ * @param {{ open: (trigger?: Element | null) => void }} modalController - Controlador do modal.
+ * @param {string} message - Mensagem amigável retornada pela API ou fallback.
+ * @param {boolean} isSuccess - Define tema visual de sucesso ou erro.
+ */
+function showFeedbackModal(modalController, message, isSuccess) {
     const modalTitle = document.getElementById('modalTitle');
     const modalIcon = document.getElementById('modalIcon');
     const modalMessage = document.getElementById('modalMessage');
     const modalActionBtn = document.getElementById('modalActionBtn');
+
+    if (!modalTitle || !modalIcon || !modalMessage || !modalActionBtn) return;
+
     modalMessage.textContent = message;
 
-    if (isSuccess) {
-        modalTitle.textContent = 'Sucesso';
-        modalTitle.classList.remove('modal-color-red');
-        modalTitle.classList.add('modal-color-green');
-        modalIcon.innerHTML = '&#10004;'; // Ícone de check
-        modalIcon.classList.remove('modal-color-red');
-        modalIcon.classList.add('modal-color-green');
-        modalActionBtn.classList.remove('modal-btn-error');
-        modalActionBtn.classList.add('modal-btn-success');
-    } else {
-        modalTitle.textContent = 'Erro';
-        modalTitle.classList.remove('modal-color-green');
-        modalTitle.classList.add('modal-color-red');
-        modalIcon.innerHTML = '&#10006;'; // Ícone de X
-        modalIcon.classList.remove('modal-color-green');
-        modalIcon.classList.add('modal-color-red');
-        modalActionBtn.classList.remove('modal-btn-success');
-        modalActionBtn.classList.add('modal-btn-error');
-    }
+    modalTitle.textContent = isSuccess ? 'Sucesso' : 'Erro';
+    modalTitle.classList.toggle('modal-color-green', isSuccess);
+    modalTitle.classList.toggle('modal-color-red', !isSuccess);
 
-    disableBackground();
-    modal.classList.add('active');
-    modal.setAttribute('aria-hidden', 'false');
-    setTimeout(() => {
-        modalActionBtn.focus();
-    }, 100);
-}
+    modalIcon.textContent = isSuccess ? '✔' : '✖';
+    modalIcon.classList.toggle('modal-color-green', isSuccess);
+    modalIcon.classList.toggle('modal-color-red', !isSuccess);
 
-/****************************************************************************** 
-/ Função para fechar o modal.
-******************************************************************************/
-function closeModal(modal) {
-    const modalActionBtn = document.getElementById('modalActionBtn');
-    modalActionBtn.blur();
-    enableBackground();
-    modal.classList.remove('active');
-    modal.setAttribute('aria-hidden', 'true');
-}
+    modalActionBtn.classList.toggle('modal-btn-success', isSuccess);
+    modalActionBtn.classList.toggle('modal-btn-error', !isSuccess);
 
-/****************************************************************************** 
-/ Conjunto de funções para evitar que o usuário navegue pelo site usando
-/ a tecla TAB quando o modal estiver aberto.
-******************************************************************************/
-function disableBackground() {
-    const header = document.querySelector('header.site-header');
-    const mainContent = document.querySelector('body main');
-    const footer = document.querySelector('footer.site-footer');
-    header.setAttribute('inert', '');
-    mainContent.setAttribute('inert', '');
-    footer.setAttribute('inert', '');
-    document.body.classList.add('modal-open');
-}
-
-
-function enableBackground() {
-    const header = document.querySelector('header.site-header');
-    const mainContent = document.querySelector('body main');
-    const footer = document.querySelector('footer.site-footer');
-    header.removeAttribute('inert');
-    mainContent.removeAttribute('inert');
-    footer.removeAttribute('inert');
-    document.body.classList.remove('modal-open');
-}
-
-/****************************************************************************** 
-/ Função que configura os eventos do modal.
-******************************************************************************/
-function setModalEvents(modal){
-
-    // Fecha o modal apertando a tecla ESC
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && modal.classList.contains('active')) {
-            closeModal(modal);
-        }
-    });
-    
-    // Fecha o modal clicando fora do card
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) {
-            closeModal(modal);
-        }
-    });
-
-    // Fecha o modal clicando no botão de ação
-    const modalActionBtn = document.getElementById('modalActionBtn');
-    modalActionBtn.addEventListener('click', () => closeModal(modal));
-
-}
-
-/****************************************************************************** 
-/ Função para validar o campo de e-mail usando regex.
-******************************************************************************/
-function validateEmail() {
-    const emailInput = document.getElementById('contactEmail');
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(emailInput.value)) {
-        emailInput.setCustomValidity('Por favor, insira um e-mail válido no formato nome@dominio.com');
-        emailInput.reportValidity();
-        setTypingEvent(emailInput);
-        return false;
-    }
-    return true;
-}
-
-/****************************************************************************** 
-/ Função auxiliar que executa apenas uma vez quando o usuário começa a digitar
-/ no campo de e-mail logo após receber uma validação negativa do e-mail
-/ digitado.
-/ Ela é acionada após o e-mail receber uma validação negativa por parte da
-/ função validateEmail().
-******************************************************************************/
-function setTypingEvent(emailInput){
-    emailInput.addEventListener('input', () => {
-        emailInput.setCustomValidity('');
-    }, { once: true });
-}
-
-/****************************************************************************** 
-/ Função que desabilita o botão do formulário enquanto a mensagem está sendo
-/ enviada.
-******************************************************************************/
-function disableSubmitButton(submitButton) {
-    submitButton.innerHTML = `
-        <svg class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Ícone de Engrenagem (Gear/Cog) em SVG puro -->
-            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-        </svg>
-        Enviando...`;
-    submitButton.disabled = true;
-}
-
-/****************************************************************************** 
-/ Função para habilitar mensagem.
-******************************************************************************/
-function enableSubmitButton(submitButton) {
-    submitButton.innerHTML = 'Enviar Mensagem';
-    submitButton.disabled = false;
+    modalController.open();
 }
