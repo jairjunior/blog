@@ -269,6 +269,8 @@
     cursor: pointer;
 }
 
+
+
 .main-navbar-toggle[aria-expanded="true"],
 .main-navbar-link[aria-current="page"] {
     color: var(--accent-primary);
@@ -306,6 +308,7 @@
 }
 
 .main-navbar-button-chevron {
+    margin-left: -0.3rem;
     transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     transform: rotate(0deg);
 }
@@ -509,7 +512,7 @@
         position: static;
         overflow-y: visible;
         margin-left: auto;
-        margin-right: 2rem;
+        margin-right: 1.4rem;
         width: auto;
         height: auto;
         background-color: transparent;
@@ -523,7 +526,7 @@
         flex-direction: row;
         justify-content: center;
         align-items: center;
-        gap: 2.1rem;
+        gap: 1.8rem;
         min-height: auto;
         transform: translateY(2px);
     }
@@ -540,7 +543,7 @@
 
 @media (min-width: 1200px) {
     .main-navbar {
-        margin-right: 3rem;
+        margin-right: 2.5rem;
     }
 
     .main-navbar-list {
