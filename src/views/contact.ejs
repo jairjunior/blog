@@ -1,7 +1,7 @@
-<%#=============================================================================
-  VIEW DE CONTATO
-  Exibe o formulário de contato e o modal acessível de feedback de envio.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Contact Page
+  Renders the contact form and accessible submission feedback modal.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -13,12 +13,12 @@
 </head>
 <body>
 
-    <!-- Cabeçalho Principal -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/contato', user: typeof user !== 'undefined' ? user : null }) %>
 
     <main class="contact-container">
 
-        <!-- Breadcrumb de Navegação -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -34,7 +34,7 @@
             </ol>
         </nav>
 
-        <!-- Apresentação Inicial -->
+        <%# Page Intro Header %>
         <header class="contact-header">
             <h1 class="contact-title">Fale comigo</h1>
             <p class="contact-text">
@@ -45,9 +45,9 @@
             </p>
         </header>
 
-        <!-- Formulário de Contato -->
+        <%# Contact Form Section %>
         <section class="contact-form-section">
-            <form id="contactForm" class="contact-form">
+            <form id="contactForm" class="contact-form" novalidate>
                 
                 <div class="contact-form-group">
                     <label for="contactName" class="contact-form-label">Nome: <span class="required-asterisk" aria-hidden="true">*</span></label>
@@ -68,6 +68,7 @@
                         type="email" 
                         id="contactEmail" 
                         name="email" 
+                        maxlength="254"
                         placeholder="seu.email@exemplo.com" 
                         class="contact-form-input" 
                         required
@@ -95,6 +96,7 @@
                         id="message" 
                         name="message" 
                         rows="6" 
+                        maxlength="5000"
                         required 
                         placeholder="Escreva sua mensagem..." 
                         class="contact-form-input contact-form-textarea"
@@ -124,7 +126,7 @@
         </section>
     </main>
 
-    <!-- Modal de Feedback (Sucesso / Erro) -->
+    <%# Feedback Modal (Success / Error) %>
     <div id="contactFeedbackModal" class="contact-modal-overlay" aria-hidden="true">
         <div class="contact-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
             <header class="contact-modal-header">
@@ -142,7 +144,7 @@
 
     <%- include('partials/footer') %>
 
-    <!-- Script de manipulação do formulário e do modal -->
+    <%# Global Navigation and Contact Form ES Modules %>
     <script type="module" src="/js/main.js"></script>
     <script type="module" src="/js/contact.js"></script>
 

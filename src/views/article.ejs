@@ -1,8 +1,8 @@
-<%#=============================================================================
-  VIEW DE LEITURA DE ARTIGO
-  Renderiza o conteúdo completo do artigo, metadados do autor, lista e envio
-  de comentários e modal de reautenticação em caso de expiração da sessão.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Single Article Reading Page
+  Renders article content, author bio, comment list/form, and session-expired
+  reauthentication modal.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,13 +15,13 @@
 <body>
     <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
 
-    <!-- Cabeçalho Principal -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: safeUser }) %>
 
-    <!-- Conteúdo Principal do Artigo -->
+    <%# Article Main Content %>
     <main class="container main-content">
 
-        <!-- Breadcrumb -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -45,17 +45,17 @@
             </ol>
         </nav>
 
-        <!-- Conteúdo do artigo -->
+        <%# Article Body %>
         <article class="single-article">
             
-            <!-- Imagem de Capa Centralizada (exibida apenas se existir) -->
+            <%# Centered Featured Cover Image (rendered when present) %>
             <% if (article.cover_image) { %>
                 <div class="article-cover-wrapper">
                     <img src="/img/<%= article.cover_image %>" alt="Imagem de capa para o artigo <%= article.title %>" class="article-cover-featured">
                 </div>
             <% } %>
 
-            <!-- Cabeçalho do Artigo -->
+            <%# Article Title & Publication Metadata %>
             <header class="article-header">
                 <h1 class="article-single-title"><%= article.title %></h1>
                 
@@ -70,7 +70,7 @@
                 </div>
             </header>
 
-            <!-- Conteúdo Principal Injetado pelo Servidor -->
+            <%# Server-Sanitized Article HTML Body %>
             <div class="article-body">
                 <%- article.content %> 
             </div>
@@ -78,7 +78,7 @@
         </article>
 
 
-        <!-- Seção sobre o Autor -->
+        <%# Author Bio Section %>
         <section class="author-section">
             <h2 class="author-section-title">Sobre o autor</h2>
             <div class="author-box">
@@ -94,11 +94,11 @@
         </section>
 
 
-        <!-- Seção de comentários do artigo -->
+        <%# Article Comments Section %>
         <section class="comments-section" id="comments">
             <h2 class="comments-section-title">Comentários</h2>
             <% if (safeUser && safeUser.isVerified === true) { %>
-                <form id="commentForm" class="comment-form">
+                <form id="commentForm" class="comment-form" novalidate>
                     <div class="comment-form-group">
                         <label for="commentTextArea" class="sr-only">Escreva seu comentário</label>
                         <textarea 
@@ -106,6 +106,7 @@
                             class="comment-textarea"
                             name="content" 
                             rows="3" 
+                            maxlength="2000"
                             placeholder="O que você achou deste artigo?" 
                             required
                         ></textarea>
@@ -152,7 +153,7 @@
                 </div>
             <% } %>
 
-            <!-- Lista de Comentários -->
+            <%# Comments List %>
             <div class="comments-list">
                 <% if (typeof comments !== 'undefined' && Array.isArray(comments) && comments.length > 0) { %>
                     <% comments.forEach(function(comment) { %>
@@ -180,21 +181,46 @@
     </main>
 
 
-    <!-- Rodapé -->
+    <%# Global Site Footer %>
     <%- include('partials/footer') %>
 
 
-    <!-- Modal de Re-login rápido -->
+    <%# Quick Reauthentication Modal (triggered on HTTP 401 while commenting) %>
     <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-labelledby="reauthModalTitle">
         <div class="reauth-modal-card">
             <h3 id="reauthModalTitle" class="reauth-modal-title">Sua sessão expirou</h3>
             <p class="reauth-modal-info">Efetue o login novamente para enviar seu comentário sem perdê-lo.</p>
-            <form id="reauthModalForm">
+            <form id="reauthModalForm" novalidate>
                 <label for="modalEmail" class="sr-only">E-mail:</label>
-                <input type="email" id="modalEmail" class="reauth-modal-input" name="email" autocomplete="email" placeholder="seu.email@exemplo.com" required>
+                <input type="email" id="modalEmail" class="reauth-modal-input" name="email" autocomplete="email" maxlength="254" placeholder="seu.email@exemplo.com" required>
 
                 <label for="modalPassword" class="sr-only">Senha:</label>
-                <input type="password" id="modalPassword" class="reauth-modal-input" name="password" autocomplete="current-password" placeholder="Senha" required>
+                <div class="password-wrapper reauth-password-wrapper">
+                    <input type="password" id="modalPassword" class="reauth-modal-input" name="password" autocomplete="current-password" maxlength="128" placeholder="Senha" required>
+                    <button
+                        type="button"
+                        class="btn-toggle-password"
+                        aria-label="Visualizar senha"
+                        title="Visualizar senha"
+                        aria-pressed="false"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path d="M20 9C20 9 19.6797 9.66735 19 10.5144M12 14C10.392 14 9.04786 13.5878 7.94861 13M12 14C13.608 14 14.9521 13.5878 16.0514 13M12 14V17.5M4 9C4 9 4.35367 9.73682 5.10628 10.6448M7.94861 13L5 16M7.94861 13C6.6892 12.3266 5.75124 11.4228 5.10628 10.6448M16.0514 13L18.5 16M16.0514 13C17.3818 12.2887 18.3535 11.3202 19 10.5144M5.10628 10.6448L2 12M19 10.5144L22 12"/>
+                        </svg>
+                    </button>
+                </div>
                 
                 <p id="modalLoginFeedbackMessage" class="error-message" role="alert"></p>
 

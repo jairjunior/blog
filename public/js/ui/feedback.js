@@ -1,12 +1,13 @@
-/******************************************************************************
- * MÓDULO DE FEEDBACK VISUAL E ESTADOS DE CARREGAMENTO (UI)
- * Padroniza ícones de spinner em botões durante requisições assíncronas e
- * exibição acessível (WAI-ARIA) de mensagens de sucesso ou erro com textContent.
- *****************************************************************************/
+/**
+ * @fileoverview UI feedback and button loading-state helpers.
+ * Standardizes accessible loading spinners and XSS-safe feedback banners
+ * using textContent and WAI-ARIA live roles (CWE-79).
+ */
 
-/*---------------------------------------------------------------------------*/
-/* Ícone SVG de engrenagem reutilizado nos estados de loading dos botões     */
-/*---------------------------------------------------------------------------*/
+/* ==========================================================================
+ * Loading Spinner Markup
+ * ========================================================================== */
+
 export const GEAR_SPINNER_SVG = `
     <svg class="spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
@@ -14,17 +15,17 @@ export const GEAR_SPINNER_SVG = `
     </svg>
 `;
 
+/* ==========================================================================
+ * Button Loading State Controls
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Gerenciamento seguro de estado de carregamento em botões                   */
-/*---------------------------------------------------------------------------*/
 /**
- * Coloca um botão em estado de carregamento com spinner acessível e desabilitado.
- * Retorna o HTML original para restauração segura no bloco finally.
+ * Switches a submit/action button into a disabled loading state with a spinner
+ * and returns its previous HTML so callers can restore it in a finally block.
  *
- * @param {HTMLButtonElement | null} button - Botão alvo.
- * @param {string} loadingLabel - Texto exibido durante a requisição (escapado com textContent).
- * @returns {string} HTML original do botão antes da alteração.
+ * @param {HTMLButtonElement | null} button - Target button element.
+ * @param {string} loadingLabel - Accessible status label shown beside the spinner.
+ * @returns {string} Original button innerHTML prior to mutation.
  */
 export function setButtonLoading(button, loadingLabel) {
     if (!button) return '';
@@ -42,10 +43,10 @@ export function setButtonLoading(button, loadingLabel) {
 }
 
 /**
- * Restaura o conteúdo original e reabilita o botão após término da requisição.
+ * Restores a button's original markup and re-enables interaction.
  *
- * @param {HTMLButtonElement | null} button - Botão alvo.
- * @param {string} originalHtml - HTML capturado anteriormente por setButtonLoading.
+ * @param {HTMLButtonElement | null} button - Target button element.
+ * @param {string} originalHtml - Markup previously returned by setButtonLoading.
  */
 export function restoreButton(button, originalHtml) {
     if (!button) return;
@@ -53,16 +54,16 @@ export function restoreButton(button, originalHtml) {
     button.disabled = false;
 }
 
+/* ==========================================================================
+ * Accessible Feedback Banner Helpers (WAI-ARIA + XSS-Safe)
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Gerenciamento acessível de mensagens de feedback (WAI-ARIA + anti-XSS)     */
-/*---------------------------------------------------------------------------*/
 /**
- * Limpa uma caixa de feedback visual removendo texto, classes de estado e role.
+ * Resets a feedback banner element, clearing its text, state classes, and role.
  *
- * @param {HTMLElement | null} element - Elemento container de feedback.
- * @param {object} [options] - Opções de ocultação.
- * @param {boolean} [options.hideWhenEmpty=false] - Adiciona classe .hidden quando vazio.
+ * @param {HTMLElement | null} element - Feedback container element.
+ * @param {object} [options] - Optional visibility behavior.
+ * @param {boolean} [options.hideWhenEmpty=false] - Appends .hidden when cleared.
  */
 export function clearFeedbackState(element, { hideWhenEmpty = false } = {}) {
     if (!element) return;
@@ -72,12 +73,12 @@ export function clearFeedbackState(element, { hideWhenEmpty = false } = {}) {
 }
 
 /**
- * Exibe mensagem de feedback usando textContent (prevenção contra XSS — CWE-79)
- * e role="alert" ou role="status" para leitores de tela.
+ * Displays a feedback message using textContent (CWE-79 XSS protection) and
+ * assigns an appropriate WAI-ARIA role ("alert" for errors, "status" otherwise).
  *
- * @param {HTMLElement | null} element - Elemento container de feedback.
- * @param {'success' | 'error'} type - Tipo semântico do feedback.
- * @param {string} message - Mensagem amigável exibida ao usuário.
+ * @param {HTMLElement | null} element - Feedback container element.
+ * @param {'success' | 'error'} type - Visual and semantic feedback variant.
+ * @param {string} message - User-facing message text.
  */
 export function setFeedbackState(element, type, message) {
     if (!element) return;

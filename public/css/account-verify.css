@@ -1,9 +1,7 @@
-/*=============================================================================
-  PÁGINA DE VERIFICAÇÃO DO E-MAIL DA CONTA — ESTILOS ESPECÍFICOS
-  =============================================================================
-  Carregar após tokens.css, base.css e auth.css.
-  Define estilos específicos do card de resultado, contador e botão de retorno.
-  ===========================================================================*/
+/**
+ * @file Account verification result page specific styles.
+ * Load after tokens.css, base.css, and auth.css.
+ */
 .auth-card {
     width: min(100%, 530px);
     padding: 2.5rem 2rem;
@@ -23,8 +21,7 @@
     margin-top: 0.5rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Contador regressivo para redirecionamento */
+/* --- Redirect countdown box --- */
 .countdown-wrapper {
     font-weight: 600;
     padding: 0.75rem;
@@ -32,8 +29,7 @@
     margin-bottom: 1.5rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botão de voltar para a Página Inicial */
+/* --- Return to home CTA button --- */
 .btn-return-home {
     display: flex;
     flex-direction: row;
@@ -51,7 +47,10 @@
     text-decoration: none;
     cursor: pointer;
     text-align: center;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .btn-return-home:hover {
@@ -70,8 +69,7 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajustes de feedback e espaçamento nos links inferiores */
+/* --- Feedback and bottom link spacing --- */
 .feedback-message {
     font-size: 0.95rem;
     line-height: 1.5;

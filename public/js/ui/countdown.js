@@ -1,25 +1,30 @@
-/******************************************************************************
- * MÓDULO DE CONTADOR REGRESSIVO E REDIRECIONAMENTO (UI)
- * Atualiza elemento numérico de contagem a cada segundo e redireciona o usuário
- * somente para caminhos internos seguros ao término do tempo configurado.
- *****************************************************************************/
+/**
+ * @fileoverview Redirect countdown timer UI helper.
+ * Updates a numeric countdown badge every second and performs a safe internal
+ * redirect once the timer reaches zero (CWE-601).
+ */
 
 import { isSafeInternalRedirect } from '../core/validators.js';
 
+/* ==========================================================================
+ * Public Countdown Helper
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicia contagem regressiva visível e executa redirecionamento seguro       */
-/*---------------------------------------------------------------------------*/
 /**
- * Exibe e atualiza um contador regressivo e navega para redirectPath ao zerar.
+ * Starts a one-second interval countdown and navigates to redirectPath when finished.
  *
- * @param {object} config - Parâmetros do contador.
- * @param {HTMLElement | null} config.numberEl - Elemento onde o número de segundos é exibido.
- * @param {HTMLElement | null} [config.wrapperEl=null] - Container opcional oculto com .hidden.
- * @param {number} config.initialSeconds - Quantidade inicial de segundos.
- * @param {string} config.redirectPath - Caminho relativo interno de destino (validado contra CWE-601).
+ * @param {object} config - Countdown options.
+ * @param {HTMLElement | null} config.numberEl - Element displaying remaining seconds.
+ * @param {HTMLElement | null} [config.wrapperEl=null] - Optional container hidden with .hidden.
+ * @param {number} config.initialSeconds - Starting countdown duration in seconds.
+ * @param {string} config.redirectPath - Internal destination path validated against CWE-601.
  */
-export function startRedirectCountdown({ numberEl, wrapperEl = null, initialSeconds, redirectPath }) {
+export function startRedirectCountdown({
+    numberEl,
+    wrapperEl = null,
+    initialSeconds,
+    redirectPath
+}) {
     if (!numberEl) return;
 
     let secondsRemaining = initialSeconds;

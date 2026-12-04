@@ -1,6 +1,11 @@
-/*=============================================================================
-  BANNER PERSISTENTE DE VERIFICAÇÃO DE CONTA / E-MAIL
-  ===========================================================================*/
+/**
+ * @file Global header, verification banner, mobile drawer, category dock,
+ * user profile dropdown, and global search modal styles.
+ */
+
+/* ==========================================================================
+ * Persistent Email Verification Banner
+ * ========================================================================== */
 .banner-email-verification {
     position: relative;
     z-index: 20;
@@ -54,7 +59,10 @@
     padding: 0.45rem 0.85rem;
     border-radius: 6px;
     min-height: 36px;
-    transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .btn-banner-email-verification:hover {
@@ -73,8 +81,7 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajuste do Banner Persistente de Verificação para telas maiores */
+/* --- Verification banner responsive adjustments --- */
 @media (min-width: 768px) {
     .banner-email-verification-content {
         flex-direction: row;
@@ -91,10 +98,9 @@
     }
 }
 
-
-/*=============================================================================
-  ESTRUTURA PRINCIPAL DO CABEÇALHO E BARRA SUPERIOR
-  ===========================================================================*/
+/* ==========================================================================
+ * Main Header Structure & Top Bar
+ * ========================================================================== */
 .site-header {
     position: relative;
     z-index: 100;
@@ -102,7 +108,7 @@
     margin-bottom: 2.25rem;
 }
 
-/* Barra full-width acima da dock para que a categoryDock deslize por trás dela */
+/* Full-width top bar sitting above the category dock so it slides underneath */
 .header-top-bar {
     position: relative;
     z-index: 30;
@@ -120,18 +126,16 @@
     padding-block: 0.6rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajuste para telas maiores */
+/* --- Header top bar responsive adjustments --- */
 @media (min-width: 576px) {
     .header-top {
         padding-block: 0.5rem;
     }
 }
 
-
-/*=============================================================================
-  TÍTULO / LOGOMARCA DO SITE
-  ===========================================================================*/
+/* ==========================================================================
+ * Brand Title / Wordmark
+ * ========================================================================== */
 .brand-title {
     font-family: 'Outfit', sans-serif;
     font-size: clamp(1.6rem, 3vw, 2.9rem);
@@ -159,7 +163,7 @@
     border-radius: 4px;
 }
 
-/* Efeito: Linha decorativa animada sob o texto */
+/* Animated underline effect on hover/focus */
 .brand-title a::after {
     content: '';
     position: absolute;
@@ -180,8 +184,7 @@
     background-color: var(--accent-primary-hover);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajuste da Logomarca para telas maiores */
+/* --- Wordmark responsive sizing --- */
 @media (min-width: 576px) {
     .brand-title {
         font-size: 1.8rem;
@@ -206,13 +209,9 @@
     }
 }
 
-
-/*=============================================================================
-  MENU SUPERIOR PRINCIPAL (ARTIGOS / SOBRE / CONTATO / NEWSLETTER)
-  =============================================================================
- | Telas pequenas (< 1032px): Abre como gaveta lateral (acionada pelo burger)
- | Telas grandes (>= 1032px): Barra de navegação horizontal no topo da página
- ----------------------------------------------------------------------------*/
+/* ==========================================================================
+ * Primary Navigation (Mobile Drawer < 1032px | Top Navbar >= 1032px)
+ * ========================================================================== */
 .main-navbar {
     position: fixed;
     top: 0;
@@ -260,7 +259,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    transition: color 0.2s ease, transform 0.1s ease;
+    transition:
+        color 0.2s ease,
+        transform 0.1s ease;
 }
 
 .main-navbar-toggle {
@@ -269,10 +270,8 @@
     cursor: pointer;
 }
 
-
-
-.main-navbar-toggle[aria-expanded="true"],
-.main-navbar-link[aria-current="page"] {
+.main-navbar-toggle[aria-expanded='true'],
+.main-navbar-link[aria-current='page'] {
     color: var(--accent-primary);
     font-weight: 600;
 }
@@ -317,8 +316,7 @@
     transform: rotate(180deg);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Sub-menu Acordeão de Categorias dentro da gaveta mobile */
+/* --- Mobile Articles Accordion Submenu --- */
 .mobile-articles-submenu {
     list-style: none;
     display: flex;
@@ -342,7 +340,9 @@
     font-weight: 500;
     color: var(--text-secondary);
     text-decoration: none;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .mobile-submenu-link:hover,
@@ -362,8 +362,7 @@
     font-weight: 700;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botões de "Criar Conta" e "Entrar" da gaveta mobile */
+/* --- Mobile Drawer Auth Action Buttons --- */
 .mobile-menu-item {
     width: 100%;
     list-style: none;
@@ -382,7 +381,12 @@
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .mobile-menu-item a:focus-visible {
@@ -431,8 +435,7 @@
     transform: translateX(2px);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Campo de busca dentro da gaveta lateral */
+/* --- Mobile Drawer Search Field --- */
 .mobile-menu-item.search-menu-item {
     margin-top: auto;
     padding-top: 0.75rem;
@@ -456,7 +459,10 @@
     border: 2px solid var(--border-default);
     border-radius: 12px;
     padding: 4px 10px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .mobile-menu-item .search-menu-form .search-menu-wrapper:focus-within {
@@ -480,8 +486,7 @@
     color: var(--text-muted);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajustes da Navegação Principal para telas maiores */
+/* --- Primary Navigation Desktop Breakpoints --- */
 @media (min-width: 576px) {
     .main-navbar {
         width: 70vw;
@@ -506,7 +511,7 @@
     }
 }
 
-/* A partir de 1032px, a gaveta vira barra horizontal sempre visível no topo */
+/* At >= 1032px, the mobile drawer turns into a horizontal top navbar */
 @media (min-width: 1032px) {
     .main-navbar {
         position: static;
@@ -556,10 +561,9 @@
     }
 }
 
-
-/*=============================================================================
-  CONJUNTO DE BOTÕES NO TOPO DA PÁGINA (LUPA, CONTA/LOGIN, BURGER)
-  ===========================================================================*/
+/* ==========================================================================
+ * Top Action Buttons (Search Trigger, Auth Actions & Burger Toggle)
+ * ========================================================================== */
 .top-menu-button-wrapper {
     display: flex;
     flex-direction: row;
@@ -581,8 +585,7 @@
     }
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botão da Lupa (abre modal de busca global) */
+/* --- Search Trigger Button --- */
 .top-search-btn {
     background-color: var(--accent-soft);
     color: var(--accent-primary);
@@ -596,7 +599,10 @@
     align-items: center;
     cursor: pointer;
     position: relative;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .top-search-btn:hover {
@@ -610,7 +616,7 @@
 }
 
 .top-search-btn-guest {
-    display: none; /* Em telas menores que 420px a busca fica apenas dentro da gaveta lateral */
+    display: none; /* Below 420px, search is accessible inside the mobile drawer */
 }
 
 .top-search-btn-icon {
@@ -655,8 +661,7 @@
     }
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botões de "Criar Conta" e "Entrar" no topo */
+/* --- Top Sign Up & Login Buttons --- */
 .top-auth-btn {
     width: 36px;
     height: 36px;
@@ -671,7 +676,11 @@
     position: relative;
     text-decoration: none;
     box-shadow: var(--shadow-sm);
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .top-auth-btn:hover {
@@ -695,7 +704,7 @@
     white-space: nowrap;
 }
 
-/* Botão Criar Conta */
+/* Sign Up button */
 .top-signup-btn {
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
@@ -719,7 +728,7 @@
     transform: scale(1.05);
 }
 
-/* Botão Entrar */
+/* Login button */
 .top-login-btn {
     background-color: transparent;
     color: var(--text-secondary);
@@ -782,10 +791,9 @@
     }
 }
 
-
-/*=============================================================================
-  MENU DO USUÁRIO LOGADO + DROPDOWN
-  ===========================================================================*/
+/* ==========================================================================
+ * Logged-in User Avatar & Profile Dropdown Menu
+ * ========================================================================== */
 .user-profile-menu {
     position: relative;
     display: inline-block;
@@ -799,7 +807,9 @@
     display: flex;
     align-items: center;
     border-radius: 50%;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .profile-toggle-btn:hover {
@@ -832,7 +842,7 @@
     justify-content: center;
 }
 
-/* Menu Dropdown */
+/* Profile dropdown panel */
 .profile-dropdown {
     position: absolute;
     visibility: hidden;
@@ -847,11 +857,13 @@
     border: 1px solid var(--border-default);
     border-radius: 12px;
     box-shadow: var(--shadow-lg);
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+    transition:
+        opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.2s ease;
     z-index: 1000;
 }
 
-/* Aba triangular no topo do dropdown */
+/* Triangular pointer notch at top of dropdown */
 .profile-dropdown::before {
     content: '';
     position: absolute;
@@ -918,7 +930,9 @@
     font: inherit;
     font-size: 1rem;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
 }
 
 .dropdown-item:hover,
@@ -977,10 +991,9 @@
     }
 }
 
-
-/*=============================================================================
-  BURGER BUTTON PARA ABRIR GAVETA LATERAL (SOMENTE MOBILE < 1032px)
-  ===========================================================================*/
+/* ==========================================================================
+ * Hamburger Button for Mobile Drawer (Only Visible < 1032px)
+ * ========================================================================== */
 .burger-button-slot {
     width: 40px;
     height: 31px;
@@ -999,11 +1012,11 @@
     align-items: center;
     width: 40px;
     height: 31px;
-    z-index: 1001; /* Sempre acima da gaveta lateral (.main-navbar) */
+    z-index: 1001; /* Always above the lateral mobile drawer (.main-navbar) */
 }
 
-/* Quando a gaveta abre, fixa o botão de fechar no topo direito do viewport
-   para não ficar deslocado para baixo quando o banner de verificação estiver ativo */
+/* Pin close button to top-right viewport when drawer opens so it stays aligned
+   even when the email verification banner is active */
 .btn-hamburger.is-open {
     position: fixed;
     top: 1.15rem;
@@ -1023,10 +1036,12 @@
     height: 3px;
     background-color: var(--text-primary);
     border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
+    transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
 }
 
-/* Animação do burger button virando "X" */
+/* Transform hamburger bars into an "X" when open */
 .btn-hamburger.is-open .hamburger-bar:nth-child(1) {
     transform: translateY(6px) rotate(45deg);
 }
@@ -1039,13 +1054,14 @@
     transform: translateY(-6px) rotate(-45deg);
 }
 
-/* Animação discreta ao passar o mouse (apenas quando fechado) */
+/* Subtle bar animation on hover (only while closed) */
 .btn-hamburger:not(.is-open):hover {
     animation: hamburgerBounce 0.4s ease;
 }
 
 @keyframes hamburgerBounce {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateX(0) rotate(0deg);
     }
     20% {
@@ -1089,16 +1105,14 @@
     }
 }
 
-
-/*=============================================================================
-  DOCK RETRÁTIL DE CATEGORIAS E ABA SENOIDAL
-  =============================================================================
- | Mobile (< 1032px): Barra escondida atrás do header com aba senoidal visível
- | Desktop (>= 1032px): Aba senoidal oculta; dock aparece só ao clicar em Artigos
- ----------------------------------------------------------------------------*/
+/* ==========================================================================
+ * Retractable Category Dock & Sinusoidal Tab
+ * Mobile (< 1032px): hidden behind header with sinusoidal tab visible.
+ * Desktop (>= 1032px): tab hidden; dock expands when clicking "Artigos".
+ * ========================================================================== */
 .category-dock {
     position: relative;
-    z-index: 10; /* Abaixo da .header-top-bar (z-index: 30), acima do <main> */
+    z-index: 10; /* Below .header-top-bar (z-index: 30), above <main> */
     overflow: visible;
     border: none;
     height: 0;
@@ -1115,7 +1129,9 @@
     background-color: var(--surface-overlay);
     border-bottom: 1px solid var(--border-subtle);
     transform: translateY(-100%);
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.38s;
+    transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.38s;
 }
 
 .category-navbar-content {
@@ -1123,24 +1139,29 @@
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease, visibility 0s linear 0.38s;
+    transition:
+        opacity 0.25s ease,
+        visibility 0s linear 0.38s;
 }
 
 .category-dock.is-open .category-navbar {
     transform: translateY(0);
     box-shadow: var(--shadow-md);
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+    transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s;
 }
 
 .category-dock.is-open .category-navbar-content {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
-    transition: opacity 0.25s ease 0.08s, visibility 0s;
+    transition:
+        opacity 0.25s ease 0.08s,
+        visibility 0s;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Aba senoidal grudada na borda inferior (visível apenas no mobile < 1032px) */
+/* --- Sinusoidal pull-tab on bottom edge (mobile only < 1032px) --- */
 .category-tab-wrapper {
     position: relative;
     display: flex;
@@ -1166,7 +1187,9 @@
     color: var(--accent-primary);
     cursor: pointer;
     transform: translateY(-1px);
-    transition: color 0.2s ease, filter 0.2s ease;
+    transition:
+        color 0.2s ease,
+        filter 0.2s ease;
 }
 
 .category-tab-btn:hover,
@@ -1186,11 +1209,11 @@
     width: 160px;
     height: 100%;
     color: var(--surface-overlay);
-    filter: drop-shadow(0 6px 4px rgb(15 23 42 / 0.12));
+    filter: drop-shadow(var(--shadow-tab-drop));
     pointer-events: none;
 }
 
-/* Duplo chevron oscilante */
+/* Oscillating double chevron indicator */
 .category-tab-oscillator {
     position: relative;
     margin-top: 6px;
@@ -1212,7 +1235,8 @@
 }
 
 @keyframes carrotVerticalOscillate {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(-2px);
     }
     50% {
@@ -1220,8 +1244,7 @@
     }
 }
 
-/*---------------------------------------------------------------------------*/
-/* Lista de categorias (Mobile-first empilhada) */
+/* --- Category Link List (Mobile-First Stacked) --- */
 .category-navbar-list {
     display: flex;
     flex-direction: column;
@@ -1252,7 +1275,9 @@
     font-size: 0.975rem;
     font-weight: 500;
     white-space: nowrap;
-    transition: color 0.2s ease, background-color 0.2s ease;
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .category-navbar-list li.category-all-item {
@@ -1303,8 +1328,7 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajustes da Dock de Categorias no Desktop (>= 1032px) */
+/* --- Category Dock Desktop Layout (>= 1032px) --- */
 @media (min-width: 1032px) {
     .category-navbar {
         visibility: hidden;
@@ -1314,13 +1338,13 @@
         visibility: visible;
     }
 
-    /* Aba senoidal totalmente oculta no desktop para evitar redundância com o botão Artigos */
+    /* Hide sinusoidal tab on desktop to avoid redundancy with the "Artigos" button */
     .category-tab-wrapper {
         display: none;
     }
 
-    /* Layout em duas faixas no desktop: "Todos os artigos" alinhado à esquerda no topo da dock
-       (mantendo a ordem natural do DOM/TAB) e as categorias distribuídas logo abaixo */
+    /* Two-band desktop layout: "Todos os artigos" pinned on the left top row
+       (preserving natural DOM/TAB order) and categories distributed below */
     .category-navbar-list {
         flex-direction: row;
         flex-wrap: wrap;
@@ -1374,10 +1398,9 @@
     }
 }
 
-
-/*=============================================================================
-  MODAL DE PESQUISA GLOBAL (FULLSCREEN OVERLAY)
-  ===========================================================================*/
+/* ==========================================================================
+ * Global Search Modal (Fullscreen Overlay)
+ * ========================================================================== */
 .search-modal-overlay {
     position: fixed;
     top: 0;
@@ -1394,7 +1417,9 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
     z-index: 9999;
     overflow-y: auto;
 }
@@ -1443,7 +1468,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .search-close-btn:hover {
@@ -1472,7 +1500,10 @@
     border: 2px solid var(--border-default);
     border-radius: 12px;
     padding: 6px 10px 6px 6px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .search-input-wrapper:focus-within {
@@ -1530,7 +1561,7 @@
     height: 16px;
 }
 
-/* Grid de Colunas (Mobile-First: Empilhadas por padrão) */
+/* Column grid (mobile-first stacked by default) */
 .search-columns-grid {
     display: flex;
     flex-direction: column;
@@ -1566,7 +1597,11 @@
     font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.15s ease;
 }
 
 .search-pill:hover,
@@ -1602,7 +1637,9 @@
     text-decoration: none;
     color: var(--text-secondary);
     font-size: 0.95rem;
-    transition: color 0.15s ease, padding-left 0.15s ease;
+    transition:
+        color 0.15s ease,
+        padding-left 0.15s ease;
     display: inline-block;
 }
 

@@ -1,16 +1,12 @@
-/*=============================================================================
-  ESTILOS COMPARTILHADOS DE AUTENTICAÇÃO E PÁGINAS UTILITÁRIAS
-  =============================================================================
-  Carregar após base.css nas páginas standalone de conta (login, cadastro,
-  recuperação/redefinição de senha, verificação de e-mail) e páginas de erro.
-  Centraliza layout centralizado, logotipo .blog-title, cards, inputs, botões,
-  alternância de visibilidade de senha, mensagens de feedback e contadores.
-  ===========================================================================*/
+/**
+ * @file Shared styles for standalone authentication, account, and error pages.
+ * Load after base.css to style centered layouts, .blog-title wordmark, auth
+ * cards, form fields, password toggles, feedback banners, and countdowns.
+ */
 
-
-/*=============================================================================
-  LAYOUT DE PÁGINA STANDALONE E LOGOTIPO
-  ===========================================================================*/
+/* ==========================================================================
+ * Standalone Page Layout & Wordmark Header
+ * ========================================================================== */
 body {
     min-height: 100vh;
     margin: 0;
@@ -77,10 +73,9 @@ body {
     }
 }
 
-
-/*=============================================================================
-  CONTÊINER PRINCIPAL E CARD DE AUTENTICAÇÃO
-  ===========================================================================*/
+/* ==========================================================================
+ * Auth Main Container & Card
+ * ========================================================================== */
 .auth-main {
     width: 100%;
     display: flex;
@@ -100,7 +95,9 @@ body {
 }
 
 .card-hover-effect {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
 }
 
 .card-hover-effect:hover {
@@ -124,10 +121,9 @@ body {
     margin-bottom: 1.5rem;
 }
 
-
-/*=============================================================================
-  CAMPOS DE FORMULÁRIO E ALTERNÂNCIA DE SENHA
-  ===========================================================================*/
+/* ==========================================================================
+ * Form Fields & Password Visibility Toggle
+ * ========================================================================== */
 .form-group {
     margin-bottom: 1rem;
 }
@@ -148,7 +144,10 @@ body {
     background-color: var(--surface-subtle);
     color: var(--text-primary);
     font: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .form-input::placeholder {
@@ -191,7 +190,9 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 0.3rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 }
 
 .btn-toggle-password:hover {
@@ -209,10 +210,9 @@ body {
     cursor: not-allowed;
 }
 
-
-/*=============================================================================
-  FEEDBACK DE API, CONTADOR REGRESSIVO E BOTÃO DE SUBMISSÃO
-  ===========================================================================*/
+/* ==========================================================================
+ * API Feedback, Countdown Banner & Submit Button
+ * ========================================================================== */
 .feedback-message {
     font-size: 0.9rem;
     margin: 0.75rem 0;
@@ -279,7 +279,10 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .btn-submit:hover {
@@ -303,10 +306,9 @@ body {
     cursor: not-allowed;
 }
 
-
-/*=============================================================================
-  DIVISORES E LINKS DE RODAPÉ DO CARD
-  ===========================================================================*/
+/* ==========================================================================
+ * Card Dividers & Footer Links
+ * ========================================================================== */
 .auth-divider {
     margin: 2rem 0;
     border-bottom: 1px solid var(--border-subtle);

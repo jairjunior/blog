@@ -1,6 +1,11 @@
-/*=============================================================================
-  PÁGINA DE CONTATO E FORMULÁRIO DE ENVIO DE E-MAILS
-  ===========================================================================*/
+/**
+ * @file Contact page layout, form, and feedback modal styles.
+ * Load after tokens.css, base.css, main.css, and header.css.
+ */
+
+/* ==========================================================================
+ * Contact Header & Intro
+ * ========================================================================== */
 .contact-container {
     width: 95vw;
     max-width: 900px;
@@ -30,10 +35,9 @@
     margin-top: 0;
 }
 
-
-/*=============================================================================
-  FORMULÁRIO DE CONTATO
-  ===========================================================================*/
+/* ==========================================================================
+ * Contact Form
+ * ========================================================================== */
 .contact-form-section {
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
@@ -69,7 +73,10 @@
     background-color: var(--surface-subtle);
     color: var(--text-primary);
     font: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .contact-form-input::placeholder {
@@ -89,8 +96,7 @@
     min-height: 210px;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Botão de Enviar */
+/* --- Submit Button --- */
 .contact-submit-btn {
     height: 3rem;
     padding: 0.8rem 1.75rem;
@@ -105,7 +111,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .contact-submit-btn:hover {
@@ -130,17 +139,15 @@
     transform: none;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Ajuste dimensional do spinner específico do botão de contato             */
+/* --- Contact-specific submit button spinner size --- */
 .contact-submit-btn .spinner-icon {
     width: 1.45rem;
     height: 1.45rem;
 }
 
-
-/*=============================================================================
-  MODAL DE FEEDBACK PARA O USUÁRIO (SUCESSO / ERRO)
-  ===========================================================================*/
+/* ==========================================================================
+ * Feedback Modal (Success / Error)
+ * ========================================================================== */
 .contact-modal-overlay {
     position: fixed;
     top: 0;
@@ -155,7 +162,9 @@
     z-index: 1000;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
+    transition:
+        opacity 0.45s ease,
+        visibility 0.45s ease;
     padding: 1rem;
 }
 
@@ -207,7 +216,7 @@
     margin: 0;
 }
 
-/* Classes manipuladas dinamicamente via contact.js */
+/* State modifier classes toggled dynamically by contact.js */
 .modal-color-green {
     color: var(--status-success-text);
 }
@@ -236,7 +245,10 @@
     border-radius: 8px;
     border: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .contact-modal-action-btn:focus-visible {
@@ -244,7 +256,7 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-/* Botão de Sucesso (Verdant) */
+/* Success button (Verdant) */
 .modal-btn-success {
     background-color: var(--status-success-text);
     color: var(--surface-page);
@@ -261,7 +273,7 @@
     transform: translateY(0);
 }
 
-/* Botão de Erro */
+/* Error button */
 .modal-btn-error {
     background-color: var(--status-danger-text);
     color: var(--surface-page);
@@ -278,10 +290,9 @@
     transform: translateY(0);
 }
 
-
-/*=============================================================================
-  RESPONSIVIDADE (TELAS MAIORES)
-  ===========================================================================*/
+/* ==========================================================================
+ * Responsive Breakpoints
+ * ========================================================================== */
 @media (min-width: 576px) {
     .contact-form-section {
         padding: 2rem;

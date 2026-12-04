@@ -1,7 +1,7 @@
-<%#=============================================================================
-  VIEW DE CONFIRMAÇÃO DE CONTA VIA TOKEN DE E-MAIL
-  Exibe o resultado da validação do token, animação comemorativa e contador.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Email Account Verification Result
+  Displays token validation outcome, celebration confetti, and redirect timer.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -76,7 +76,7 @@
     </main>
 
     <% if (typeof success !== 'undefined' && success) { %>
-        <!-- Biblioteca CDN leve para confetes festivos (com SRI contra adulteração — OWASP A08) -->
+        <%# Lightweight confetti CDN library protected by SRI against tampering (OWASP A08) %>
         <script
             src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"
             integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D"

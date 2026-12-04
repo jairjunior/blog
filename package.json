@@ -1,11 +1,15 @@
 {
   "name": "blog-jairjr",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Blog for my personal website www.jairjr.com.br using node.js.",
   "main": "index.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -56,6 +60,11 @@
     "stacktrace-parser": "^0.1.11"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.10.2"
   }
 }

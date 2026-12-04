@@ -1,24 +1,25 @@
-/******************************************************************************
- * PÁGINA DE CONTATO
- * Valida os campos do formulário, realiza envio seguro via fetch com timeout e
- * controla a acessibilidade/exibição do modal de feedback.
- *****************************************************************************/
+/**
+ * @fileoverview Contact page form and feedback modal controller.
+ * Normalizes and validates contact inputs, submits JSON payloads with an
+ * extended SMTP timeout, and displays an accessible status modal.
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import { isValidEmail } from './core/validators.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
 
+/* ==========================================================================
+ * Configuration Constants
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Constantes de configuração                                                 */
-/*---------------------------------------------------------------------------*/
+// Extended timeout to accommodate outbound SMTP relay latency
 const CONTACT_TIMEOUT_MS = 20000;
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização do formulário de contato e modal                             */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactForm');
     const nameInput = document.getElementById('contactName');
@@ -29,7 +30,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('contactFeedbackModal');
     const modalActionBtn = document.getElementById('modalActionBtn');
 
-    if (!form || !nameInput || !emailInput || !subjectSelect || !messageInput || !submitButton || !modal) {
+    if (
+        !form ||
+        !nameInput ||
+        !emailInput ||
+        !subjectSelect ||
+        !messageInput ||
+        !submitButton ||
+        !modal
+    ) {
         return;
     }
 
@@ -49,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Limpa validade customizada ao editar os campos
+    // Clear custom validity errors as the user edits fields
     [nameInput, emailInput, messageInput].forEach((field) => {
         field.addEventListener('input', () => field.setCustomValidity(''));
     });
@@ -74,7 +83,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!isValidEmail(cleanEmail)) {
-            emailInput.setCustomValidity('Por favor, insira um e-mail válido no formato nome@dominio.com.');
+            emailInput.setCustomValidity(
+                'Por favor, insira um e-mail válido no formato nome@dominio.com.'
+            );
             emailInput.reportValidity();
             return;
         }
@@ -103,12 +114,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             showFeedbackModal(
                 modalController,
-                responseData.messagePt || 'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.',
+                responseData.messagePt ||
+                    'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.',
                 true
             );
             form.reset();
         } catch (error) {
-            console.error('ERRO ao enviar mensagem de contato:', error);
+            console.error('Error sending contact message:', error);
             const friendlyMessage = getFriendlyErrorMessage(
                 error,
                 'Erro de conexão com o servidor. Tente novamente mais tarde.'
@@ -121,16 +133,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/* ==========================================================================
+ * Feedback Modal Rendering
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Configura conteúdo visual do modal de feedback e solicita abertura         */
-/*---------------------------------------------------------------------------*/
 /**
- * Atualiza ícone, título, classes de cor e texto do modal de contato e o abre.
+ * Updates the contact feedback modal icon, title, color modifiers, and message
+ * using textContent before opening it.
  *
- * @param {{ open: (trigger?: Element | null) => void }} modalController - Controlador do modal.
- * @param {string} message - Mensagem amigável retornada pela API ou fallback.
- * @param {boolean} isSuccess - Define tema visual de sucesso ou erro.
+ * @param {{ open: (trigger?: Element | null) => void }} modalController - Modal controller instance.
+ * @param {string} message - Friendly PT-BR message returned by the API or fallback.
+ * @param {boolean} isSuccess - Switches between success (Verdant) and error (Danger) styles.
  */
 function showFeedbackModal(modalController, message, isSuccess) {
     const modalTitle = document.getElementById('modalTitle');

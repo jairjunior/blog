@@ -1,9 +1,7 @@
-/*=============================================================================
-  PÁGINA DE LOGIN — ESTILOS ESPECÍFICOS
-  =============================================================================
-  Carregar após tokens.css, base.css e auth.css.
-  Define apenas as variações visuais próprias da tela de login.
-  ===========================================================================*/
+/**
+ * @file Login page specific overrides.
+ * Load after tokens.css, base.css, and auth.css.
+ */
 .auth-card {
     width: min(100%, 500px);
 }

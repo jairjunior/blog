@@ -1,7 +1,7 @@
-<%#=============================================================================
-  VIEW DE CADASTRO DE NOVO USUÁRIO
-  Exibe os benefícios da conta gratuita e o formulário completo de registro.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: User Registration
+  Displays free-account benefits alongside the complete registration form.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -17,7 +17,7 @@
     <%- include('partials/auth-header') %>
 
     <main class="register-container">
-        <!-- Card 1: Vantagens e Destaque -->
+        <%# Card 1: Account benefits and highlights %>
         <section class="benefits-card card-hover-effect" aria-labelledby="benefitsHeading">
             <div class="badge-quick">⚡ Cadastro Rápido &amp; Descomplicado</div>
             <h2 id="benefitsHeading" class="benefits-title">Desbloqueie acesso total</h2>
@@ -64,7 +64,7 @@
             </ul>
         </section>
 
-        <!-- Card 2: Formulário de Cadastro -->
+        <%# Card 2: Registration form %>
         <section class="register-card" aria-labelledby="formHeading">
             <h2 id="formHeading" class="register-form-title">Criar Conta</h2>
 
@@ -108,6 +108,7 @@
                         name="email"
                         type="email"
                         autocomplete="email"
+                        maxlength="254"
                         required
                         placeholder="seu.email@exemplo.com"
                         aria-required="true"

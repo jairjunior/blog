@@ -1,6 +1,11 @@
-/*=============================================================================
-  PÁGINA DE LEITURA DO ARTIGO
-  ===========================================================================*/
+/**
+ * @file Single article reading view, author bio, comments, and reauth modal.
+ * Load after tokens.css, base.css, main.css, and header.css.
+ */
+
+/* ==========================================================================
+ * Single Article Container
+ * ========================================================================== */
 .single-article {
     max-width: 1100px;
     margin: 0 auto;
@@ -11,8 +16,7 @@
     box-shadow: var(--shadow-sm);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Imagem de capa centralizada */
+/* --- Centered Featured Cover Image --- */
 .article-cover-wrapper {
     width: 100%;
     margin-bottom: 30px;
@@ -31,8 +35,7 @@
     box-shadow: var(--shadow-sm);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Cabeçalho do artigo e metadados */
+/* --- Article Header & Metadata --- */
 .article-header {
     text-align: center;
     margin-bottom: 35px;
@@ -62,8 +65,7 @@
     color: var(--border-default);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Formatação do conteúdo interno do artigo */
+/* --- Article Rich Body Content --- */
 .article-body {
     font-size: 1.1rem;
     line-height: 1.8;
@@ -132,10 +134,9 @@
     color: var(--text-primary);
 }
 
-
-/*=============================================================================
-  CAIXA SOBRE O AUTOR DO ARTIGO
-  ===========================================================================*/
+/* ==========================================================================
+ * Article Author Bio Box
+ * ========================================================================== */
 .author-section {
     max-width: 1100px;
     margin: 2rem auto 0;
@@ -195,10 +196,9 @@
     font-weight: normal;
 }
 
-
-/*=============================================================================
-  SEÇÃO E FORMULÁRIO DE COMENTÁRIOS
-  ===========================================================================*/
+/* ==========================================================================
+ * Comments Section & Submission Form
+ * ========================================================================== */
 .comments-section {
     max-width: 1100px;
     margin: 3.5rem auto 0;
@@ -212,8 +212,7 @@
     color: var(--text-primary);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Formulário de comentário */
+/* --- Comment Form --- */
 .comment-form {
     margin-bottom: 4rem;
     padding-bottom: 3rem;
@@ -231,7 +230,10 @@
     font-family: inherit;
     resize: vertical;
     min-height: 90px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .comment-textarea::placeholder {
@@ -264,7 +266,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .comment-submit-btn:hover {
@@ -292,7 +297,9 @@
 .comment-feedback-message {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
+    transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
 }
 
 .comment-feedback-message.fade-out {
@@ -304,8 +311,7 @@
     color: var(--status-danger-text);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Aviso para usuário deslogado ou não verificado */
+/* --- Prompt for Guest or Unverified User --- */
 .auth-prompt {
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-subtle);
@@ -329,10 +335,9 @@
     text-decoration: underline;
 }
 
-
-/*=============================================================================
-  LISTA DE COMENTÁRIOS
-  ===========================================================================*/
+/* ==========================================================================
+ * Comments List
+ * ========================================================================== */
 .comments-list {
     display: flex;
     flex-direction: column;
@@ -401,10 +406,9 @@
     border-radius: 8px;
 }
 
-
-/*=============================================================================
-  MODAL DE RE-LOGIN RÁPIDO
-  ===========================================================================*/
+/* ==========================================================================
+ * Quick Reauthentication Modal
+ * ========================================================================== */
 .reauth-modal {
     display: none;
     position: fixed;
@@ -473,7 +477,10 @@
     background-color: var(--surface-subtle);
     color: var(--text-primary);
     font: inherit;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .reauth-modal-input::placeholder {
@@ -488,6 +495,45 @@
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
+.reauth-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.reauth-password-wrapper .reauth-modal-input {
+    margin-bottom: 0;
+    padding-right: 45px;
+}
+
+.reauth-password-wrapper .btn-toggle-password {
+    position: absolute;
+    right: 9px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.3rem;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.reauth-password-wrapper .btn-toggle-password:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.reauth-password-wrapper .btn-toggle-password:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
 .reauth-modal-btn {
     width: 100%;
     padding: 0.8rem 1.75rem;
@@ -499,7 +545,10 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .reauth-modal-btn:hover {
@@ -518,10 +567,9 @@
     outline-offset: var(--focus-ring-offset);
 }
 
-
-/*=============================================================================
-  RESPONSIVIDADE (MEDIA QUERIES)
-  ===========================================================================*/
+/* ==========================================================================
+ * Responsive Breakpoints
+ * ========================================================================== */
 @media (min-width: 768px) {
     .author-section-title {
         text-align: justify;

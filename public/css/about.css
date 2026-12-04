@@ -1,6 +1,11 @@
-/*=============================================================================
-  PÁGINA SOBRE O SITE E O AUTOR
-  ===========================================================================*/
+/**
+ * @file About page layout and card styles.
+ * Load after tokens.css, base.css, main.css, and header.css.
+ */
+
+/* ==========================================================================
+ * About Container & Intro Header
+ * ========================================================================== */
 .about-container {
     width: 95vw;
     max-width: 900px;
@@ -27,12 +32,13 @@
     color: var(--text-secondary);
 }
 
-
-/*=============================================================================
-  CARDS, SEÇÕES E EFEITOS DE ELEVAÇÃO
-  ===========================================================================*/
+/* ==========================================================================
+ * Content Cards & Elevation Effects
+ * ========================================================================== */
 .card-hover-effect {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
 }
 
@@ -81,10 +87,9 @@
     font-family: monospace;
 }
 
-
-/*=============================================================================
-  GRADE DE TÓPICOS E TAGS DE STACK
-  ===========================================================================*/
+/* ==========================================================================
+ * Topic Grid & Tech Stack Tags
+ * ========================================================================== */
 .about-grid {
     display: flex;
     flex-direction: column;
@@ -124,17 +129,16 @@
 }
 
 .about-list li::before {
-    content: "•";
+    content: '•';
     position: absolute;
     left: 0;
     color: var(--accent-primary);
     font-weight: bold;
 }
 
-
-/*=============================================================================
-  BLOCO COMUNIDADE, NEWSLETTER E CHAMADA DE CONTATO
-  ===========================================================================*/
+/* ==========================================================================
+ * Community Callout, Newsletter & Contact CTA
+ * ========================================================================== */
 .community-card {
     border-left: 4px solid var(--accent-primary);
     margin-bottom: 3rem;
@@ -144,8 +148,7 @@
     margin-top: 1.25rem;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Card de Newsletter */
+/* --- Newsletter Card --- */
 .newsletter-card {
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-default);
@@ -188,7 +191,9 @@
     background-color: var(--surface-page);
     color: var(--text-primary);
     font-size: 1rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .newsletter-input::placeholder {
@@ -201,8 +206,7 @@
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Card de Contato */
+/* --- Contact Callout Card --- */
 .contact-callout-card {
     text-align: center;
     margin-top: 3rem;
@@ -223,10 +227,9 @@
     color: var(--text-secondary);
 }
 
-
-/*=============================================================================
-  BOTÕES DA PÁGINA SOBRE
-  ===========================================================================*/
+/* ==========================================================================
+ * About Page Action Buttons
+ * ========================================================================== */
 .about-btn {
     display: inline-block;
     width: 100%;
@@ -238,7 +241,11 @@
     text-decoration: none;
     cursor: pointer;
     border: none;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .about-btn:focus-visible {
@@ -276,10 +283,9 @@
     color: var(--text-on-accent);
 }
 
-
-/*=============================================================================
-  RESPONSIVIDADE (TELAS MAIORES)
-  ===========================================================================*/
+/* ==========================================================================
+ * Responsive Breakpoints
+ * ========================================================================== */
 @media (min-width: 640px) {
     .about-grid {
         display: grid;

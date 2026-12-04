@@ -1,15 +1,15 @@
-/******************************************************************************
- * PÁGINA DE CONFIRMAÇÃO DE CONTA
- * Gerencia a animação festiva (respeitando prefers-reduced-motion) e o
- * contador regressivo para redirecionamento automático à página inicial.
- *****************************************************************************/
+/**
+ * @fileoverview Account email verification confirmation page controller.
+ * Runs a celebration confetti animation (respecting prefers-reduced-motion)
+ * and initiates an automatic redirect countdown to the home page.
+ */
 
 import { startRedirectCountdown } from './ui/countdown.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const countdownNumber = document.getElementById('countdownNumber');
 
@@ -21,13 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/* ==========================================================================
+ * Accessible Celebration Animation
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Animação festiva acessível                                                 */
-/*---------------------------------------------------------------------------*/
 /**
- * Dispara confetes apenas se a biblioteca global estiver carregada e o usuário
- * não tiver preferência de movimento reduzido (WCAG / acessibilidade).
+ * Launches celebratory confetti bursts only when the CDN script is loaded and
+ * the user has not enabled prefers-reduced-motion (WCAG compliance).
  */
 function launchCelebrationConfetti() {
     if (typeof confetti !== 'function') return;

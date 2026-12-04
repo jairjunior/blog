@@ -1,7 +1,7 @@
-<%#=============================================================================
-  VIEW DA PÁGINA INICIAL (HOME)
-  Lista os artigos técnicos mais recentes do blog outOfBounds.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Home Page
+  Lists the latest published technical articles on outOfBounds.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -13,13 +13,13 @@
 </head>
 <body>
 
-    <!-- Cabeçalho Principal do site (topo da página) -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: typeof user !== 'undefined' ? user : null }) %>
 
-    <!-- Conteúdo Principal -->
+    <%# Main Content %>
     <main class="container main-content">
 
-        <!-- Breadcrumb de Navegação -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -29,7 +29,7 @@
             </ol>
         </nav>
 
-        <!-- Seção para mostrar os artigos mais recentes -->
+        <%# Latest Articles Section %>
         <section class="articles-section">
             <h2>Últimos Artigos</h2>
 
@@ -45,7 +45,7 @@
         </section>
     </main>
 
-    <!-- Rodapé -->
+    <%# Global Site Footer %>
     <%- include('partials/footer') %>
 
     <script type="module" src="/js/main.js"></script>

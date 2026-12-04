@@ -1,12 +1,13 @@
-/******************************************************************************
- * MÓDULO DE ALTERNÂNCIA DE VISIBILIDADE DE SENHA (UI)
- * Gerencia botões .btn-toggle-password dentro de .password-wrapper com
- * sincronização dinâmica de ícone SVG, aria-label, title e aria-pressed.
- *****************************************************************************/
+/**
+ * @fileoverview Accessible password visibility toggle controller.
+ * Synchronizes input type ("password" / "text"), toggle icon SVG, aria-label,
+ * title, and aria-pressed state across all .password-wrapper groups.
+ */
 
-/*---------------------------------------------------------------------------*/
-/* Ícones SVG de olho aberto (visível) e olho fechado (oculto)                */
-/*---------------------------------------------------------------------------*/
+/* ==========================================================================
+ * Visibility Icon SVG Constants
+ * ========================================================================== */
+
 const OPEN_EYE_SVG = `
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
@@ -19,25 +20,27 @@ const CLOSED_EYE_SVG = `
     </svg>
 `;
 
+/* ==========================================================================
+ * Public Initializer
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização dos controles de exibição/ocultação de senha                 */
-/*---------------------------------------------------------------------------*/
 /**
- * Associa eventos de clique aos botões de alternância dentro de .password-wrapper,
- * mantendo atributos WAI-ARIA e ícones coerentes com o tipo atual do campo.
+ * Binds click listeners to password toggle buttons inside .password-wrapper
+ * containers within the given DOM root.
  *
- * @param {ParentNode} [root=document] - Escopo DOM onde buscar os wrappers de senha.
+ * @param {ParentNode} [root=document] - Root container to query for password groups.
  */
 export function initPasswordVisibilityToggles(root = document) {
     const passwordGroups = root.querySelectorAll('div.password-wrapper');
 
     passwordGroups.forEach((passwordGroup) => {
-        const inputElement = passwordGroup.querySelector('input[type="password"], input[type="text"]');
+        const inputElement = passwordGroup.querySelector(
+            'input[type="password"], input[type="text"]'
+        );
         const toggleBtn = passwordGroup.querySelector('button.btn-toggle-password');
         if (!inputElement || !toggleBtn) return;
 
-        // Garante estado inicial explícito para leitores de tela antes do primeiro clique
+        // Ensure screen readers have an explicit initial toggle state before interaction
         if (!toggleBtn.hasAttribute('aria-pressed')) {
             toggleBtn.setAttribute('aria-pressed', 'false');
         }

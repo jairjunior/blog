@@ -1,9 +1,10 @@
-<%#=============================================================================
-  PARTIAL BASE DO <HEAD>
-  Centraliza metadados essenciais (UTF-8, viewport, SEO/noindex), tokens CSS,
-  folha base compartilhada, folhas específicas da página e Google Fonts Outfit.
-  Parâmetros esperados: pageTitle, metaDescription, noIndex (opcional), stylesheets.
-  ===========================================================================%>
+<%# ==========================================================================
+  PARTIAL: Base <head> Metadata & Stylesheets
+  Centralizes UTF-8/viewport metadata, SEO title/description, optional noindex
+  directive, shared stylesheets (tokens.css, base.css), view-specific CSS, and
+  Google Fonts Outfit import.
+  Expected locals: pageTitle, metaDescription, noIndex (optional), stylesheets.
+  ========================================================================== -%>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= pageTitle %></title>
@@ -12,7 +13,7 @@
         <meta name="robots" content="noindex, nofollow">
     <% } %>
 
-    <!-- Folhas de estilo compartilhadas (tokens e base) + específicas da view -->
+    <%# Shared stylesheets (tokens and base) + view-specific stylesheets %>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/base.css">
     <% if (typeof stylesheets !== 'undefined' && Array.isArray(stylesheets)) { %>
@@ -21,7 +22,7 @@
         <% }) %>
     <% } %>
 
-    <!-- Importação da fonte Outfit do Google Fonts -->
+    <%# Google Fonts Outfit import %>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">

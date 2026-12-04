@@ -1,8 +1,8 @@
-<%#=============================================================================
-  PARTIAL DE CARD DE ARTIGO
-  Exibe capa, data de publicação, título, resumo, autor e link de leitura
-  nas listagens da página inicial e das páginas de categoria.
-  ===========================================================================%>
+<%# ==========================================================================
+  PARTIAL: Article Summary Card
+  Displays optional cover image, publication date, title, summary, author, and
+  read-more link on the home and category listing pages.
+  ========================================================================== -%>
                         <article class="article-card">
                             <% if (article.cover_image) { %>
                                 <img src="/img/<%= article.cover_image %>" alt="Imagem representativa do artigo <%= article.title %>" class="article-cover">

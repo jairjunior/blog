@@ -1,8 +1,8 @@
-/******************************************************************************
- * PÁGINA DE REDEFINIÇÃO DE SENHA
- * Valida a nova senha (complexidade e confirmação), envia o token de reset
- * para a API, trava os campos após sucesso e redireciona automaticamente.
- *****************************************************************************/
+/**
+ * @fileoverview Password reset page controller.
+ * Validates password complexity and confirmation, submits the reset token to the
+ * API, locks sensitive password inputs after success, and starts redirect countdown.
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import { isStrongPassword } from './core/validators.js';
@@ -15,10 +15,10 @@ import {
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 import { startRedirectCountdown } from './ui/countdown.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const resetPasswordForm = document.getElementById('resetPasswordForm');
     const resetTokenInput = document.getElementById('resetToken');
@@ -30,8 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const countdownWrapper = document.getElementById('countdownWrapper');
     const countdownNumber = document.getElementById('countdownNumber');
 
-    if (!resetPasswordForm || !resetTokenInput || !passwordInput ||
-        !confirmPasswordInput || !feedbackMessage || !submitBtn) {
+    if (
+        !resetPasswordForm ||
+        !resetTokenInput ||
+        !passwordInput ||
+        !confirmPasswordInput ||
+        !feedbackMessage ||
+        !submitBtn
+    ) {
         return;
     }
 
@@ -39,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const passwordInputs = [passwordInput, confirmPasswordInput];
     let isSubmitting = false;
 
-    // Limpa feedback visual e validade customizada ao digitar
+    // Clear feedback and custom validity when editing password fields
     passwordInputs.forEach((inputElement) => {
         inputElement.addEventListener('input', () => {
             inputElement.setCustomValidity('');
@@ -47,10 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Configura alternância de visibilidade para todos os campos de senha
     initPasswordVisibilityToggles(resetPasswordForm);
 
-    // Submissão do formulário de redefinição de senha
     resetPasswordForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (isSubmitting) return;
@@ -118,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 redirectPath: '/'
             });
         } catch (error) {
-            console.error('ERRO ao redefinir senha:', error);
+            console.error('Error resetting password:', error);
             const friendlyMessage = getFriendlyErrorMessage(error);
             setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {
@@ -130,16 +134,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/* ==========================================================================
+ * Post-Reset Field Locking
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Bloqueia os campos de senha após conclusão da redefinição                  */
-/*---------------------------------------------------------------------------*/
 /**
- * Limpa valores sensíveis dos inputs de senha, desabilita-os e remove os
- * botões de alternância para evitar alterações pós-sucesso.
+ * Clears sensitive password values from inputs, disables them, and removes
+ * visibility toggle buttons after password reset succeeds.
  *
- * @param {HTMLInputElement[]} passwordInputs - Inputs de nova senha e confirmação.
- * @param {NodeListOf<HTMLButtonElement>} toggleButtons - Botões de exibir/ocultar senha.
+ * @param {HTMLInputElement[]} passwordInputs - Password and confirmation input elements.
+ * @param {NodeListOf<HTMLButtonElement>} toggleButtons - Associated visibility toggle buttons.
  */
 function lockPasswordFields(passwordInputs, toggleButtons) {
     passwordInputs.forEach((inputElement) => {

@@ -1,15 +1,12 @@
-/*=============================================================================
-  ESTILOS BASE DA APLICAÇÃO — RESET, TIPOGRAFIA, UTILITÁRIOS E SPINNER
-  =============================================================================
-  Carregar imediatamente após tokens.css em todas as páginas do site.
-  Centraliza o reset CSS, a família tipográfica padrão, classes utilitárias de
-  acessibilidade/estado e a animação compartilhada do ícone de carregamento.
-  ===========================================================================*/
+/**
+ * @file Base application styles: reset, typography, utilities, and spinner.
+ * Load immediately after tokens.css on every page of the site.
+ */
 
+/* ==========================================================================
+ * Universal Reset & Base Typography
+ * ========================================================================== */
 
-/*=============================================================================
-  RESET UNIVERSAL E TIPOGRAFIA BASE
-  ===========================================================================*/
 *,
 *::before,
 *::after {
@@ -19,15 +16,23 @@
 }
 
 body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family:
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
     background-color: var(--surface-page);
     color: var(--text-primary);
 }
 
+/* ==========================================================================
+ * Accessibility, Visibility & Form Utilities
+ * ========================================================================== */
 
-/*=============================================================================
-  UTILITÁRIOS DE ACESSIBILIDADE, VISIBILIDADE E FORMULÁRIOS
-  ===========================================================================*/
 .sr-only {
     position: absolute;
     width: 1px;
@@ -44,7 +49,7 @@ body {
     display: none !important;
 }
 
-/* Impede rolagem da página enquanto um modal ou gaveta mobile está aberto */
+/* Prevent background page scrolling while a modal or mobile drawer is open */
 body.modal-open,
 body.drawer-open {
     overflow: hidden;
@@ -54,10 +59,10 @@ body.drawer-open {
     color: var(--status-danger-text);
 }
 
+/* ==========================================================================
+ * Async Button Loading Spinner
+ * ========================================================================== */
 
-/*=============================================================================
-  SPINNER SVG DE CARREGAMENTO EM BOTÕES ASSÍNCRONOS
-  ===========================================================================*/
 .spinner-icon {
     width: 1.2rem;
     height: 1.2rem;
@@ -66,6 +71,10 @@ body.drawer-open {
 }
 
 @keyframes gear-spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }

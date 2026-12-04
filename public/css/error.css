@@ -1,10 +1,7 @@
-/*=============================================================================
-  PÁGINAS DE ERRO HTTP (404 / 500) — ESTILOS ESPECÍFICOS
-  =============================================================================
-  Carregar após tokens.css, base.css e auth.css.
-  Define ajustes finos de viewport/título, card de erro, ilustrações SVG e
-  animações temáticas (astronauta 404 e robô 500).
-  ===========================================================================*/
+/**
+ * @file HTTP error pages (404 / 500) specific styles and SVG animations.
+ * Load after tokens.css, base.css, and auth.css.
+ */
 html,
 body {
     min-height: 100%;
@@ -35,10 +32,9 @@ body {
     }
 }
 
-
-/*=============================================================================
-  ÁREA PRINCIPAL E CARD DE ERRO
-  ===========================================================================*/
+/* ==========================================================================
+ * Error Main Container & Card
+ * ========================================================================== */
 .error-main {
     width: 100%;
     display: flex;
@@ -60,7 +56,7 @@ body {
 
 .status-pill {
     display: inline-block;
-    font-family: "Outfit", sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -72,10 +68,9 @@ body {
     margin-bottom: 1rem;
 }
 
-
-/*=============================================================================
-  ILUSTRAÇÃO SVG
-  ===========================================================================*/
+/* ==========================================================================
+ * SVG Illustration Container
+ * ========================================================================== */
 .illustration-wrapper {
     width: 100%;
     max-width: 240px;
@@ -89,12 +84,11 @@ body {
     overflow: visible;
 }
 
-
-/*=============================================================================
-  TIPOGRAFIA & BOTÃO PRINCIPAL
-  ===========================================================================*/
+/* ==========================================================================
+ * Error Typography & Return Home Button
+ * ========================================================================== */
 .error-title {
-    font-family: "Outfit", sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 1.45rem;
     font-weight: 700;
     line-height: 1.25;
@@ -134,11 +128,14 @@ body {
     border-radius: 0.75rem;
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
-    font-family: "Outfit", sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .btn-home:hover {
@@ -157,12 +154,12 @@ body {
     outline-offset: var(--focus-ring-offset);
 }
 
-
-/*=============================================================================
-  ANIMAÇÕES KEYFRAMES (404 ASTRONAUTA & 500 ROBÔ)
-  ===========================================================================*/
+/* ==========================================================================
+ * Keyframe Animations (404 Astronaut & 500 Robot)
+ * ========================================================================== */
 @keyframes floatSpace {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(0) rotate(-3deg);
     }
     50% {
@@ -171,7 +168,8 @@ body {
 }
 
 @keyframes twinkle {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 0.3;
         transform: scale(0.85);
     }
@@ -182,7 +180,9 @@ body {
 }
 
 @keyframes robotShake {
-    0%, 82%, 100% {
+    0%,
+    82%,
+    100% {
         transform: translate(0, 0) rotate(0deg);
     }
     85% {
@@ -200,11 +200,14 @@ body {
 }
 
 @keyframes sparkFlash {
-    0%, 70%, 100% {
+    0%,
+    70%,
+    100% {
         opacity: 0;
         transform: scale(0.7);
     }
-    75%, 85% {
+    75%,
+    85% {
         opacity: 1;
         transform: scale(1.15);
     }
@@ -228,12 +231,17 @@ body {
 }
 
 @keyframes spinGear {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes pulseAlert {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 1;
     }
     50% {
@@ -252,9 +260,15 @@ body {
     animation: twinkle 2.8s ease-in-out infinite;
 }
 
-.star-2 { animation-delay: 0.7s; }
-.star-3 { animation-delay: 1.4s; }
-.star-4 { animation-delay: 2.1s; }
+.star-2 {
+    animation-delay: 0.7s;
+}
+.star-3 {
+    animation-delay: 1.4s;
+}
+.star-4 {
+    animation-delay: 2.1s;
+}
 
 .robot-glitch {
     transform-origin: 130px 95px;
@@ -306,10 +320,9 @@ body {
     }
 }
 
-
-/*=============================================================================
-  RESPONSIVIDADE (TABLET / DESKTOP)
-  ===========================================================================*/
+/* ==========================================================================
+ * Responsive Breakpoints (Tablet / Desktop)
+ * ========================================================================== */
 @media (min-width: 640px) {
     .error-card {
         padding: 2.5rem 2.25rem;
