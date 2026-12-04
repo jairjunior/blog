@@ -1,15 +1,11 @@
-/*=============================================================================
-  PÁGINA DE CADASTRO DE NOVO USUÁRIO — ESTILOS ESPECÍFICOS
-  =============================================================================
-  Carregar após tokens.css, base.css e auth.css.
-  Define o layout de duas colunas (vantagens + formulário), cards dedicados,
-  lista de benefícios, linha dupla de nomes e variações do botão principal.
-  ===========================================================================*/
+/**
+ * @file User registration page specific styles.
+ * Load after tokens.css, base.css, and auth.css.
+ */
 
-
-/*=============================================================================
-  LAYOUT PRINCIPAL DE CADASTRO E CARDS
-  ===========================================================================*/
+/* ==========================================================================
+ * Two-Column Registration Layout & Cards
+ * ========================================================================== */
 .register-container {
     width: 100%;
     max-width: 1500px;
@@ -22,7 +18,9 @@
 }
 
 .card-hover-effect {
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, box-shadow;
 }
 
@@ -31,8 +29,7 @@
     box-shadow: var(--shadow-lg);
 }
 
-/*---------------------------------------------------------------------------*/
-/* Card 1: Vantagens do cadastro */
+/* --- Card 1: Account Benefits --- */
 .benefits-card {
     width: 100%;
     max-width: 32rem;
@@ -89,7 +86,9 @@
     padding: 0.7rem;
     border-radius: 0.5rem;
     border: 1px solid transparent;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .benefit-item:hover {
@@ -122,8 +121,7 @@
     line-height: 1.4;
 }
 
-/*---------------------------------------------------------------------------*/
-/* Card 2: Formulário de cadastro */
+/* --- Card 2: Registration Form --- */
 .register-card {
     width: 100%;
     max-width: 32rem;
@@ -171,7 +169,10 @@
     border-radius: 0.5rem;
     background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%);
     font-weight: 700;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
 }
 
 .btn-submit svg {
@@ -189,10 +190,9 @@
     font-size: 0.9rem;
 }
 
-
-/*=============================================================================
-  RESPONSIVIDADE (MEDIA QUERIES)
-  ===========================================================================*/
+/* ==========================================================================
+ * Responsive Breakpoints
+ * ========================================================================== */
 @media (min-width: 600px) {
     .form-row {
         flex-direction: row;

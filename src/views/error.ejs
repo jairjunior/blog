@@ -1,7 +1,8 @@
-<%#=============================================================================
-  VIEW DE PÁGINAS DE ERRO HTTP (404 / 500)
-  Exibe ilustração SVG temática e mensagem amigável sem expor detalhes internos.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: HTTP Error Pages (404 / 500)
+  Renders animated thematic SVG illustrations and safe fallback navigation
+  without leaking internal stack traces or environment details.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -33,53 +34,53 @@
             </span>
 
             <% if (isNotFound) { %>
-                <!-- Ilustração SVG Animada: Astronauta à deriva no espaço (404) -->
+                <%# Animated SVG Illustration: Astronaut adrift in space (404) %>
                 <div class="illustration-wrapper" aria-hidden="true">
                     <svg class="scene-svg" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Estrelas / partículas -->
+                        <%# Stars / particles %>
                         <circle class="star star-1" cx="34" cy="36" r="2.4" fill="var(--accent-primary)"/>
                         <circle class="star star-2" cx="222" cy="44" r="2.6" fill="var(--accent-primary-hover)"/>
                         <circle class="star star-3" cx="52" cy="148" r="2" fill="var(--accent-primary)"/>
                         <circle class="star star-4" cx="212" cy="142" r="2.2" fill="var(--accent-primary)"/>
                         <path class="star star-2" d="M196 24L198 29L203 31L198 33L196 38L194 33L189 31L194 29L196 24Z" fill="var(--accent-primary)"/>
 
-                        <!-- Planeta distante -->
+                        <%# Distant ringed planet %>
                         <circle cx="48" cy="82" r="14" fill="var(--accent-soft)" stroke="var(--accent-primary)" stroke-width="2"/>
                         <ellipse cx="48" cy="82" rx="23" ry="5" transform="rotate(-18 48 82)" stroke="var(--accent-primary-hover)" stroke-width="1.8"/>
 
-                        <!-- Cabo solto -->
+                        <%# Loose tether cable %>
                         <path class="tether-line" d="M168 122C194 134 214 114 236 124" stroke="var(--border-strong)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 5"/>
 
-                        <!-- Grupo do Astronauta Flutuando -->
+                        <%# Floating astronaut group %>
                         <g class="astronaut-float">
-                            <!-- Mochila JetPack -->
+                            <%# Jetpack %>
                             <rect x="103" y="76" width="54" height="44" rx="10" fill="var(--border-default)" stroke="var(--text-secondary)" stroke-width="2.2"/>
-                            <!-- Corpo / Traje -->
+                            <%# Suit torso %>
                             <rect x="110" y="74" width="40" height="48" rx="14" fill="var(--accent-soft)" stroke="var(--text-primary)" stroke-width="2.4"/>
-                            <!-- Painel no peito -->
+                            <%# Chest control panel %>
                             <rect x="121" y="88" width="18" height="12" rx="3" fill="var(--text-primary)"/>
                             <circle cx="126" cy="94" r="2" fill="var(--status-danger-text)"/>
                             <circle cx="134" cy="94" r="2" fill="var(--accent-primary)"/>
 
-                            <!-- Braços -->
+                            <%# Arms %>
                             <path d="M110 84C95 78 88 88 94 98" stroke="var(--text-primary)" stroke-width="11" stroke-linecap="round"/>
                             <path d="M110 84C95 78 88 88 94 98" stroke="var(--accent-soft)" stroke-width="6.5" stroke-linecap="round"/>
                             <path d="M150 84C165 74 174 84 168 95" stroke="var(--text-primary)" stroke-width="11" stroke-linecap="round"/>
                             <path d="M150 84C165 74 174 84 168 95" stroke="var(--accent-soft)" stroke-width="6.5" stroke-linecap="round"/>
 
-                            <!-- Pernas -->
+                            <%# Legs %>
                             <path d="M120 120L113 144" stroke="var(--text-primary)" stroke-width="12" stroke-linecap="round"/>
                             <path d="M120 120L113 144" stroke="var(--accent-soft)" stroke-width="7.5" stroke-linecap="round"/>
                             <path d="M140 120L149 142" stroke="var(--text-primary)" stroke-width="12" stroke-linecap="round"/>
                             <path d="M140 120L149 142" stroke="var(--accent-soft)" stroke-width="7.5" stroke-linecap="round"/>
 
-                            <!-- Capacete -->
+                            <%# Helmet %>
                             <circle cx="130" cy="54" r="24" fill="var(--accent-soft)" stroke="var(--text-primary)" stroke-width="2.5"/>
-                            <!-- Visor -->
+                            <%# Visor %>
                             <rect x="113" y="42" width="34" height="22" rx="11" fill="var(--accent-primary-hover)" stroke="var(--accent-primary)" stroke-width="2"/>
-                            <!-- Reflexo no visor -->
+                            <%# Visor reflection %>
                             <path d="M119 47C123 45 128 45 132 47" stroke="var(--accent-soft)" stroke-width="2" stroke-linecap="round"/>
-                            <!-- Sinal de interrogação acima do capacete -->
+                            <%# Question mark above helmet %>
                             <text x="155" y="34" fill="var(--accent-primary)" font-family="Outfit, sans-serif" font-weight="800" font-size="18">?</text>
                         </g>
                     </svg>
@@ -98,52 +99,52 @@
                     <% } %>
                 </p>
             <% } else { %>
-                <!-- Ilustração SVG Animada: Robô em curto-circuito (500) -->
+                <%# Animated SVG Illustration: Short-circuited robot (500) %>
                 <div class="illustration-wrapper" aria-hidden="true">
                     <svg class="scene-svg" viewBox="0 0 260 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Engrenagem girando ao fundo -->
+                        <%# Spinning background gear %>
                         <g class="gear-spin">
                             <circle cx="56" cy="54" r="14" stroke="var(--border-strong)" stroke-width="4" stroke-dasharray="5 4"/>
                             <circle cx="56" cy="54" r="6" fill="var(--accent-soft)" stroke="var(--text-secondary)" stroke-width="2"/>
                         </g>
 
-                        <!-- Faíscas elétricas -->
+                        <%# Electric sparks %>
                         <path class="spark spark-1" d="M188 46L198 38L194 49L205 47L191 58" stroke="var(--status-warning-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                         <path class="spark spark-2" d="M72 112L61 107L66 116L56 117L69 124" stroke="var(--status-danger-text)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 
-                        <!-- Fumaça subindo -->
+                        <%# Rising smoke %>
                         <circle class="smoke smoke-1" cx="152" cy="30" r="5" fill="var(--border-strong)"/>
                         <circle class="smoke smoke-2" cx="164" cy="22" r="7" fill="var(--text-muted)"/>
 
-                        <!-- Grupo do Robô com Glitch/Tremor -->
+                        <%# Glitching robot group %>
                         <g class="robot-glitch">
-                            <!-- Antena torta -->
+                            <%# Bent antenna %>
                             <path d="M130 42L130 28L142 22" stroke="var(--text-secondary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle class="antenna-bulb" cx="144" cy="21" r="4.5" fill="var(--status-danger-text)"/>
 
-                            <!-- Cabeça do Robô -->
+                            <%# Robot head %>
                             <rect x="92" y="42" width="76" height="52" rx="12" fill="var(--border-subtle)" stroke="var(--text-primary)" stroke-width="2.5"/>
-                            <!-- Orelhas/Conectores -->
+                            <%# Side ear connectors %>
                             <rect x="83" y="58" width="9" height="20" rx="4" fill="var(--border-strong)" stroke="var(--text-primary)" stroke-width="1.8"/>
                             <rect x="168" y="58" width="9" height="20" rx="4" fill="var(--border-strong)" stroke="var(--text-primary)" stroke-width="1.8"/>
 
-                            <!-- Olho esquerdo (OK) -->
+                            <%# Left eye (OK) %>
                             <circle cx="114" cy="64" r="8" fill="var(--accent-primary-hover)" stroke="var(--accent-primary)" stroke-width="2"/>
                             <circle cx="114" cy="64" r="3" fill="var(--accent-soft)"/>
 
-                            <!-- Olho direito (X em pane) -->
+                            <%# Right eye (X error) %>
                             <path d="M141 58L151 68M151 58L141 68" stroke="var(--status-danger-text)" stroke-width="3" stroke-linecap="round"/>
 
-                            <!-- Boca em zigue-zague (bug) -->
+                            <%# Zigzag mouth %>
                             <path d="M112 81L119 77L126 83L133 77L140 83L147 78" stroke="var(--status-warning-text)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-                            <!-- Tronco do Robô -->
+                            <%# Robot torso %>
                             <rect x="98" y="100" width="64" height="46" rx="10" fill="var(--border-default)" stroke="var(--text-primary)" stroke-width="2.5"/>
-                            <!-- Porta do peito aberta / alerta -->
+                            <%# Open chest alert panel %>
                             <rect x="112" y="111" width="36" height="24" rx="4" fill="var(--status-danger-bg)" stroke="var(--status-danger-text)" stroke-width="2"/>
                             <text x="130" y="127" text-anchor="middle" fill="var(--status-danger-text)" font-family="monospace" font-weight="700" font-size="11">ERR!</text>
 
-                            <!-- Braços -->
+                            <%# Arms %>
                             <path d="M98 110L78 124" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>
                             <path d="M162 110L182 102" stroke="var(--text-primary)" stroke-width="7" stroke-linecap="round"/>
                         </g>

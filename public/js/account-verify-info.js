@@ -1,8 +1,8 @@
-/******************************************************************************
- * PÁGINA DE INSTRUÇÕES PARA CONFIRMAÇÃO DE E-MAIL
- * Controla o reenvio do link de ativação da conta e o temporizador (cooldown)
- * progressivo para prevenir cliques repetidos e abuso de SMTP.
- *****************************************************************************/
+/**
+ * @fileoverview Account verification instructions and resend controller.
+ * Manages verification email resend requests and applies a progressive cooldown
+ * timer to prevent accidental double clicks and SMTP quota abuse.
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import {
@@ -12,16 +12,17 @@ import {
     clearFeedbackState
 } from './ui/feedback.js';
 
+/* ==========================================================================
+ * Configuration Constants
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Constantes de configuração                                                 */
-/*---------------------------------------------------------------------------*/
-const COOLDOWN_STEPS_SECONDS = [120, 180, 300]; // Escalonamento progressivo após cada reenvio
+// Progressive cooldown backoff (in seconds) after each resend attempt
+const COOLDOWN_STEPS_SECONDS = [120, 180, 300];
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const resendBtn = document.getElementById('resendBtn');
     const feedbackMessage = document.getElementById('feedbackMessage');
@@ -39,10 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeCooldownTimer = null;
 
     /**
-     * Renderiza o texto do botão durante o cooldown mantendo o número em <span>
-     * estilizado e com espaços preservados para leitores de tela.
+     * Renders the resend button label with a styled numeric badge while keeping
+     * spaces around the number for screen readers.
      *
-     * @param {number} seconds - Segundos restantes para liberar novo envio.
+     * @param {number} seconds - Remaining cooldown seconds.
      */
     const renderCooldownText = (seconds) => {
         const prefix = document.createTextNode('Aguarde ');
@@ -53,9 +54,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /**
-     * Inicia ou reinicia o temporizador regressivo de bloqueio do botão de reenvio.
+     * Starts or resets the countdown timer that disables the resend button.
      *
-     * @param {number} seconds - Duração do cooldown em segundos.
+     * @param {number} seconds - Cooldown duration in seconds.
      */
     const startCooldown = (seconds) => {
         if (activeCooldownTimer) {
@@ -79,19 +80,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1000);
     };
 
-    // Apenas no primeiro acesso pós-cadastro sem falha inicial o botão inicia em cooldown de 60s.
+    // Start an initial 60s cooldown only on the first visit after successful signup
     if (isFirstVisit && !emailFailed) {
         startCooldown(60);
     } else {
         resendBtn.disabled = false;
     }
 
-    // Evento de clique no botão de reenvio
     resendBtn.addEventListener('click', async () => {
         if (isSubmitting || resendBtn.disabled) return;
 
         if (!userEmail) {
-            setFeedbackState(feedbackMessage, 'error', 'Não foi possível identificar o e-mail da conta para reenvio.');
+            setFeedbackState(
+                feedbackMessage,
+                'error',
+                'Não foi possível identificar o e-mail da conta para reenvio.'
+            );
             return;
         }
 
@@ -112,7 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setFeedbackState(
                 feedbackMessage,
                 'success',
-                responseData.messagePt || 'Um novo link de confirmação foi enviado para o seu e-mail.'
+                responseData.messagePt ||
+                    'Um novo link de confirmação foi enviado para o seu e-mail.'
             );
 
             const stepIndex = Math.min(resendAttempts, COOLDOWN_STEPS_SECONDS.length - 1);
@@ -120,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resendAttempts += 1;
             startCooldown(nextCooldown);
         } catch (error) {
-            console.error('ERRO ao reenviar e-mail de confirmação:', error);
+            console.error('Error resending verification email:', error);
             const friendlyMessage = getFriendlyErrorMessage(error);
             setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {

@@ -1,10 +1,10 @@
-<%#=============================================================================
-  PARTIAL DE CABEÇALHO GLOBAL, NAVEGAÇÃO, DOCK DE CATEGORIAS E MODAL DE BUSCA
-  Inclui banner de verificação pendente, barra principal, gaveta mobile, menu
-  de usuário autenticado (com logout via POST) e modal de pesquisa global.
-  ===========================================================================%>
+<%# ==========================================================================
+  PARTIAL: Global Header, Navigation, Category Dock & Global Search Modal
+  Renders pending email-verification banner, top bar, mobile drawer, user
+  account menu (with POST logout), retractable category dock, and search modal.
+  ========================================================================== -%>
 <%
-    // Lista padrão de categorias (fallback caso locals.siteCategories não seja fornecida pelo middleware)
+    // Default categories fallback when locals.siteCategories is not provided by middleware
     const defaultCategories = [
         { slug: 'engenharia-de-software', name: 'Engenharia de Software' },
         { slug: 'ciberseguranca', name: 'Cibersegurança' },
@@ -25,7 +25,7 @@
 
     <header class="site-header">
 
-        <%# Banner persistente para usuário logado que ainda não verificou o e-mail %>
+        <%# Persistent warning banner for logged-in users with unverified email %>
         <% if (safeUser && safeUser.isVerified === false) { %>
             <div class="banner-email-verification" role="status" data-drawer-inert-target>
                 <div class="container banner-email-verification-content">
@@ -58,11 +58,11 @@
         <% } %>
 
 
-        <%# Barra de navegação superior (full-width para cobrir a dock retrátil atrás dela) %>
+        <%# Full-width top navigation bar (masks the retractable category dock underneath) %>
         <div class="header-top-bar">
             <div class="container header-top">
 
-                <%# Nome / Logomarca do site %>
+                <%# Site Brand / Wordmark %>
                 <div class="brand-title" data-drawer-inert-target>
                     <a
                         href="/"
@@ -73,10 +73,10 @@
                 </div>
 
 
-                <%# Menu Principal (em mobile < 1032px abre como gaveta lateral; no desktop >= 1032px fica no topo) %>
+                <%# Primary Navigation (< 1032px: lateral drawer | >= 1032px: top bar) %>
                 <nav id="mainNavBar" class="main-navbar" aria-label="Navegação principal">
                     <ul class="main-navbar-list">
-                        <%# Botão Artigos (no mobile abre sub-menu acordeão; no desktop faz toggle da categoryDock) %>
+                        <%# Articles Toggle (mobile: accordion submenu | desktop: toggles categoryDock) %>
                         <li class="main-navbar-item main-navbar-articles-item">
                             <button
                                 type="button"
@@ -119,7 +119,7 @@
                                 </svg>
                             </button>
 
-                            <%# Sub-menu acordeão de categorias (visível apenas dentro da gaveta mobile) %>
+                            <%# Category accordion submenu (visible only inside mobile drawer) %>
                             <ul id="mobileArticlesSubmenu" class="mobile-articles-submenu" aria-label="Categorias de artigos" hidden>
                                 <li>
                                     <a href="/artigos" class="mobile-submenu-link">Todos os artigos</a>
@@ -183,7 +183,7 @@
                             </a>
                         </li>
 
-                        <%# Link provisório de Newsletter (a implementar rota dedicada futuramente) %>
+                        <%# Placeholder Newsletter link (dedicated route planned for Phase 4.4) %>
                         <li class="main-navbar-item">
                             <a href="#" class="main-navbar-link">
                                 <svg 
@@ -206,7 +206,7 @@
                             </a>
                         </li>
 
-                        <%# Botões de "Criar Conta" e "Entrar" (visíveis apenas na gaveta mobile para visitantes não logados) %>
+                        <%# Mobile drawer Sign Up and Login actions (guests only) %>
                         <% if (!safeUser) { %>
                             <li class="mobile-menu-item">
                                 <a class="btn-mobile-signup" href="/cadastrar" title="Criar Conta">
@@ -253,7 +253,7 @@
                             </li>
                         <% } %>
 
-                        <%# Barra de pesquisa da gaveta lateral (visível apenas em mobile) %>
+                        <%# Mobile drawer search bar (mobile only) %>
                         <li class="mobile-menu-item search-menu-item">
                             <span class="search-menu-hint">ou então:</span>
                             <form action="/artigos/busca" method="GET" class="search-menu-form" id="menuSearchForm" role="search">
@@ -276,13 +276,13 @@
                 </nav>
 
 
-                <%# Conjunto de botões de ações no topo (Lupa, Conta/Login, Burger) %>
+                <%# Top bar action controls (Search, Account/Login, Burger) %>
                 <div class="top-menu-button-wrapper">
 
-                    <%# USUÁRIO LOGADO %>
+                    <%# AUTHENTICATED USER %>
                     <% if (safeUser) { %>
 
-                        <%# Botão da Lupa %>
+                        <%# Search Trigger Button %>
                         <button 
                             type="button"
                             id="topSearchBtnLoggedUser" 
@@ -310,7 +310,7 @@
                             </svg>
                         </button>
 
-                        <%# Avatar e Menu Dropdown do Usuário %>
+                        <%# User Avatar & Profile Dropdown Menu %>
                         <div id="userMenuContainer" class="user-profile-menu">
                             <button 
                                 type="button"
@@ -332,7 +332,7 @@
                                 <% } %>
                             </button>
 
-                            <%# Menu Dropdown (itens internos são placeholders para futuras rotas da área do leitor) %>
+                            <%# Profile Dropdown (account items target planned Phase 4.4 reader routes) %>
                             <div id="profileDropdown" class="profile-dropdown" role="menu" aria-label="Opções da conta">
                                 <div class="dropdown-header">
                                     <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
@@ -372,9 +372,9 @@
                             </div>
                         </div>
 
-                    <%# USUÁRIO NÃO LOGADO %>
+                    <%# GUEST USER %>
                     <% } else { %>
-                        <%# Botão da Lupa (oculto em telas < 420px via .top-search-btn-guest) %>
+                        <%# Search Trigger Button (hidden < 420px via .top-search-btn-guest) %>
                         <button 
                             type="button"
                             id="topSearchBtnNoUser" 
@@ -402,7 +402,7 @@
                             </svg>
                         </button>
 
-                        <%# Botão de Criar Conta (title é exibido apenas < 1350px via JS) %>
+                        <%# Sign Up button (title attribute shown only < 1350px via JS) %>
                         <a 
                             id="topCreateAccountBtn" 
                             class="top-auth-btn top-signup-btn" 
@@ -433,7 +433,7 @@
                             <span>Criar Conta</span>
                         </a>
                         
-                        <%# Botão de Login (title é exibido apenas < 1350px via JS) %>
+                        <%# Login button (title attribute shown only < 1350px via JS) %>
                         <a 
                             id="topLoginBtn" 
                             class="top-auth-btn top-login-btn" 
@@ -464,9 +464,9 @@
                         </a>
                     <% } %>
 
-                    <%# Slot de reserva de espaço para evitar deslocamento horizontal quando o burger fica position: fixed %>
+                    <%# Spacer slot preventing horizontal layout shift when burger switches to position: fixed %>
                     <div class="burger-button-slot">
-                        <%# Botão Hamburger (visível apenas em mobile < 1032px; não recebe data-drawer-inert-target pois fecha a gaveta) %>
+                        <%# Hamburger button (< 1032px only; excluded from inert targets so it can close the drawer) %>
                         <button 
                             type="button"
                             id="burgerButton" 
@@ -487,7 +487,7 @@
         </div>
 
 
-        <%# Dock Retrátil de Categorias (escondida sob a header-top-bar; no mobile exibe a aba senoidal; no desktop é aberta pelo botão Artigos) %>
+        <%# Retractable Category Dock (hidden beneath header-top-bar; mobile sinusoidal tab; desktop toggled by Articles) %>
         <div class="category-dock" id="categoryDock" data-drawer-inert-target>
             <nav class="category-navbar" id="categoryNavbar" aria-label="Categorias do site">
                 <div class="container category-navbar-content" id="categoryNavbarContent">
@@ -520,7 +520,7 @@
                     </ul>
                 </div>
 
-                <%# Aba senoidal grudada na base da barra (visível apenas em telas < 1032px) %>
+                <%# Sinusoidal tab attached to bottom edge (mobile < 1032px only) %>
                 <div class="category-tab-wrapper">
                     <button
                         type="button"
@@ -531,7 +531,7 @@
                         aria-label="Abrir menu de categorias"
                         title="Abrir menu de categorias" 
                     >
-                        <%# Fundo em curva senoidal suave (usa currentColor para responder automaticamente aos tokens de tema) %>
+                        <%# Smooth sinusoidal SVG background (uses currentColor to respond automatically to theme tokens) %>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             class="category-tab-bg"
@@ -547,7 +547,7 @@
                             />
                         </svg>
 
-                        <%# Duplo chevron que oscila na vertical e gira 180deg ao abrir %>
+                        <%# Vertical oscillating double chevron (rotates 180deg on open) %>
                         <span class="category-tab-oscillator" aria-hidden="true">
                             <svg
                                 class="category-tab-chevron"
@@ -575,7 +575,7 @@
     </header>
 
 
-    <%# Modal de Busca Global (fora do <header> para evitar stacking context limitado) %>
+    <%# Global Search Modal (rendered outside <header> to avoid stacking-context clipping) %>
     <div
         class="search-modal-overlay"
         id="searchModal"
@@ -585,7 +585,7 @@
         aria-hidden="true"
     >
             <div class="search-modal-container">
-                <%# Botão de Fechar o Modal %>
+                <%# Modal Close Button %>
                 <button
                     type="button"
                     class="search-close-btn"
@@ -594,7 +594,7 @@
                     title="Fechar busca"
                 >&times;</button>
 
-                <%# Formulário e Campo de Pesquisa %>
+                <%# Search Form & Input %>
                 <h2 id="searchModalTitle" class="search-modal-title">Pesquisar em todo o site:</h2>
                 <form action="/artigos/busca" method="GET" class="search-modal-form" id="searchModalForm" role="search">
                     <label for="searchModalInput" class="sr-only">Digite o que deseja buscar no site</label>
@@ -630,9 +630,9 @@
                     </div>
                 </form>
 
-                <%# Seção das Três Colunas Dinâmicas %>
+                <%# Dynamic Three-Column Discovery Grid %>
                 <div class="search-columns-grid">
-                    <%# Coluna 1: Mais Buscados %>
+                    <%# Column 1: Trending Searches %>
                     <div class="search-column">
                         <h3 class="search-col-title">Mais Buscados</h3>
                         <div class="search-pill-list">
@@ -646,7 +646,7 @@
                         </div>
                     </div>
 
-                    <%# Coluna 2: Principais Tags %>
+                    <%# Column 2: Popular Tags %>
                     <div class="search-column">
                         <h3 class="search-col-title">Tags Populares</h3>
                         <div class="search-pill-list">
@@ -660,7 +660,7 @@
                         </div>
                     </div>
 
-                    <%# Coluna 3: Categorias %>
+                    <%# Column 3: Categories %>
                     <div class="search-column">
                         <h3 class="search-col-title">Categorias</h3>
                         <ul class="search-category-list">

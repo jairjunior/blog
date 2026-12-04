@@ -1,26 +1,29 @@
-/******************************************************************************
- * MÓDULO DE CONTROLE ACESSÍVEL DE MODAIS (UI)
- * Padroniza abertura, fechamento (ESC/backdrop), bloqueio de rolagem no body,
- * travamento do fundo via inert e gerenciamento de foco (WCAG / WAI-ARIA).
- *****************************************************************************/
-
-/*---------------------------------------------------------------------------*/
-/* Bloqueio de fundo da página com inert e trava de scroll                    */
-/*---------------------------------------------------------------------------*/
 /**
- * Aplica ou remove o atributo inert nas seções principais fora do modal e
- * alterna a classe body.modal-open para impedir rolagem em segundo plano.
+ * @fileoverview Accessible modal dialog controller.
+ * Standardizes opening, closing (Escape key and backdrop click), background inert
+ * locking, scroll locking, and focus management across all site modals (WCAG).
+ */
+
+/* ==========================================================================
+ * Background Inert & Scroll Locking
+ * ========================================================================== */
+
+/**
+ * Toggles the inert attribute across top-level page landmarks outside the active
+ * modal and applies body.modal-open to prevent background scrolling.
  *
- * @param {boolean} shouldLock - Indica se o restante da página deve ser bloqueado.
- * @param {object} [options] - Configurações opcionais.
- * @param {Element[]} [options.backgroundElements] - Lista explícita de elementos a bloquear.
+ * @param {boolean} shouldLock - Whether page landmarks should be locked.
+ * @param {object} [options] - Optional custom background element list.
+ * @param {Element[]} [options.backgroundElements] - Explicit landmarks to toggle inert on.
  */
 export function setPageBackgroundInert(shouldLock, { backgroundElements } = {}) {
-    const targets = backgroundElements || [
-        document.querySelector('header.site-header'),
-        document.querySelector('body main'),
-        document.querySelector('footer.site-footer')
-    ].filter(Boolean);
+    const targets =
+        backgroundElements ||
+        [
+            document.querySelector('header.site-header'),
+            document.querySelector('body main'),
+            document.querySelector('footer.site-footer')
+        ].filter(Boolean);
 
     targets.forEach((section) => {
         section.inert = shouldLock;
@@ -29,23 +32,23 @@ export function setPageBackgroundInert(shouldLock, { backgroundElements } = {}) 
     document.body.classList.toggle('modal-open', shouldLock);
 }
 
+/* ==========================================================================
+ * Reusable Modal Controller Factory
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Fábrica de controladores reutilizáveis para modais                         */
-/*---------------------------------------------------------------------------*/
 /**
- * Cria um controlador acessível para um elemento de modal baseado em classe CSS.
+ * Creates an accessible modal controller driven by a CSS open-state class.
  *
- * @param {object} config - Configuração do modal.
- * @param {HTMLElement} config.modalEl - Overlay raiz do modal.
- * @param {string} [config.openClass='is-open'] - Classe CSS aplicada quando aberto.
- * @param {HTMLElement | (() => HTMLElement | null)} [config.initialFocusEl] - Elemento focado ao abrir.
- * @param {HTMLElement | (() => HTMLElement | null)} [config.returnFocusEl] - Elemento focado ao fechar.
- * @param {() => Element[]} [config.getBackgroundElements] - Função para obter seções bloqueadas.
- * @param {() => void} [config.onOpen] - Callback executado antes/após abrir.
- * @param {() => void} [config.onClose] - Callback executado ao fechar (ex.: limpar senha/feedback).
- * @param {number} [config.focusDelayMs=0] - Atraso opcional para foco após início da transição CSS.
- * @returns {{ open: () => void, close: (opts?: { restoreFocus?: boolean }) => void, isOpen: () => boolean }}
+ * @param {object} config - Modal configuration options.
+ * @param {HTMLElement} config.modalEl - Root overlay element of the modal.
+ * @param {string} [config.openClass='is-open'] - CSS class toggled when open.
+ * @param {HTMLElement | (() => HTMLElement | null)} [config.initialFocusEl] - Target focused on open.
+ * @param {HTMLElement | (() => HTMLElement | null)} [config.returnFocusEl] - Target focused on close.
+ * @param {() => Element[]} [config.getBackgroundElements] - Custom landmark resolver for inert locking.
+ * @param {() => void} [config.onOpen] - Hook invoked when opening the modal.
+ * @param {() => void} [config.onClose] - Hook invoked when closing the modal (e.g., clearing fields).
+ * @param {number} [config.focusDelayMs=0] - Delay before focusing initialFocusEl after CSS transitions start.
+ * @returns {{ open: (triggerElement?: Element | null) => void, close: (opts?: { restoreFocus?: boolean }) => void, isOpen: () => boolean }}
  */
 export function createModalController({
     modalEl,
@@ -59,13 +62,18 @@ export function createModalController({
 }) {
     let lastTriggerEl = null;
 
-    // Estado inicial fechado e inerte para leitores de tela/navegação por teclado
+    // Initialize modal as hidden and inert for keyboard and screen-reader users
     modalEl.setAttribute('aria-hidden', 'true');
     modalEl.inert = true;
 
     const resolveElement = (elOrFn) => (typeof elOrFn === 'function' ? elOrFn() : elOrFn);
     const isOpen = () => modalEl.classList.contains(openClass);
 
+    /**
+     * Opens the modal, locks background landmarks, and focuses the initial target.
+     *
+     * @param {Element | null} [triggerElement=null] - Element that triggered the modal.
+     */
     const open = (triggerElement = null) => {
         if (triggerElement) {
             lastTriggerEl = triggerElement;
@@ -75,9 +83,8 @@ export function createModalController({
         }
 
         setPageBackgroundInert(true, {
-            backgroundElements: typeof getBackgroundElements === 'function'
-                ? getBackgroundElements()
-                : undefined
+            backgroundElements:
+                typeof getBackgroundElements === 'function' ? getBackgroundElements() : undefined
         });
 
         modalEl.classList.add(openClass);
@@ -94,6 +101,12 @@ export function createModalController({
         }
     };
 
+    /**
+     * Closes the modal, unlocks background landmarks, and optionally restores focus.
+     *
+     * @param {object} [options] - Closing behavior options.
+     * @param {boolean} [options.restoreFocus=false] - Whether to return focus to the trigger.
+     */
     const close = ({ restoreFocus = false } = {}) => {
         if (!isOpen()) return;
 
@@ -106,9 +119,8 @@ export function createModalController({
         modalEl.inert = true;
 
         setPageBackgroundInert(false, {
-            backgroundElements: typeof getBackgroundElements === 'function'
-                ? getBackgroundElements()
-                : undefined
+            backgroundElements:
+                typeof getBackgroundElements === 'function' ? getBackgroundElements() : undefined
         });
 
         if (restoreFocus) {
@@ -120,14 +132,14 @@ export function createModalController({
         }
     };
 
-    // Fecha ao clicar diretamente no backdrop escuro do modal
+    // Close on backdrop click
     modalEl.addEventListener('click', (event) => {
         if (event.target === modalEl) {
             close({ restoreFocus: true });
         }
     });
 
-    // Fecha ao pressionar a tecla Escape enquanto o modal estiver aberto
+    // Close on Escape key while open
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isOpen()) {
             close({ restoreFocus: true });

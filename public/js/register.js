@@ -1,15 +1,11 @@
-/******************************************************************************
- * PÁGINA DE CADASTRO DE NOVO USUÁRIO
- * Valida os campos no cliente (e-mail, complexidade e confirmação de senha),
- * envia os dados para a API e gerencia alternância de visibilidade de senha.
- *****************************************************************************/
+/**
+ * @fileoverview Account registration page controller.
+ * Validates user profile fields, email format, password complexity, and password
+ * confirmation before submitting to the registration API.
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import {
-    isValidEmail,
-    isStrongPassword,
-    isSafeInternalRedirect
-} from './core/validators.js';
+import { isValidEmail, isStrongPassword, isSafeInternalRedirect } from './core/validators.js';
 import {
     setButtonLoading,
     restoreButton,
@@ -18,10 +14,10 @@ import {
 } from './ui/feedback.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
     const firstNameInput = document.getElementById('firstNameInput');
@@ -32,15 +28,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedbackMessage = document.getElementById('feedbackMessage');
     const submitBtn = document.getElementById('submitBtn');
 
-    if (!registerForm || !firstNameInput || !lastNameInput || !emailInput ||
-        !passwordInput || !confirmPasswordInput || !feedbackMessage || !submitBtn) {
+    if (
+        !registerForm ||
+        !firstNameInput ||
+        !lastNameInput ||
+        !emailInput ||
+        !passwordInput ||
+        !confirmPasswordInput ||
+        !feedbackMessage ||
+        !submitBtn
+    ) {
         return;
     }
 
     let isSubmitting = false;
-    const formInputs = [firstNameInput, lastNameInput, emailInput, passwordInput, confirmPasswordInput];
+    const formInputs = [
+        firstNameInput,
+        lastNameInput,
+        emailInput,
+        passwordInput,
+        confirmPasswordInput
+    ];
 
-    // Limpa feedback e validade customizada quando o usuário edita qualquer campo
+    // Clear feedback and custom validity messages on input
     formInputs.forEach((inputElement) => {
         inputElement.addEventListener('input', () => {
             inputElement.setCustomValidity('');
@@ -48,10 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Configura alternância de visibilidade para todos os campos de senha
     initPasswordVisibilityToggles(registerForm);
 
-    // Submissão do formulário de cadastro
     registerForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (isSubmitting) return;
@@ -71,7 +79,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!isValidEmail(email)) {
-            emailInput.setCustomValidity('Por favor, insira um e-mail no formato válido (ex: nome@dominio.com).');
+            emailInput.setCustomValidity(
+                'Por favor, insira um e-mail no formato válido (ex: nome@dominio.com).'
+            );
             emailInput.reportValidity();
             return;
         }
@@ -107,12 +117,13 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             requestSucceeded = true;
+            // Zero-Trust validation before redirecting (CWE-601)
             const targetUrl = isSafeInternalRedirect(responseData.redirectUrl)
                 ? responseData.redirectUrl
                 : '/informacoes-para-verificar-conta';
             window.location.href = targetUrl;
         } catch (error) {
-            console.error('ERRO ao cadastrar usuário:', error);
+            console.error('Error registering user:', error);
             const friendlyMessage = getFriendlyErrorMessage(error);
             setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {

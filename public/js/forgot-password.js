@@ -1,8 +1,8 @@
-/******************************************************************************
- * PÁGINA DE SOLICITAÇÃO DE RECUPERAÇÃO DE SENHA
- * Valida o e-mail informado e envia a solicitação de envio do link de
- * redefinição para a API de autenticação.
- *****************************************************************************/
+/**
+ * @fileoverview Password recovery request page controller.
+ * Normalizes and validates the email input before requesting a reset link from
+ * the authentication API.
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import { isValidEmail } from './core/validators.js';
@@ -13,10 +13,10 @@ import {
     clearFeedbackState
 } from './ui/feedback.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização do formulário                                                */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const forgotForm = document.getElementById('forgotForm');
     const emailInput = document.getElementById('emailInput');
@@ -27,13 +27,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isSubmitting = false;
 
-    // Limpa validade customizada e feedback visual ao digitar
+    // Clear custom validity and status banner when editing email
     emailInput.addEventListener('input', () => {
         emailInput.setCustomValidity('');
         clearFeedbackState(feedbackMessage);
     });
 
-    // Submissão do formulário de recuperação
     forgotForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (isSubmitting) return;
@@ -49,7 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!isValidEmail(normalizedEmail)) {
-            emailInput.setCustomValidity('Por favor, insira um e-mail válido (ex: nome@dominio.com).');
+            emailInput.setCustomValidity(
+                'Por favor, insira um e-mail válido (ex: nome@dominio.com).'
+            );
             emailInput.reportValidity();
             return;
         }
@@ -74,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
             emailInput.value = '';
         } catch (error) {
-            console.error('ERRO ao solicitar recuperação de senha:', error);
+            console.error('Error requesting password reset:', error);
             const friendlyMessage = getFriendlyErrorMessage(error);
             setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {

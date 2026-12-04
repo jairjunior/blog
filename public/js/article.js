@@ -1,18 +1,19 @@
-/******************************************************************************
- * PÁGINA DE LEITURA DE ARTIGO E COMENTÁRIOS
- * Gerencia o envio de comentários, controle de cooldown (HTTP 429) e o modal
- * de reautenticação acessível em caso de sessão expirada (HTTP 401).
- *****************************************************************************/
+/**
+ * @fileoverview Article reading page and comment submission controller.
+ * Manages comment submission, rate-limit cooldown countdown (HTTP 429),
+ * session-expired reauthentication modal (HTTP 401) preserving comment drafts,
+ * and accessible focus management.
+ */
 
 import { postJson, getFriendlyErrorMessage } from './core/http.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const commentForm = document.getElementById('commentForm');
     const commentTextArea = document.getElementById('commentTextArea');
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalPasswordInput = document.getElementById('modalPassword');
     const modalLoginFeedback = document.getElementById('modalLoginFeedbackMessage');
 
-    // Armazena temporariamente o rascunho caso o token expire (HTTP 401)
+    // Temporarily holds unsent comment text when the user session expires (HTTP 401)
     let savedCommentDraft = '';
     let isSubmittingComment = false;
     let isSubmittingReauth = false;
@@ -33,21 +34,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const reauthModalController = reauthModal
         ? createModalController({
-            modalEl: reauthModal,
-            openClass: 'is-open',
-            initialFocusEl: modalEmailInput,
-            returnFocusEl: commentSubmitBtn,
-            onClose: () => {
-                if (modalLoginFeedback) modalLoginFeedback.textContent = '';
-                if (modalPasswordInput) modalPasswordInput.value = '';
-            }
-        })
+              modalEl: reauthModal,
+              openClass: 'is-open',
+              initialFocusEl: modalEmailInput,
+              returnFocusEl: commentSubmitBtn,
+              onClose: () => {
+                  if (modalLoginFeedback) modalLoginFeedback.textContent = '';
+                  if (modalPasswordInput) modalPasswordInput.value = '';
+              }
+          })
         : null;
 
     /**
-     * Inicia contagem regressiva quando o backend retorna HTTP 429 (cooldown de comentários).
+     * Starts a live cooldown countdown when the backend responds with HTTP 429.
      *
-     * @param {string} initialText - Texto de retorno contendo o tempo de espera em segundos.
+     * @param {string} initialText - Server message containing remaining seconds.
      */
     const startCommentCountdown = (initialText) => {
         if (!commentFeedbackMessage || !commentSubmitBtn) return;
@@ -80,7 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1000);
     };
 
-    // Submissão do formulário principal de comentários
+    /* ======================================================================
+     * Primary Comment Form Submission
+     * ====================================================================== */
+
     if (commentForm && commentTextArea && commentFeedbackMessage && commentSubmitBtn) {
         commentTextArea.addEventListener('input', () => {
             commentTextArea.setCustomValidity('');
@@ -95,7 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const commentContent = commentTextArea.value.trim();
             if (!commentContent) {
-                commentTextArea.setCustomValidity('Por favor, escreva um comentário antes de enviar.');
+                commentTextArea.setCustomValidity(
+                    'Por favor, escreva um comentário antes de enviar.'
+                );
                 commentTextArea.reportValidity();
                 return;
             }
@@ -127,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Não foi possível adicionar o comentário.'}`;
                 }
             } catch (error) {
-                console.error('ERRO ao postar comentário:', error);
+                console.error('Error submitting comment:', error);
                 const message = getFriendlyErrorMessage(
                     error,
                     'Erro de conexão ao enviar o comentário. Tente novamente.'
@@ -142,7 +148,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Submissão do modal de reautenticação (faz login e reenvia o rascunho salvo)
+    /* ======================================================================
+     * Session Reauthentication Modal Form
+     * ====================================================================== */
+
     if (reauthModalForm && modalEmailInput && modalPasswordInput && modalLoginFeedback) {
         const reauthSubmitBtn = reauthModalForm.querySelector('button[type="submit"]');
         initPasswordVisibilityToggles(reauthModalForm);
@@ -168,12 +177,16 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const loginResult = await postJson('/api/auth/login', { email, password });
                 if (!loginResult.ok) {
-                    modalLoginFeedback.textContent = loginResult.data.messagePt || 'E-mail e/ou senha inválidos.';
+                    modalLoginFeedback.textContent =
+                        loginResult.data.messagePt || 'E-mail e/ou senha inválidos.';
                     return;
                 }
 
+                // Automatically resubmit the preserved comment draft after login succeeds
                 const retryEndpoint = `${window.location.pathname}/comments`;
-                const retryResult = await postJson(retryEndpoint, { commentContent: savedCommentDraft });
+                const retryResult = await postJson(retryEndpoint, {
+                    commentContent: savedCommentDraft
+                });
 
                 if (retryResult.ok) {
                     reauthAndCommentSucceeded = true;
@@ -182,13 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     location.reload();
                 } else {
                     if (commentFeedbackMessage) {
-                        commentFeedbackMessage.textContent =
-                            `⚠️ ${retryResult.data.messagePt || 'Login realizado, mas houve erro ao postar o comentário.'}`;
+                        commentFeedbackMessage.textContent = `⚠️ ${retryResult.data.messagePt || 'Login realizado, mas houve erro ao postar o comentário.'}`;
                     }
                     reauthModalController?.close({ restoreFocus: true });
                 }
             } catch (error) {
-                console.error('ERRO no modal de reautenticação:', error);
+                console.error('Error in reauthentication modal:', error);
                 modalLoginFeedback.textContent = getFriendlyErrorMessage(
                     error,
                     'Erro de conexão com o servidor. Tente novamente.'

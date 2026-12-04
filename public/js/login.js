@@ -1,8 +1,8 @@
-/******************************************************************************
- * PÁGINA DE LOGIN
- * Gerencia validação de entrada, autenticação via API, proteção contra
- * redirecionamento aberto (Open Redirect) no cliente e alternância de senha.
- *****************************************************************************/
+/**
+ * @fileoverview Login page form controller.
+ * Handles email normalization, validation, authentication requests, password
+ * visibility toggling, and client-side Open Redirect protection (CWE-601).
+ */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import { isValidEmail, isSafeInternalRedirect } from './core/validators.js';
@@ -14,10 +14,10 @@ import {
 } from './ui/feedback.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
+/* ==========================================================================
+ * Page Initialization
+ * ========================================================================== */
 
-/*---------------------------------------------------------------------------*/
-/* Inicialização da página                                                    */
-/*---------------------------------------------------------------------------*/
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
     const feedbackMessage = document.getElementById('feedbackMessage');
@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isSubmitting = false;
 
-    // Limpa mensagens de erro e validade customizada quando o usuário digita
+    // Clear error banners and custom validity messages as the user edits inputs
     [emailInput, passwordInput].forEach((inputElement) => {
         inputElement.addEventListener('input', () => {
             inputElement.setCustomValidity('');
@@ -38,10 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Alternância acessível entre exibir e ocultar a senha
     initPasswordVisibilityToggles(loginForm);
 
-    // Submissão do formulário de login
     loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (isSubmitting) return;
@@ -57,7 +55,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!isValidEmail(email)) {
-            emailInput.setCustomValidity('Por favor, insira um e-mail válido (ex: nome@dominio.com).');
+            emailInput.setCustomValidity(
+                'Por favor, insira um e-mail válido (ex: nome@dominio.com).'
+            );
             emailInput.reportValidity();
             return;
         }
@@ -77,12 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             requestSucceeded = true;
+            // Zero-Trust check on client before navigating (CWE-601)
             const targetUrl = isSafeInternalRedirect(responseData.redirectUrl)
                 ? responseData.redirectUrl
                 : '/';
             window.location.href = targetUrl;
         } catch (error) {
-            console.error('ERRO ao realizar login:', error);
+            console.error('Error during login:', error);
             const friendlyMessage = getFriendlyErrorMessage(error);
             setFeedbackState(feedbackMessage, 'error', friendlyMessage);
         } finally {

@@ -1,8 +1,8 @@
-<%#=============================================================================
-  VIEW DE LEITURA DE ARTIGO
-  Renderiza o conteúdo completo do artigo, metadados do autor, lista e envio
-  de comentários e modal de reautenticação em caso de expiração da sessão.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Single Article Reading Page
+  Renders article content, author bio, comment list/form, and session-expired
+  reauthentication modal.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,13 +15,13 @@
 <body>
     <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
 
-    <!-- Cabeçalho Principal -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: safeUser }) %>
 
-    <!-- Conteúdo Principal do Artigo -->
+    <%# Article Main Content %>
     <main class="container main-content">
 
-        <!-- Breadcrumb -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -45,17 +45,17 @@
             </ol>
         </nav>
 
-        <!-- Conteúdo do artigo -->
+        <%# Article Body %>
         <article class="single-article">
             
-            <!-- Imagem de Capa Centralizada (exibida apenas se existir) -->
+            <%# Centered Featured Cover Image (rendered when present) %>
             <% if (article.cover_image) { %>
                 <div class="article-cover-wrapper">
                     <img src="/img/<%= article.cover_image %>" alt="Imagem de capa para o artigo <%= article.title %>" class="article-cover-featured">
                 </div>
             <% } %>
 
-            <!-- Cabeçalho do Artigo -->
+            <%# Article Title & Publication Metadata %>
             <header class="article-header">
                 <h1 class="article-single-title"><%= article.title %></h1>
                 
@@ -70,7 +70,7 @@
                 </div>
             </header>
 
-            <!-- Conteúdo Principal Injetado pelo Servidor -->
+            <%# Server-Sanitized Article HTML Body %>
             <div class="article-body">
                 <%- article.content %> 
             </div>
@@ -78,7 +78,7 @@
         </article>
 
 
-        <!-- Seção sobre o Autor -->
+        <%# Author Bio Section %>
         <section class="author-section">
             <h2 class="author-section-title">Sobre o autor</h2>
             <div class="author-box">
@@ -94,7 +94,7 @@
         </section>
 
 
-        <!-- Seção de comentários do artigo -->
+        <%# Article Comments Section %>
         <section class="comments-section" id="comments">
             <h2 class="comments-section-title">Comentários</h2>
             <% if (safeUser && safeUser.isVerified === true) { %>
@@ -153,7 +153,7 @@
                 </div>
             <% } %>
 
-            <!-- Lista de Comentários -->
+            <%# Comments List %>
             <div class="comments-list">
                 <% if (typeof comments !== 'undefined' && Array.isArray(comments) && comments.length > 0) { %>
                     <% comments.forEach(function(comment) { %>
@@ -181,11 +181,11 @@
     </main>
 
 
-    <!-- Rodapé -->
+    <%# Global Site Footer %>
     <%- include('partials/footer') %>
 
 
-    <!-- Modal de Re-login rápido -->
+    <%# Quick Reauthentication Modal (triggered on HTTP 401 while commenting) %>
     <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-labelledby="reauthModalTitle">
         <div class="reauth-modal-card">
             <h3 id="reauthModalTitle" class="reauth-modal-title">Sua sessão expirou</h3>

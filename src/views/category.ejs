@@ -1,7 +1,7 @@
-<%#=============================================================================
-  VIEW DE LISTAGEM DE ARTIGOS E CATEGORIAS
-  Exibe todos os artigos ou os artigos filtrados por uma categoria específica.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: Articles & Category Listing Page
+  Displays all published articles or filters them by category slug.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -17,13 +17,13 @@
 </head>
 <body>
 
-    <!-- Cabeçalho Principal -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/artigos', user: typeof user !== 'undefined' ? user : null }) %>
 
-    <!-- Conteúdo Principal -->
+    <%# Main Content %>
     <main class="container main-content">
 
-        <!-- Breadcrumb de Navegação -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -51,7 +51,7 @@
             </ol>
         </nav>
 
-        <!-- Seção para mostrar os artigos da categoria -->
+        <%# Category Articles Section %>
         <section class="articles-section">
             <h2><%= safeCategoryName === 'Artigos' ? 'Últimos Artigos' : safeCategoryName %></h2>
 
@@ -67,7 +67,7 @@
         </section>
     </main>
 
-    <!-- Rodapé -->
+    <%# Global Site Footer %>
     <%- include('partials/footer') %>
 
     <script type="module" src="/js/main.js"></script>

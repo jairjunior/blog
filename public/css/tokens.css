@@ -1,16 +1,14 @@
-/*_____________________________________________________________________________
-Como no tema escuro --accent-primary é #5cc4d3 (um tom claro/luminoso), 
-se você fizer um botão com background: var(--accent-primary), 
-o texto interno dele deve usar var(--surface-page) (escuro) 
-e não var(--text-on-accent) claro — ou você pode usar o padrão de botão 
-com fundo --accent-soft, borda var(--accent-primary) e texto claro, 
-como aparece na amostra.
-_____________________________________________________________________________*/
-
-/* tokens.css — carregar antes de qualquer CSS de layout ou componente */
+/**
+ * @file Design tokens stylesheet (must load before any layout/component CSS).
+ *
+ * Dark-theme contrast note: because --accent-primary in [data-theme="dark"] is
+ * a luminous teal (#5cc4d3), filled primary buttons must pair it with
+ * var(--text-on-accent) (#072228) rather than white, or use the soft-button
+ * pattern (--accent-soft background + --accent-primary border/text).
+ */
 
 :root {
-    /* 1. Superfícies */
+    /* 1. Surfaces */
     --surface-page: #ffffff;
     --surface-subtle: #f8fafc;
     --surface-elevated: #ffffff;
@@ -18,7 +16,7 @@ _____________________________________________________________________________*/
     --surface-backdrop: rgb(15 23 42 / 0.45);
     --surface-interactive-hover: #f1f5f9;
 
-    /* 2. Tipografia e Conteúdo */
+    /* 2. Typography & Content */
     --text-primary: #111827;
     --text-secondary: #334155;
     --text-muted: #4b5563;
@@ -26,18 +24,18 @@ _____________________________________________________________________________*/
     --text-on-accent: #ffffff;
     --text-link: var(--accent-primary);
 
-    /* 3. Marca e Ação (Transformative Teal) */
+    /* 3. Brand & Action (Transformative Teal) */
     --accent-primary: #1d5b68;
     --accent-primary-hover: #15454f;
     --accent-soft: #eef7f9;
     --accent-soft-hover: #dceef2;
 
-    /* 4. Bordas e Divisores */
+    /* 4. Borders & Dividers */
     --border-subtle: #e2e8f0;
     --border-default: #cbd5e1;
     --border-strong: #94a3b8;
 
-    /* 5. Estados e Feedback (Success em Verdant + estados padrão contidos) */
+    /* 5. Status & Feedback (Verdant success + restrained semantic tones) */
     --status-success-bg: #eff8f1;
     --status-success-text: #276738;
     --status-success-border: #b9dfc2;
@@ -54,24 +52,24 @@ _____________________________________________________________________________*/
     --status-info-text: #1e40af;
     --status-info-border: #bfdbfe;
 
-    /* 6. Acessibilidade e Foco */
+    /* 6. Accessibility & Focus */
     --focus-ring-color: rgb(29 91 104 / 0.35);
     --focus-ring-width: 3px;
     --focus-ring-offset: 2px;
 
-    /* 7. Elevação e Sombras */
+    /* 7. Elevation & Shadows */
     --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
     --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
     --shadow-lg: 0 12px 28px rgb(15 23 42 / 0.14);
     --shadow-tab-drop: 0 6px 4px rgb(15 23 42 / 0.12);
 
-    /* 8. Escala e Espaçamento */
+    /* 8. Scale & Spacing */
     --font-title: clamp(1.5rem, 2vw + 1rem, 2.5rem);
     --spacing-container: clamp(1rem, 5vw, 5rem);
 }
 
-[data-theme="dark"] {
-    /* 1. Superfícies */
+[data-theme='dark'] {
+    /* 1. Surfaces */
     --surface-page: #0b1116;
     --surface-subtle: #111922;
     --surface-elevated: #111922;
@@ -79,21 +77,21 @@ _____________________________________________________________________________*/
     --surface-backdrop: rgb(2 6 23 / 0.72);
     --surface-interactive-hover: #18222d;
 
-    /* 2. Tipografia e Conteúdo */
+    /* 2. Typography & Content */
     --text-primary: #f1f5f9;
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
     --text-disabled: #64748b;
-    --text-on-accent: #072228; /* Cor antiga: #e6f7fa */
+    --text-on-accent: #072228; /* Previous light-mint value: #e6f7fa */
     --text-link: #5cc4d3;
 
-    /* 3. Marca e Ação (Transformative Teal adaptado ao escuro) */
+    /* 3. Brand & Action (Dark-adapted Transformative Teal) */
     --accent-primary: #5cc4d3;
     --accent-primary-hover: #7dd6e3;
     --accent-soft: #122b32;
     --accent-soft-hover: #173841;
 
-    /* 4. Bordas e Divisores */
+    /* 4. Borders & Dividers */
     --border-subtle: #1e293b;
     --border-default: #243242;
     --border-strong: #334155;
@@ -115,12 +113,12 @@ _____________________________________________________________________________*/
     --status-info-text: #93c5fd;
     --status-info-border: #2b5c8f;
 
-    /* 6. Acessibilidade e Foco */
+    /* 6. Accessibility & Focus */
     --focus-ring-color: rgb(92 196 211 / 0.4);
     --focus-ring-width: 3px;
     --focus-ring-offset: 2px;
 
-    /* 7. Elevação e Sombras */
+    /* 7. Elevation & Shadows */
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
     --shadow-md: 0 6px 16px rgb(0 0 0 / 0.45);
     --shadow-lg: 0 14px 32px rgb(0 0 0 / 0.6);

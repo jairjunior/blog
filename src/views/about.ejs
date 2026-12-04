@@ -1,8 +1,8 @@
-<%#=============================================================================
-  VIEW SOBRE O SITE E O AUTOR
-  Apresenta a história do projeto outOfBounds, stack tecnológica, benefícios
-  de cadastro e assinatura da newsletter.
-  =========================================================================== -%>
+<%# ==========================================================================
+  VIEW: About Page
+  Presents the outOfBounds project background, tech stack, registration
+  benefits, and newsletter subscription callout.
+  ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -14,12 +14,12 @@
 </head>
 <body>
 
-    <!-- Cabeçalho Principal -->
+    <%# Global Site Header %>
     <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/sobre', user: typeof user !== 'undefined' ? user : null }) %>
 
     <main class="about-container">
 
-        <!-- Breadcrumb de Navegação -->
+        <%# Navigation Breadcrumb %>
         <nav class="breadcrumb" aria-label="breadcrumb">
             <ol class="breadcrumb-list">
                 <li class="breadcrumb-separator" aria-hidden="true">/</li>
@@ -35,7 +35,7 @@
             </ol>
         </nav>
 
-        <!-- Apresentação Inicial -->
+        <%# Page Intro Header %>
         <header class="about-header">
             <h1 class="about-title">Sobre o outOfBounds</h1>
             <p class="about-header-text">
@@ -43,7 +43,7 @@
             </p>
         </header>
 
-        <!-- Biografia & Propósito -->
+        <%# Author Bio & Purpose Card %>
         <section class="about-section about-card card-hover-effect">
             <h2>O criador e sua jornada</h2>
             <p>Prazer, sou <strong>Jair Junior</strong> (pode me chamar de <strong>JJ</strong>).</p>
@@ -55,7 +55,7 @@
             </p>
         </section>
 
-        <!-- Conceito do Nome -->
+        <%# Brand Name Concept Card %>
         <section class="about-section about-card card-hover-effect">
             <h2>De onde vem esse nome?</h2>
             <p>
@@ -66,7 +66,7 @@
             </p>
         </section>
 
-        <!-- Tópicos do Site & Stack -->
+        <%# Site Topics & Tech Stack Grid %>
         <div class="about-grid">
             <section class="about-card card-hover-effect">
                 <h2>O que você vai encontrar por aqui</h2>
@@ -92,7 +92,7 @@
             </section>
         </div>
 
-        <!-- Benefícios de Cadastro (Community Callout) -->
+        <%# Account Registration Benefits Callout %>
         <section class="about-section about-card community-card card-hover-effect">
             <h2>Motivos para se cadastrar</h2>
             <p>Acompanhar como leitor casual é legal, mas criar sua conta gratuita destrava a experiência completa:</p>
@@ -106,7 +106,7 @@
             </div>
         </section>
 
-        <!-- Bloco Newsletter -->
+        <%# Newsletter Subscription Card (route planned for Phase 4.4) %>
         <section class="newsletter-card card-hover-effect">
             <h2>Assine a Newsletter do JJ</h2>
             <p>Toda semana eu envio um resumo exclusivo com as novas postagens, análises de arquitetura e novidades da área tech.</p>
@@ -128,7 +128,7 @@
             </form>
         </section>
 
-        <!-- Bloco Contato -->
+        <%# Contact Callout Card %>
         <section class="contact-callout-card card-hover-effect">
             <h2>Quer trocar uma ideia?</h2>
             <p>Tem alguma sugestão de pauta, proposta profissional ou quer debater sobre engenharia de software?</p>
