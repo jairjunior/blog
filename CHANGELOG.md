@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-04
+
+### Added
+- ESLint flat configuration (`eslint.config.mjs`) and Prettier rules (`.prettierrc`, `.prettierignore`) with `lint`, `lint:fix`, `format`, and `format:check` scripts in `package.json`.
+- Password visibility toggle (`partials/password-field.ejs`) inside the article comment reauthentication modal (`src/views/article.ejs`).
+
+### Changed
+- Standardized `novalidate` on all JS-controlled forms across `src/views/` (`login.ejs`, `register.ejs`, `forgot-password.ejs`, `reset-password.ejs`, `contact.ejs`, and `article.ejs`).
+- Replaced remaining hardcoded color literals in `src/views/error.ejs` and `public/css/header.css` with centralized CSS tokens from `public/css/tokens.css`.
+- Standardized file headers, section dividers, and JSDoc blocks in `public/js/` and `public/css/` to US English conventions, and converted all HTML comments (`<!-- ... -->`) in `src/views/` to server-side EJS comments (`<%# ... %>`).
+
+### Removed
+- Residual backup files (`src/views/partials/header1-bkp.ejs`, `public/css/main-bkp.css`, `public/css/error-bkp.css`).
+
+### Security
+- Standardized `maxlength` input constraints across public authentication, contact, and comment forms to mitigate oversized payload abuse and ReDoS vectors (CWE-400).
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
