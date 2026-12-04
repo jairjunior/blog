@@ -1186,7 +1186,7 @@
     width: 160px;
     height: 100%;
     color: var(--surface-overlay);
-    filter: drop-shadow(0 6px 4px rgb(15 23 42 / 0.12));
+    filter: drop-shadow(var(--shadow-tab-drop));
     pointer-events: none;
 }
 

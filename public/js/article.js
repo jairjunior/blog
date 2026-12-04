@@ -7,6 +7,7 @@
 import { postJson, getFriendlyErrorMessage } from './core/http.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
+import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
 
 /*---------------------------------------------------------------------------*/
@@ -144,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Submissão do modal de reautenticação (faz login e reenvia o rascunho salvo)
     if (reauthModalForm && modalEmailInput && modalPasswordInput && modalLoginFeedback) {
         const reauthSubmitBtn = reauthModalForm.querySelector('button[type="submit"]');
+        initPasswordVisibilityToggles(reauthModalForm);
 
         reauthModalForm.addEventListener('submit', async (event) => {
             event.preventDefault();

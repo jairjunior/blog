@@ -488,6 +488,43 @@
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
 
+.reauth-password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.reauth-password-wrapper .reauth-modal-input {
+    margin-bottom: 0;
+    padding-right: 45px;
+}
+
+.reauth-password-wrapper .btn-toggle-password {
+    position: absolute;
+    right: 9px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-secondary);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.3rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.reauth-password-wrapper .btn-toggle-password:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.reauth-password-wrapper .btn-toggle-password:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+}
+
 .reauth-modal-btn {
     width: 100%;
     padding: 0.8rem 1.75rem;

@@ -47,7 +47,7 @@
 
         <!-- Formulário de Contato -->
         <section class="contact-form-section">
-            <form id="contactForm" class="contact-form">
+            <form id="contactForm" class="contact-form" novalidate>
                 
                 <div class="contact-form-group">
                     <label for="contactName" class="contact-form-label">Nome: <span class="required-asterisk" aria-hidden="true">*</span></label>
@@ -68,6 +68,7 @@
                         type="email" 
                         id="contactEmail" 
                         name="email" 
+                        maxlength="254"
                         placeholder="seu.email@exemplo.com" 
                         class="contact-form-input" 
                         required
@@ -95,6 +96,7 @@
                         id="message" 
                         name="message" 
                         rows="6" 
+                        maxlength="5000"
                         required 
                         placeholder="Escreva sua mensagem..." 
                         class="contact-form-input contact-form-textarea"

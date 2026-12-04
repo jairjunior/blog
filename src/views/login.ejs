@@ -19,7 +19,7 @@
     <main class="auth-main">
         <div class="auth-card card-hover-effect">
             <h2 class="auth-title">Entrar</h2>
-            <form id="loginForm">
+            <form id="loginForm" novalidate>
                 <input id="redirectTo" name="redirectTo" type="hidden" value="<%= typeof redirectTo !== 'undefined' && redirectTo ? redirectTo : '/' %>">
 
                 <div class="form-group">
@@ -30,6 +30,7 @@
                         name="email"
                         type="email"
                         autocomplete="email"
+                        maxlength="254"
                         placeholder="seu.email@exemplo.com"
                         required
                     >
