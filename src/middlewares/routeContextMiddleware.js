@@ -1,12 +1,25 @@
 /******************************************************************************
- * Middleware que gera o contexto de rotas para cada requisição.
- * Essas variáveis serão utilizadas pelo EJS para renderizar as views.
+ * @fileoverview EJS Route Context Middleware
+ *
+ * Populates request path helper variables (`currentPath`, `isHomePage`) on
+ * `res.locals` so EJS partials and views can highlight active navigation links
+ * consistently across all routes.
  *****************************************************************************/
-module.exports = (req, res, next) => {
-  const currentPath = req.path;
 
-  res.locals.currentPath = currentPath;
-  res.locals.isHomePage = currentPath === '/';
+/**
+ * Attaches current route metadata to `res.locals` for EJS templates.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @param {import('express').NextFunction} next - Next middleware callback.
+ */
+function routeContextMiddleware(req, res, next) {
+    const currentPath = req.path;
 
-  next();
+    res.locals.currentPath = currentPath;
+    res.locals.isHomePage = currentPath === '/';
+
+    return next();
 }
+
+module.exports = routeContextMiddleware;
