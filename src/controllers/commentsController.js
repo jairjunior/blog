@@ -1,81 +1,94 @@
-const commentModel = require('../models/commentModel');
-const articleModel = require('../models/articleModel');
+/******************************************************************************
+ * @fileoverview Comments HTTP Controller
+ *
+ * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`):
+ * - Relies on route-level `commentLimiter`, `requireAuth`, and `requireVerified`
+ * - Validates slugs (`slugSchema`) and body (`commentSchema`) via Zod
+ * - Delegates published-post lookup, cooldown, and persistence to `commentService`
+ * - Emits structured audit, block, and error logs with forensic `req` context
+ *****************************************************************************/
 
+const commentService = require('../services/commentService');
+const { slugSchema, commentSchema } = require('../utils/validators');
+const { printConsoleError, printRateLimitBlock, printSecurityAudit } = require('../utils/logger');
 
-/*****************************************************************************
-/ Função para tratar requisições POST no caminho 
-/ '/artigos/:categorySlug/:articleSlug/comments'
-/ 
-/ Registra um novo comentário no artigo especificado na URL.
-/ Verifica se o token está válido, senão, solicita novo login do usuário.
-/ Também utiliza a função validateCommentFrequency() para verificar se o 
-/ usuário está tentando comentar repetidamente, evitando spam de comentários.
-/*****************************************************************************/
-const postComment = async (req, res) => {
-    
-    if(res.locals.tokenExpired === true){
-        return res.status(401).json({
+/**
+ * Handles `POST /api/articles/:categorySlug/:articleSlug/comments`.
+ * Creates a comment on a published article for an authenticated, verified user.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
+async function postComment(req, res) {
+    const parsedCategory = slugSchema.safeParse(req.params.categorySlug);
+    const parsedArticle = slugSchema.safeParse(req.params.articleSlug);
+    if (!parsedCategory.success || !parsedArticle.success) {
+        return res.status(404).json({
             success: false,
-            messageEn: 'Expired token. Please log in again to submit your comment.',
-            messagePt: 'Token expirado. Por favor, realize o login novamente para submeter seu comentário.'
-        });
-    }
-    if(!res.locals.currentUser){
-        return res.status(401).json({
-            success: false,
-            messageEn: 'You need to be logged in to comment.',
-            messagePt: 'Você precisa estar logado para comentar.'
-        });
-    }
-    if(res.locals.currentUser.isVerified === false){
-        return res.status(401).json({
-            success: false,
-            messageEn: 'You need to verify your email to comment.',
-            messagePt: 'Você precisa verificar o seu e-mail para comentar.'
+            messageEn: 'Post not found.',
+            messagePt: 'Post não encontrado.'
         });
     }
 
-    const { commentContent } = req.body;
-    if (!commentContent || commentContent.trim() === ''){
+    const parsedBody = commentSchema.safeParse(req.body);
+    if (!parsedBody.success) {
+        const isTooLong = parsedBody.error.issues.some((issue) => issue.code === 'too_big');
         return res.status(400).json({
             success: false,
-            messageEn: 'Comments cannot be empty.',
-            messagePt: 'Comentários não podem estar vazios.'
+            messageEn: isTooLong
+                ? 'Comment exceeds the maximum allowed length.'
+                : 'Comments cannot be empty.',
+            messagePt: isTooLong
+                ? 'O comentário excede o limite máximo de caracteres permitido.'
+                : 'Comentários não podem estar vazios.'
         });
     }
 
-    try{
-        const { categorySlug, articleSlug } = req.params;
+    try {
         const userId = res.locals.currentUser.id;
+        const result = await commentService.submitComment({
+            categorySlug: parsedCategory.data,
+            articleSlug: parsedArticle.data,
+            userId,
+            commentContent: parsedBody.data.commentContent
+        });
 
-        const { id: postId } = await articleModel.getArticleIdBySlugs(categorySlug, articleSlug);
-        if(!postId){
-            return res.status(404).json({ 
+        if (result.status === 'article_not_found') {
+            return res.status(404).json({
                 success: false,
                 messageEn: 'Post not found.',
                 messagePt: 'Post não encontrado.'
             });
         }
 
-        const { commentIsAllowed, remainingSeconds } = await validateCommentFrequency(postId, userId);
-        if(!commentIsAllowed){
-            return res.status(429).json({ // 429 = Too Many Requests
+        if (result.status === 'cooldown') {
+            printRateLimitBlock(
+                'COMMENTS_BLOCK_COOLDOWN',
+                `Comment cooldown active for user ID: [${userId}] on post ID: [${result.postId}]. Remaining: ${result.remainingSeconds}s`,
+                req
+            );
+            return res.status(429).json({
                 success: false,
-                messageEn: `Wait ${remainingSeconds} seconds to comment again.`,
-                messagePt: `Aguarde ${remainingSeconds} segundos para comentar novamente.`
+                messageEn: `Wait ${result.remainingSeconds} seconds to comment again.`,
+                messagePt: `Aguarde ${result.remainingSeconds} segundos para comentar novamente.`
             });
         }
 
-        await commentModel.createComment(postId, userId, commentContent);
+        printSecurityAudit(
+            'COMMENTS_AUDIT_CREATED',
+            `Comment ID: [${result.commentId}] created by user ID: [${userId}] on post ID: [${result.postId}]`,
+            req
+        );
+
         return res.status(201).json({
             success: true,
+            commentId: result.commentId,
             messageEn: 'Comment successfully added.',
             messagePt: 'Comentário adicionado com sucesso.'
         });
-
-    } catch(error) {
-        console.error('ERROR in commentsController.postComment():\n', error);
-        return res.status(500).json({ 
+    } catch (error) {
+        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
+        return res.status(500).json({
             success: false,
             messageEn: 'Internal server error. Contact the administrator.',
             messagePt: 'Erro no servidor. Entre em contato com o administrador.'
@@ -83,33 +96,6 @@ const postComment = async (req, res) => {
     }
 }
 
-
-/*****************************************************************************
-/ Função auxiliar para verificar quanto tempo desde o último comentário
-/*****************************************************************************/
-async function validateCommentFrequency(postId, userId){
-    const queryResult = await commentModel.getLastCommentTimeByUser(postId, userId);
-    if(queryResult.length === 0){
-        return { commentIsAllowed: true };
-    }
-
-    const elapsedTimeInSeconds = queryResult[0].seconds_elapsed;
-    const COOLDOWN_SECONDS = 120;
-    if (elapsedTimeInSeconds < COOLDOWN_SECONDS) {
-        const remainingSeconds = COOLDOWN_SECONDS - elapsedTimeInSeconds;
-        return {
-            commentIsAllowed: false,
-            remainingSeconds
-        };
-    }
-    return { commentIsAllowed: true };
-
-}
-
-
-/*****************************************************************************
-/ Exporta as funções para serem utilizadas pela aplicação.
-/*****************************************************************************/
 module.exports = {
     postComment
 };

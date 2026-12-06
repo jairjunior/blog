@@ -1,17 +1,21 @@
+/******************************************************************************
+ * @fileoverview Root Express Router Aggregator
+ *
+ * Mounts JSON API routers under `/api/*` and server-side rendered (EJS) view
+ * routes under `/`.
+ *****************************************************************************/
+
 const express = require('express');
 const router = express.Router();
 
+// JSON API routes
+router.use('/api/auth', require('./authRoutes'));
+router.use('/api/users', require('./usersRoutes'));
+router.use('/api/articles', require('./articlesRoutes'));
+router.use('/api/comments', require('./commentsRoutes'));
+router.use('/api/contact', require('./contactRoutes'));
 
-// Rotas da API
-router.use('/api/auth', require('./authRoutes.js'));
-router.use('/api/users', require('./usersRoutes.js'));
-router.use('/api/articles', require('./articlesRoutes.js'));
-router.use('/api/comments', require('./commentsRoutes.js'));
-router.use('/api/contact', require('./contactRoutes.js'));
-
-
-// Rota para renderizar as views das páginas com  EJS
-router.use('/', require('./viewsRoutes.js'));
-
+// Server-side rendered (EJS) view routes
+router.use('/', require('./viewsRoutes'));
 
 module.exports = router;
