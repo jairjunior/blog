@@ -1,35 +1,56 @@
-const jwt = require('jsonwebtoken');
-require('dotenv').config();
+/******************************************************************************
+ * @fileoverview Passive Session Authentication Middleware
+ *
+ * Extracts and verifies the `authToken` HttpOnly cookie on incoming requests
+ * using `verifySessionToken()` (`HS256` + `purpose: 'session'`, CWE-347).
+ * Populates `res.locals.currentUser` and `res.locals.tokenFailure` for views
+ * and downstream route guards, clearing invalid/expired cookies on safe GET
+ * requests to prevent repeated warning spam.
+ *****************************************************************************/
+
+const { AUTH_COOKIE_NAME, verifySessionToken, clearAuthCookie } = require('../utils/authUtils');
 const { printConsoleWarning } = require('../utils/logger');
 
-module.exports = (req, res, next) => {
-    const authToken = req.cookies.authToken ? req.cookies.authToken : null;
+/**
+ * Decodes the session cookie when present and populates `res.locals`.
+ * Always calls `next()`; route-level access control is enforced declaratively
+ * by `authorizeMiddleware.js`.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @param {import('express').NextFunction} next - Next middleware callback.
+ */
+function authMiddleware(req, res, next) {
+    const authToken = req.cookies?.[AUTH_COOKIE_NAME] || null;
 
-    // Se o usuário não possuir o cookie com o authToken, então não está logado
     if (!authToken) {
         res.locals.currentUser = null;
         res.locals.tokenFailure = null;
         return next();
     }
 
-    // Decodifica o Token JWT de Autenticação (authToken) e coloca 
-    // os dados do usuário na variável 'res.locals.currentUser'
     try {
-        const decoded = jwt.verify(authToken, process.env.JWT_SECRET);
+        const decoded = verifySessionToken(authToken);
         res.locals.currentUser = decoded;
         res.locals.tokenFailure = false;
-
-    // Se der erro, verifica se o token está expirado e imprime 
-    // mensagem correspondente no console
     } catch (error) {
         printConsoleWarning(
             'AUTH_WARN_TOKEN_TAMPERED_OR_EXPIRED',
-            `Falha na verificação do authToken. IP: [${req.ip || 'N/A'}]. Motivo: ${error.message}`
+            `Failed to verify authToken cookie. Reason: ${error.message}`,
+            req
         );
         res.locals.currentUser = null;
         res.locals.tokenFailure = true;
-    }
-    
-    next();
 
+        // Clear stale/corrupt cookies on safe navigation requests so subsequent page
+        // loads stop re-triggering warnings, while preserving `tokenFailure` on POSTs
+        // for inline reauthentication flows.
+        if (req.method === 'GET' || req.method === 'HEAD') {
+            clearAuthCookie(res);
+        }
+    }
+
+    return next();
 }
+
+module.exports = authMiddleware;

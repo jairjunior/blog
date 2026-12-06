@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-06
+
+### Added
+- Fail-fast environment validation via `zod` in `src/config/env.js` (`NODE_ENV`, `JWT_SECRET`, `APP_URL`, `CORS_ORIGIN`, `DB_*`, `EMAIL_*`, `LOG_*`). See [ADR-0002](docs/adr/0002-adopt-layered-backend-zod-validation-and-edge-hardening.md).
+- Centralized Zero-Trust `zod` payload/parameter schemas and ReDoS-safe helpers in `src/utils/validators.js` (including bcrypt 72-byte ceiling, strict positive integer IDs, internal redirect checks, and LGPD email masking).
+- Domain service layer (`src/services/authService.js`, `commentService.js`, `userService.js`) decoupled from Express `req`/`res` for SOLID separation and Phase 3 testability. See [ADR-0002](docs/adr/0002-adopt-layered-backend-zod-validation-and-edge-hardening.md).
+- Security and observability middlewares: `requestIdMiddleware.js` (`X-Request-Id`), `csrfOriginMiddleware.js` (CORS allowlist + `Origin`/`Referer` anti-CSRF), `authorizeMiddleware.js` (`requireAuth`, `requireVerified`, `requireRole`, `requireSelfOrAdmin`), and DRY `rateLimiters.js` factory.
+- Structured `LOG_FORMAT=json|pretty`, `LOG_LEVEL` filtering, forensic `req` context extraction, recursive secret redaction, and `printInfo()` in `src/utils/logger.js`.
+- Lightweight `GET /health` endpoint, `SIGTERM`/`SIGINT` graceful shutdown (draining HTTP server, Nodemailer, and MySQL pool), global `unhandledRejection`/`uncaughtException` handlers, and testable `createApp()` export in `app.js`.
+
+### Changed
+- Migrated comment creation from `POST /artigos/:categorySlug/:articleSlug/comments` to `POST /api/articles/:categorySlug/:articleSlug/comments` (updating `public/js/article.js`) so `viewsRoutes.js` serves strictly SSR `GET` pages.
+- Standardized MySQL pool configuration in `src/config/database.js` (`DB_NAME` replacing `DB_name`, `DB_PORT`, `DB_CONNECTION_LIMIT`, finite `queueLimit: 50`, `connectTimeout: 10s`, `charset: 'utf8mb4'`) and cleaned `.env.example`.
+- Refactored all models (`userModel`, `articleModel`, `categoryModel`, `commentModel`) to use explicit SQL projections (zero `SELECT *`), bounded `LIMIT` clauses, `p.status = 'published'` filtering on comment lookups, and consistent return contracts.
+- Refactored `emailService.js` with explicit SMTP timeouts (`10–15s`), dynamic port-based TLS (`465`/`587`), `EMAIL_FROM`/`CONTACT_RECIPIENT_EMAIL` decoupling, plain-text fallbacks, and `APP_URL` links.
+- Refactored all controllers and routes to thin HTTP adapters using `zod`, domain services, declarative RBAC/anti-IDOR guards, and standardized US English JSDoc.
+- Upgraded `app.js` 404/500 handlers to return JSON for `/api/*` and `error.ejs` for SSR, mapping malformed/oversized JSON bodies to HTTP `400`/`413`.
+- Aligned `contactLimiter` to 2 messages per 15 minutes per IP (`docs/business-rules.md`).
+
+### Removed
+- `stacktrace-parser` dependency (replaced by crash-safe native stack parsing in `pretty` mode).
+- Public placeholder stub endpoint at `GET /api/comments` and transitional `DB_name` key in `.env.example`.
+
+### Security
+- Added `helmet` with strict CSP (no `'unsafe-inline'`), `strict-origin-when-cross-origin` Referrer-Policy, production-only HSTS, `Permissions-Policy`, and disabled `X-Powered-By` (OWASP A05). See [ADR-0002](docs/adr/0002-adopt-layered-backend-zod-validation-and-edge-hardening.md).
+- Eliminated Host Header Injection (CWE-640) by building verification/reset URLs strictly from `env.appUrl`.
+- Enforced uniform anti-enumeration across register (via signed ephemeral `verifyContext` cookie without issuing `authToken`), login (constant-time dummy bcrypt hash, CWE-208), forgot-password, reset-password, and resend-verification (CWE-204).
+- Pinned JWT `HS256` algorithm and explicit `purpose` claims (`session`, `email_verification`, `password_reset`, `verify_context`) across sign/verify (CWE-347), synchronized `setAuthCookie`/`clearAuthCookie` flags, and restricted `/verificar-conta` cookie renewal strictly to already-authenticated same-user sessions (no email-link auto-login).
+- Mitigated HTML Injection (CWE-79) and SMTP Header Injection (CWE-93) in `emailService.js`, full CWE-117 Log Injection (ANSI + control chars) in `logger.js`, and password hash exposure / IDOR in `usersController.js` (CWE-200, CWE-639, CWE-862).
+- Added dual IP + IP/email rate limiters on login and password recovery against password spraying and SMTP flooding (CWE-307), plus `16kb` body limits (CWE-400).
+
 ## [1.2.0] - 2026-12-04
 
 ### Added

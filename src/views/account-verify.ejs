@@ -27,11 +27,14 @@
                     quizzes interativos, reações e recursos exclusivos do <strong>outOfBounds</strong>.
                 </p>
 
+                <% const targetHref = (typeof sessionRenewed !== 'undefined' && sessionRenewed) ? '/' : '/login'; %>
+                <% const targetLabel = (typeof sessionRenewed !== 'undefined' && sessionRenewed) ? 'a página inicial' : 'o login'; %>
+                <% const ctaText = (typeof sessionRenewed !== 'undefined' && sessionRenewed) ? 'Ir para a Página Principal Agora' : 'Ir para o Login Agora'; %>
                 <div class="countdown-wrapper">
-                    <p>Você será redirecionado para a página inicial em <span id="countdownNumber"></span> segundos...</p>
+                    <p>Você será redirecionado para <%= targetLabel %> em <span id="countdownNumber"></span> segundos...</p>
                 </div>
 
-                <a href="/" id="homeLink" class="btn-return-home">
+                <a href="<%= targetHref %>" id="homeLink" class="btn-return-home">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="20"
@@ -48,7 +51,7 @@
                         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                         <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
-                    <span>Ir para a Página Principal Agora</span>
+                    <span><%= ctaText %></span>
                 </a>
             </div>
         <% } else { %>

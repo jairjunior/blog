@@ -1,16 +1,28 @@
+/******************************************************************************
+ * @fileoverview MySQL Connection Pool Configuration
+ *
+ * Initializes and exports the shared `mysql2/promise` connection pool using
+ * validated environment settings from `src/config/env.js`. Applies finite queue
+ * limits, explicit connection timeouts, UTF-8 multibyte support (`utf8mb4`),
+ * and TCP keep-alive to protect application availability.
+ *****************************************************************************/
+
 const mysql = require('mysql2/promise');
-require('dotenv').config();
+const env = require('./env');
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_name,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  enableKeepAlive: true,      // Mantém a conexão viva enviando pacotes periódicos
-  keepAliveInitialDelay: 0    // Começa o keep-alive imediatamente
+    host: env.db.host,
+    port: env.db.port,
+    user: env.db.user,
+    password: env.db.password,
+    database: env.db.name,
+    waitForConnections: true,
+    connectionLimit: env.db.connectionLimit,
+    queueLimit: 50,
+    connectTimeout: 10_000,
+    charset: 'utf8mb4',
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0
 });
 
 module.exports = pool;

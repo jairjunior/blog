@@ -1,150 +1,202 @@
-const databasePool = require('../config/database');
+/******************************************************************************
+ * @fileoverview Users API HTTP Controller (`/api/users`)
+ *
+ * Thin HTTP adapter delegating user listing, profile retrieval, and profile
+ * updates to `userService`:
+ * - Relies on route-level RBAC & anti-IDOR guards (`requireAuth`, `requireRole`,
+ *   `requireSelfOrAdmin`) using `res.locals.currentUser` and `req.validatedParamId`
+ * - Uses strict public projections (zero `password` exposure, CWE-200)
+ * - Validates profile updates via `updateUserSchema` (Zod allowlist, CWE-915)
+ * - Renews `authToken` when a user updates their own profile (reflecting
+ *   `isVerified: false` immediately if email changed)
+ *****************************************************************************/
 
-/*****************************************************************************
-/ Função para tratar requisições GET no caminho /api/users
-/ Obtém os dados de todos os usuários cadastrados.
-/ Apenas um Admin. autenticado tem permissão para executar essa função.
-/*****************************************************************************/
-exports.getAllUsers = async (req, res) => {
+const userService = require('../services/userService');
+const { setAuthCookie } = require('../utils/authUtils');
+const { updateUserSchema, maskEmail } = require('../utils/validators');
+const { printConsoleError, printSecurityAudit } = require('../utils/logger');
 
-    // Confere se o usuário que fez a requisição é um Admin
-    if (!isAdmin(req)) {
-        console.log(`usersController.getAllUsers(): Access denied for user ${req.authenticatedUser.email} with role '${req.authenticatedUser.role}'.`);
-        return res.status(403).json({ 
-            success: false,
-            message: 'Access denied. Admins only.' 
-        });
-    }
-
+/**
+ * Handles `GET /api/users` (admin only).
+ * Returns a paginated list of users without password hashes.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
+async function getAllUsers(req, res) {
     try {
-        const [users] = await databasePool.query('SELECT * FROM users');
-         return res.status(200).json({
+        const users = await userService.listUsers({
+            limit: req.query.limit,
+            offset: req.query.offset
+        });
+
+        return res.status(200).json({
             success: true,
-            message: 'Users retrieved successfully.',
+            messageEn: 'Users retrieved successfully.',
+            messagePt: 'Usuários listados com sucesso.',
             data: users
         });
-
     } catch (error) {
-        console.error('ERROR in usersController.getAllUsers():\n', error);
-         return res.status(500).json({ 
-            success: false, 
-            message: 'Database error. Contact the administrator.'
+        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
+        return res.status(500).json({
+            success: false,
+            messageEn: 'Internal server error. Contact the administrator.',
+            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
         });
     }
-
 }
 
-
-/*****************************************************************************
-/ Função para tratar requisições GET no caminho /api/users/profile
-/ Busca o perfil do usuário autenticado no sistema.
-/*****************************************************************************/
-exports.getProfile = async (req, res) => {
-    
-    const userId = req.authenticatedUser.id;
-
+/**
+ * Handles `GET /api/users/profile`.
+ * Returns the authenticated user's own safe profile record.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
+async function getProfile(req, res) {
     try {
-        const query = 'SELECT id, first_name, last_name, email, role, created_at, modified_at FROM users WHERE id = ?';
-        const [user] = await databasePool.query(query, [userId]);
+        const userId = res.locals.currentUser.id;
+        const user = await userService.getUserProfile(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                messageEn: 'User not found.',
+                messagePt: 'Usuário não encontrado.'
+            });
+        }
+
         return res.status(200).json({
             success: true,
-            message: 'User profile retrieved successfully.',
+            messageEn: 'User profile retrieved successfully.',
+            messagePt: 'Perfil carregado com sucesso.',
             data: user
         });
-
     } catch (error) {
-        console.error('ERROR in usersController.getProfile():\n', error);
-        return res.status(500).json({ 
+        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
+        return res.status(500).json({
             success: false,
-            message: 'Database error. Contact the administrator.'
+            messageEn: 'Internal server error. Contact the administrator.',
+            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
         });
-
     }
-
 }
 
-
-/*****************************************************************************
-/ Função para tratar requisições GET no caminho /api/users/:id
-/ Busca os dados de um usuário pelo id.
-/*****************************************************************************/
-exports.getUserById = async (req, res) => {
-
-    const userId = req.params.id;
-
-    // Confere se o usuário que fez a requisição é o mesmo que está sendo buscado ou se é um Admin
-    if (req.authenticatedUser.id !== parseInt(userId) && !isAdmin(req)) {
-        console.log(`usersController.getUserById(): Access denied for user ${req.authenticatedUser.email} with role '${req.authenticatedUser.role}' trying to get user with ID ${userId}.`);
-        return res.status(403).json({ 
-            success: false,
-            message: 'Access denied. You can only view your own profile, or you must be an administrator.' 
-        });
-    }
-
-
+/**
+ * Handles `GET /api/users/:id` (self or admin via `requireSelfOrAdmin`).
+ * Returns the requested user's safe profile record.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
+async function getUserById(req, res) {
     try {
-        
+        const user = await userService.getUserProfile(req.validatedParamId);
 
-    } catch (error) {
-        console.error('ERROR in usersController.getUserById():\n', error);
-        return res.status(500).json({ 
-            success: false,
-            message: 'Database error. Contact the administrator.'
-        });
-    }
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                messageEn: 'User not found.',
+                messagePt: 'Usuário não encontrado.'
+            });
+        }
 
-}
-
-
-/*****************************************************************************
-/ Função para tratar requisições PUT no caminho /api/users/:id
-/ Atualiza os dados do usuário informado pelo id.
-/ Apenas o próprio usuário (se autenticado) ou um Admin. poderão alterar os 
-/ dados.
-/*****************************************************************************/
-exports.updateUser = async (req, res) => {
-
-    const userId = req.params.id;
-
-    // Confere se o usuário que fez a requisição é o mesmo que está sendo atualizado ou se é um Admin
-    if (req.authenticatedUser.id !== parseInt(userId) && !isAdmin(req)) {
-        console.log(`usersController.updateUser(): Access denied for user ${req.authenticatedUser.email} with role '${req.authenticatedUser.role}' trying to update user ID ${userId}.`);
-        return res.status(403).json({ 
-            success: false,
-            message: 'Access denied. You can only update your own profile, or you must be an administrator.' 
-        });
-    }
-
-    const { first_name, last_name, email } = req.body;
-
-    try {
-        const query = 'UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?';
-        await databasePool.query(query, [first_name, last_name, email, userId]);
         return res.status(200).json({
             success: true,
-            message: 'User updated successfully.'
+            messageEn: 'User retrieved successfully.',
+            messagePt: 'Usuário encontrado com sucesso.',
+            data: user
         });
-
     } catch (error) {
-        console.error('ERROR in usersController.updateUser():\n', error);
-        return res.status(500).json({ 
+        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
+        return res.status(500).json({
             success: false,
-            message: 'Database error. Contact the administrator.'
+            messageEn: 'Internal server error. Contact the administrator.',
+            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
+        });
+    }
+}
+
+/**
+ * Handles `PUT /api/users/:id` (self or admin via `requireSelfOrAdmin`).
+ * Validates allowlisted fields via Zod, updates profile via `userService`,
+ * handles duplicate email conflicts (`409`), and refreshes the session cookie
+ * when the authenticated user edits their own account.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
+async function updateUser(req, res) {
+    const parsed = updateUserSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
+            success: false,
+            messageEn: 'Please provide valid profile information.',
+            messagePt: 'Por favor, informe dados de perfil válidos.'
         });
     }
 
-}
+    const targetUserId = req.validatedParamId;
+    const { first_name: firstName, last_name: lastName, email } = parsed.data;
 
+    try {
+        const result = await userService.updateUserProfile(targetUserId, {
+            firstName,
+            lastName,
+            email
+        });
 
+        if (result.status === 'not_found') {
+            return res.status(404).json({
+                success: false,
+                messageEn: 'User not found.',
+                messagePt: 'Usuário não encontrado.'
+            });
+        }
 
+        // Refresh auth cookie if the authenticated user updated their own profile
+        if (res.locals.currentUser.id === targetUserId && result.user) {
+            setAuthCookie(res, result.user);
+        }
 
-/*****************************************************************************
-/ Função auxiliar para dizer se o usuário autenticado é um Admin.
-/*****************************************************************************/
-function isAdmin(req) {
-    if (req.authenticatedUser.role === 'admin'){
-        return true;
-    } else {
-        return false;
+        printSecurityAudit(
+            'USERS_AUDIT_PROFILE_UPDATED',
+            `Profile updated for user ID: [${targetUserId}] by actor ID: [${res.locals.currentUser.id}]. Email changed: [${result.emailChanged}], Email: [${maskEmail(email)}]`,
+            req
+        );
+
+        return res.status(200).json({
+            success: true,
+            emailChanged: result.emailChanged,
+            messageEn: result.emailChanged
+                ? 'User updated successfully. Please verify your new email address.'
+                : 'User updated successfully.',
+            messagePt: result.emailChanged
+                ? 'Perfil atualizado com sucesso. Confirme o seu novo endereço de e-mail.'
+                : 'Perfil atualizado com sucesso.',
+            data: result.user
+        });
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                success: false,
+                messageEn: 'This email address is already in use.',
+                messagePt: 'Este endereço de e-mail já está em uso.'
+            });
+        }
+
+        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
+        return res.status(500).json({
+            success: false,
+            messageEn: 'Internal server error. Contact the administrator.',
+            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
+        });
     }
 }
+
+module.exports = {
+    getAllUsers,
+    getProfile,
+    getUserById,
+    updateUser
+};

@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let keepButtonLocked = false;
 
             try {
-                const postEndpoint = `${window.location.pathname}/comments`;
+                const postEndpoint = `${window.location.pathname.replace(/^\/artigos\//, '/api/articles/')}/comments`;
                 const { ok, status, data } = await postJson(postEndpoint, { commentContent });
 
                 if (ok) {
@@ -183,7 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 // Automatically resubmit the preserved comment draft after login succeeds
-                const retryEndpoint = `${window.location.pathname}/comments`;
+                const retryEndpoint = `${window.location.pathname.replace(/^\/artigos\//, '/api/articles/')}/comments`;
                 const retryResult = await postJson(retryEndpoint, {
                     commentContent: savedCommentDraft
                 });
