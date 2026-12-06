@@ -26,7 +26,8 @@ const VERIFY_CONTEXT_MAX_AGE_MS = 2 * 60 * 1000;
 const TOKEN_PURPOSE = Object.freeze({
     SESSION: 'session',
     EMAIL_VERIFICATION: 'email_verification',
-    PASSWORD_RESET: 'password_reset'
+    PASSWORD_RESET: 'password_reset',
+    VERIFY_CONTEXT: 'verify_context'
 });
 
 /**
@@ -110,16 +111,65 @@ function clearAuthCookie(res) {
 }
 
 /**
- * Sets the ephemeral post-registration cookie signaling first visit to the
- * account-verification info page.
+ * Sets a signed, ephemeral post-registration cookie (`2m`, `HttpOnly`, `SameSite=Strict`)
+ * carrying display context (`firstName`, `email`) so `/informacoes-para-verificar-conta`
+ * renders identically for both new accounts and duplicate-email anti-enumeration flows
+ * without issuing an `authToken` session cookie.
  *
  * @param {import('express').Response} res - Express response object.
+ * @param {{ firstName?: string, email?: string }} [context={}] - Display context.
  */
-function setVerifyContextCookie(res) {
-    res.cookie(VERIFY_CONTEXT_COOKIE_NAME, 'registered', {
+function setVerifyContextCookie(res, context = {}) {
+    const token = jwt.sign(
+        {
+            purpose: TOKEN_PURPOSE.VERIFY_CONTEXT,
+            firstName: context.firstName || '',
+            email: context.email || ''
+        },
+        env.jwtSecret,
+        {
+            algorithm: JWT_ALGORITHM,
+            expiresIn: '2m'
+        }
+    );
+
+    res.cookie(VERIFY_CONTEXT_COOKIE_NAME, token, {
         ...getVerifyContextCookieBaseOptions(),
         maxAge: VERIFY_CONTEXT_MAX_AGE_MS
     });
+}
+
+/**
+ * Verifies and extracts the signed post-registration cookie payload, or returns
+ * null if absent, expired, tampered, or wrong purpose.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @returns {{ firstName: string, email: string } | null} Verified context or null.
+ */
+function readVerifyContextCookie(req) {
+    const rawToken = req.cookies?.[VERIFY_CONTEXT_COOKIE_NAME];
+    if (typeof rawToken !== 'string' || !rawToken) {
+        return null;
+    }
+
+    try {
+        const decoded = jwt.verify(rawToken, env.jwtSecret, {
+            algorithms: [JWT_ALGORITHM]
+        });
+        if (
+            !decoded ||
+            typeof decoded !== 'object' ||
+            decoded.purpose !== TOKEN_PURPOSE.VERIFY_CONTEXT
+        ) {
+            return null;
+        }
+        return {
+            firstName: typeof decoded.firstName === 'string' ? decoded.firstName : '',
+            email: typeof decoded.email === 'string' ? decoded.email : ''
+        };
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -278,6 +328,7 @@ module.exports = {
     setAuthCookie,
     clearAuthCookie,
     setVerifyContextCookie,
+    readVerifyContextCookie,
     clearVerifyContextCookie,
     verifySessionToken,
     signVerificationToken,

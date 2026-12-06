@@ -1,544 +1,411 @@
-const userModel = require('../models/userModel');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-const { sendNewUserVerificationEmail, sendResetPasswordEmail } = require('../services/emailService');
-const { setAuthCookie } = require('../utils/authUtils');
+/******************************************************************************
+ * @fileoverview Authentication HTTP Controller (`/api/auth/*`)
+ *
+ * Thin HTTP adapter delegating authentication business rules to `authService`:
+ * - Validates all incoming payloads via centralized Zod schemas (Zero Trust / CWE-20)
+ * - Enforces uniform anti-enumeration responses on register, login, forgot-password,
+ *   reset-password, and resend-verification flows (CWE-204 / CWE-208)
+ * - Uses symmetric cookie helpers (`setAuthCookie`, `clearAuthCookie`, `setVerifyContextCookie`)
+ * - Logs security audit and warning events with forensic `req` context and LGPD email masking
+ *****************************************************************************/
+
+const authService = require('../services/authService');
+const { setAuthCookie, clearAuthCookie, setVerifyContextCookie } = require('../utils/authUtils');
+const {
+    registerSchema,
+    loginSchema,
+    forgotPasswordSchema,
+    resetPasswordSchema,
+    resendVerificationSchema,
+    getSafeRedirectTarget,
+    maskEmail
+} = require('../utils/validators');
 const { printConsoleError, printConsoleWarning, printSecurityAudit } = require('../utils/logger');
 
-
-/******************************************************************************
- * Função para tratar requisições POST no rota '/api/auth/register'
+/**
+ * Handles `POST /api/auth/register`.
+ * Creates a new reader account and issues a generic response identical to
+ * duplicate-email attempts to prevent account enumeration (CWE-204).
  *
- * Cadastra um novo usuário no sistema.
- *****************************************************************************/
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.register = async (req, res) => {
-    const { email, firstName, lastName, password } = req.body;
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+        const firstIssue = parsed.error.issues[0];
+        const field = firstIssue?.path?.[0];
 
-    // Verifica se todos os dados foram enviados
-    if(!email || !firstName || !lastName || !password) {
-        return res.status(400).json({ // HTTP 400 Bad Request
+        if (field === 'email') {
+            return res.status(400).json({
+                success: false,
+                messageEn: 'Invalid email format.',
+                messagePt: 'Formato de e-mail inválido.'
+            });
+        }
+
+        if (field === 'password') {
+            return res.status(400).json({
+                success: false,
+                messageEn: 'Password does not meet the minimum complexity or length requirements.',
+                messagePt:
+                    'A senha informada não atende aos requisitos mínimos de complexidade ou tamanho.'
+            });
+        }
+
+        return res.status(400).json({
             success: false,
-            messageEn: 'Please, provide all required information.',
-            messagePt: 'Por favor, providencie todas as informações exigidas.'
+            messageEn: 'Please provide all required information accurately.',
+            messagePt: 'Por favor, preencha todas as informações exigidas corretamente.'
         });
     }
 
-    // Normalização
-    const normalizedEmail = email.trim().toLowerCase();
-    const cleanFirstName = firstName.trim();
-    const cleanLastName = lastName.trim();
+    const { email, firstName, lastName, password } = parsed.data;
 
-    // Validação de formato de e-mail
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    if (!emailRegex.test(normalizedEmail)) {
-        return res.status(400).json({ // HTTP 400 Bad Request
-            success: false,
-            messageEn: 'Invalid email format.',
-            messagePt: 'Formato de e-mail inválido.'
-        });
-    }
-
-    // Verifica a complexidade de senha
-    if (!isStrongPassword(password)) {
-        return res.status(400).json({ // HTTP 400 Bad Request
-            success: false,
-            messageEn: 'Password does not meet the minimum complexity requirements.',
-            messagePt: 'A senha informada não atende aos requisitos mínimos de complexidade.'
-        });
-    }
-
-    /*-----------------------------------------------------------------------*/
     try {
-        // Faz hash da senha e cria novo usuário no banco de dados
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const newUserId = await userModel.createUser(normalizedEmail, cleanFirstName, cleanLastName, hashedPassword);
+        const { user, emailFailed, emailError } = await authService.registerUser({
+            email,
+            firstName,
+            lastName,
+            password
+        });
 
-        // Cria um Token JWT de Verificação para ser enviado por o e-mail, válido por 24 horas.
-        const verificationToken = jwt.sign({ 
-                userId: newUserId,
-                userEmail: normalizedEmail
-            }, 
-            process.env.JWT_SECRET, 
-            { expiresIn: '24h' }
-        );
-
-        // Monta o link absoluto para a rota de verificação
-        const protocol = req.protocol;
-        const host = req.get('host');
-        const verificationUrl = `${protocol}://${host}/verificar-conta?verificationToken=${verificationToken}`;
         let redirectUrl = '/informacoes-para-verificar-conta';
-
-        // Dispara o envio do e-mail de verificação com tratamento personalizado.
-        // Se der erro no envio, adiciona uma query string indicando que o e-mail falhou
-        // ao ser despachado. Essa flag irá influenciar na renderização da view
-        // account-verify-info.ejs, para onde o usuário será redirecionado na sequência.
-        const userName = `${cleanFirstName} ${cleanLastName}`;
-        try {
-            await sendNewUserVerificationEmail(normalizedEmail, userName, verificationUrl);
-        } catch (emailError) {
-            printConsoleError('AUTH_ERROR_SEND_VERIFICATION_EMAIL', emailError);
+        if (emailFailed) {
+            printConsoleError('AUTH_ERROR_SEND_VERIFICATION_EMAIL', emailError, req);
             redirectUrl = '/informacoes-para-verificar-conta?error=email_failed';
         }
 
-        // Configura as informações do novo usuário para serem colocadas na payload
-        // do Token JWT de Autenticação. Neste momento, o usuário ainda consta como "não verificado".
-        // O objeto newUser deve ser montado de acordo com o esquema do banco de dados.
-        const newUser = {
-            id: newUserId, 
-            email: normalizedEmail,
-            first_name: cleanFirstName,
-            last_name: cleanLastName,
-            avatar_url: null,
-            role: 'reader',
-            is_verified: false
-        };
+        setAuthCookie(res, user);
+        setVerifyContextCookie(res, { firstName: user.first_name, email: user.email });
 
-        // Cria Token JWT de Autenticação e 
-        // salva em um cookie no navegador do usuário
-        setAuthCookie(res, newUser);
-
-        // Cookie efêmero de transição para sinalizar primeiro acesso pós-cadastro
-        res.cookie('verifyContext', 'registered', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 2 * 60 * 1000
-        });
-
-        // Sucesso!
         printSecurityAudit(
-            'AUTH_AUDIT_USER_CREATED', 
-            `Novo usuário registrado com sucesso. ID: [${newUserId}], E-mail: [${normalizedEmail}], IP: [${req.ip}]`
+            'AUTH_AUDIT_USER_CREATED',
+            `New user registered successfully. ID: [${user.id}], Email: [${maskEmail(user.email)}]`,
+            req
         );
-        return res.status(201).json({ // HTTP 201 Created
-            success: true,
-            redirectUrl: redirectUrl,
-            messageEn: `User [${normalizedEmail}] registered successfully. Still needs confirmation.`,
-            messagePt: `Usuário [${normalizedEmail}] registrado com sucesso. Ainda necessita de confirmação.`
-        });
 
-    /*-----------------------------------------------------------------------*/
+        return res.status(201).json({
+            success: true,
+            redirectUrl,
+            messageEn:
+                'Registration received. Please check your inbox for confirmation instructions.',
+            messagePt:
+                'Solicitação recebida! Verifique sua caixa de entrada (e spam) para concluir a ativação.'
+        });
     } catch (error) {
+        // Anti-enumeration (CWE-204): duplicate email returns the exact same HTTP 201
+        // and redirect flow as a new registration, WITHOUT issuing an `authToken` cookie.
         if (error.code === 'ER_DUP_ENTRY') {
             printConsoleWarning(
-                'AUTH_WARN_REGISTER_DUPLICATE_EMAIL', 
-                `Tentativa de cadastro com e-mail já existente: [${normalizedEmail}] originada do IP: [${req.ip}]`
+                'AUTH_WARN_REGISTER_DUPLICATE_EMAIL',
+                `Duplicate registration attempt for existing email: [${maskEmail(email)}]`,
+                req
             );
-            return res.status(409).json({ // HTTP 409 Conflict
-                success: false, 
-                messageEn: 'Email already exists.',
-                messagePt: 'O e-mail informado já está cadastrado.'
-            });
-        } else {
-            printConsoleError('AUTH_ERROR_REGISTER_NEW_USER', error);
-            return res.status(500).json({ // HTTP 500 Internal Server Error 
-                success: false,
-                messageEn: 'Internal server error. Please try again later or contact the administrator.',
-                messagePt: 'Erro interno do servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
+
+            setVerifyContextCookie(res, { firstName, email });
+
+            return res.status(201).json({
+                success: true,
+                redirectUrl: '/informacoes-para-verificar-conta',
+                messageEn:
+                    'Registration received. Please check your inbox for confirmation instructions.',
+                messagePt:
+                    'Solicitação recebida! Verifique sua caixa de entrada (e spam) para concluir a ativação.'
             });
         }
-    }
 
+        printConsoleError('AUTH_ERROR_REGISTER_NEW_USER', error, req);
+        return res.status(500).json({
+            success: false,
+            messageEn:
+                'Internal server error. Please try again later or contact the administrator.',
+            messagePt:
+                'Erro interno do servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
+        });
+    }
 };
 
-
-/******************************************************************************
- * Função para tratar requisições POST no rota '/api/auth/login'
+/**
+ * Handles `POST /api/auth/login`.
+ * Authenticates credentials in constant time and issues the `HttpOnly` session cookie.
  *
- * Efetua login e autentica o usuário existente gerando um token JWT que será
- * armazenado como cookie no navegador do usuário.
- *****************************************************************************/
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.login = async (req, res) => {
-    const { email, password, redirectTo } = req.body;
-
-    // Verifica se todos os dados foram enviados pelo formulário
-    if(!email || !password) {
-        return res.status(400).json({ // HTTP 400 Bad Request
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
             success: false,
-            messageEn: 'Please provide both email and password.',
-            messagePt: 'Por favor, providencie o e-mail e a senha para realizar o login.'
+            messageEn: 'Please provide both a valid email and password.',
+            messagePt: 'Por favor, informe um e-mail válido e a sua senha para realizar o login.'
         });
     }
 
-    // Normalização
-    const normalizedEmail = email.trim().toLowerCase();
+    const { email, password, redirectTo } = parsed.data;
 
-    /*-----------------------------------------------------------------------*/
-    try{
-        // Busca usuário no banco de dados pelo e-mail
-        const user = await userModel.getUserByEmail(normalizedEmail);
-        if (!user) {
-            printConsoleWarning(
-                'AUTH_WARN_LOGIN_EMAIL_NOT_FOUND', 
-                `Tentativa de login para e-mail não cadastrado: [${normalizedEmail}] originada do IP: [${req.ip}]`
-            );
-            return res.status(401).json({ // HTTP 401 Unauthorized
+    try {
+        const result = await authService.authenticateUser({ email, password });
+
+        if (!result.authenticated) {
+            if (result.reason === 'email_not_found') {
+                printConsoleWarning(
+                    'AUTH_WARN_LOGIN_EMAIL_NOT_FOUND',
+                    `Login attempt for unregistered email: [${maskEmail(email)}]`,
+                    req
+                );
+            } else {
+                printConsoleWarning(
+                    'AUTH_WARN_LOGIN_WRONG_PASSWORD',
+                    `Authentication failed (wrong password) for user ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`,
+                    req
+                );
+            }
+
+            return res.status(401).json({
                 success: false,
                 messageEn: 'Invalid email or password.',
                 messagePt: 'E-mail e/ou senha inválidos.'
             });
         }
 
-        // Verifica se a senha informada está correta
-        const passwordMatch = await bcrypt.compare(password, user.password);
-        if (!passwordMatch) {
-            printConsoleWarning(
-                'AUTH_WARN_LOGIN_WRONG_PASSWORD', 
-                `Falha de autenticação (senha incorreta) para o usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
-            );
-            return res.status(401).json({ // HTTP 401 Unauthorized
-                success: false,
-                messageEn: 'Invalid email or password.',
-                messagePt: 'E-mail e/ou senha inválidos.'
-            });
-        }
-
-        // Cria Token JWT de Autenticação e 
-        // salva em um cookie no navegador do usuário
+        const { user } = result;
         setAuthCookie(res, user);
-        
-        // Verifica a URL de redirecionamento
-        const isSafeUrl = typeof redirectTo === 'string' && 
-                  redirectTo.startsWith('/') && 
-                  !redirectTo.startsWith('//') && 
-                  !redirectTo.includes('\\');
-        const safeRedirect = isSafeUrl ? redirectTo : '/';
 
-        // Sucesso!
+        const safeRedirect = getSafeRedirectTarget(redirectTo, '/');
+
         printSecurityAudit(
-            'AUTH_AUDIT_LOGIN_SUCCESS', 
-            `Login bem-sucedido para o usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
+            'AUTH_AUDIT_LOGIN_SUCCESS',
+            `Successful login for user ID: [${user.id}], Email: [${maskEmail(user.email)}]`,
+            req
         );
-        return res.status(200).json({ // HTTP 200 OK
+
+        return res.status(200).json({
             success: true,
             messageEn: 'Login successful.',
             messagePt: 'Login realizado com sucesso.',
             redirectUrl: safeRedirect
         });
-    
-    /*-----------------------------------------------------------------------*/
     } catch (error) {
-        printConsoleError('AUTH_ERROR_LOGIN', error);
-        return res.status(500).json({ // HTTP 500 Internal Server Error 
+        printConsoleError('AUTH_ERROR_LOGIN', error, req);
+        return res.status(500).json({
             success: false,
             messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro no servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
+            messagePt:
+                'Erro no servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
         });
-
     }
 };
 
-
-/******************************************************************************
- * Função para tratar requisições POST na rota '/api/auth/logout'
+/**
+ * Handles `POST /api/auth/logout`.
+ * Clears the session cookie with symmetric attributes and redirects safely to
+ * an internal path derived from the trusted `env.appOrigin`.
  *
- * Faz logout da aplicação invalidando o token de autenticação no navegador 
- * do usuário.
- *****************************************************************************/
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.logout = async (req, res) => {
-    res.clearCookie('authToken', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production', // true em produção (HTTPS)
-        sameSite: 'strict'
-    });
+    clearAuthCookie(res);
 
-    const userIdentifier = res.locals.currentUser 
-        ? `ID: [${res.locals.currentUser.id}], E-mail: [${res.locals.currentUser.email}]` 
-        : 'Sessão anônima';
-    printSecurityAudit(
-        'AUTH_AUDIT_LOGOUT', 
-        `Logout efetuado para: ${userIdentifier}, IP: [${req.ip}]`
-    );
+    const userIdentifier = res.locals.currentUser
+        ? `ID: [${res.locals.currentUser.id}], Email: [${maskEmail(res.locals.currentUser.email)}]`
+        : 'Anonymous session';
 
-    let safeLogoutRedirect = '/';
-    const referer = req.get('referer');
-    if (referer) {
-        try {
-            const parsedUrl = new URL(referer);
-            const currentHost = req.get('host');
-            if (parsedUrl.host === currentHost && ['http:', 'https:'].includes(parsedUrl.protocol)) {
-                safeLogoutRedirect = `${parsedUrl.pathname}${parsedUrl.search}`;
-            }
-        } catch {
-            safeLogoutRedirect = '/';
-        }
-    }
+    printSecurityAudit('AUTH_AUDIT_LOGOUT', `Logout executed for: ${userIdentifier}`, req);
+
+    const safeLogoutRedirect = authService.getSafeLogoutRedirect(req.get('referer'));
     return res.redirect(safeLogoutRedirect);
-}
+};
 
-
-/******************************************************************************
- * Função para tratar requisições POST no rota '/api/auth/forgot-password'
- * 
- * Envia e-mail de recuperação de senha para o usuário.
- *****************************************************************************/
+/**
+ * Handles `POST /api/auth/forgot-password`.
+ * Dispatches a 15-minute password recovery email using `env.appUrl` and always
+ * returns a uniform HTTP 200 message to prevent email enumeration (CWE-204).
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.forgotPassword = async (req, res) => {
-    const { email } = req.body;
-    if (!email) {
-        return res.status(400).json({ // HTTP 400 Bad Request
+    const parsed = forgotPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
             success: false,
-            messageEn: 'Please provide an email address.',
-            messagePt: 'Por favor, forneça um endereço de e-mail.'
+            messageEn: 'Please provide a valid email address.',
+            messagePt: 'Por favor, informe um endereço de e-mail válido.'
         });
     }
 
-    // Normalização
-    const normalizedEmail = email.trim().toLowerCase();
+    const { email } = parsed.data;
 
-    /*-----------------------------------------------------------------------*/
     try {
-        const user = await userModel.getUserByEmail(normalizedEmail);
-        
-        // Se o e-mail cadastrado não existir, retorna status de sucesso para omitir a informação
-        // e evitar ataques de email enumeration.
-        if (!user) {
+        const result = await authService.requestPasswordReset(email);
+
+        if (!result.found) {
             printConsoleWarning(
                 'AUTH_WARN_FORGOT_EMAIL_NOT_FOUND',
-                `Tentativa de recuperação de senha para e-mail não cadastrado: [${normalizedEmail}], IP: [${req.ip}]`
+                `Password recovery requested for unregistered email: [${maskEmail(email)}]`,
+                req
             );
-            return res.status(200).json({ // HTTP 200 OK
-                success: true,
-                messageEn: 'If the email is registered, a link to reset your password has been sent.',
-                messagePt: 'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
-            });
+        } else {
+            printSecurityAudit(
+                'AUTH_AUDIT_PASSWORD_RESET_REQUESTED',
+                `Password reset link sent for user ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`,
+                req
+            );
         }
 
-        // Cria um Token JWT de Reset válido por 15 minutos
-        // O uniqueSecret concatena a senha atual do usuário. 
-        // Assim que a senha for trocada, o resetToken ficará inválido.
-        const userPasswordHash = user.password;
-        const uniqueSecret = process.env.JWT_SECRET + userPasswordHash;
-        const resetToken = jwt.sign({
-                userId: user.id,
-                userEmail: user.email
-            }, 
-            uniqueSecret, 
-            { expiresIn: '15m' }
-        );
-
-        // Monta o link absoluto para a página de redefinição
-        const protocol = req.protocol;
-        const host = req.get('host');
-        const resetUrl = `${protocol}://${host}/alterar-senha?resetToken=${resetToken}`;
-
-        // Envia o e-mail com a URL
-        const userName = user.first_name + ' ' + user.last_name;
-        await sendResetPasswordEmail(user.email, userName, resetUrl);
-        printSecurityAudit(
-            'AUTH_AUDIT_PASSWORD_RESET_REQUESTED', 
-            `Link de recuperação de senha gerado e enviado para o usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
-        );
-        return res.status(200).json({ // HTTP 200 OK
+        return res.status(200).json({
             success: true,
             messageEn: 'If the email is registered, a link to reset your password has been sent.',
-            messagePt: 'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
+            messagePt:
+                'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
         });
-
-    /*-----------------------------------------------------------------------*/
     } catch (error) {
-        printConsoleError('AUTH_ERROR_FORGOT_PASSWORD', error);
-        return res.status(500).json({ // HTTP 500 Internal Server Error
+        printConsoleError('AUTH_ERROR_FORGOT_PASSWORD', error, req);
+        return res.status(500).json({
             success: false,
             messageEn: 'An internal error occurred while processing the request.',
-            messagePt: `Ocorreu um erro interno ao processar a solicitação.\nTente novamente mais tarde ou entre em contato com o administrador.`
+            messagePt:
+                'Ocorreu um erro interno ao processar a solicitação.\nTente novamente mais tarde ou entre em contato com o administrador.'
         });
     }
 };
 
-
-/******************************************************************************
- * Função para tratar requisições POST no rota '/api/auth/reset-password'
- * 
- * Atualiza a senha do usuário na base de dados.
- *****************************************************************************/
+/**
+ * Handles `POST /api/auth/reset-password`.
+ * Validates the single-use reset token and updates the user's password hash.
+ * Uses a single generic HTTP 400 error for all invalid token cases (CWE-204).
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.resetPassword = async (req, res) => {
-    const { resetToken, password } = req.body;
+    const parsed = resetPasswordSchema.safeParse(req.body);
+    if (!parsed.success) {
+        const field = parsed.error.issues[0]?.path?.[0];
+        if (field === 'password') {
+            return res.status(400).json({
+                success: false,
+                messageEn: 'Password does not meet the minimum complexity or length requirements.',
+                messagePt:
+                    'A senha informada não atende aos requisitos mínimos de complexidade ou tamanho.'
+            });
+        }
 
-    // Verifica se todos os dados foram enviados
-    if (!resetToken || !password) {
-        return res.status(400).json({ // HTTP 400 Bad Request
+        return res.status(400).json({
             success: false,
-            messageEn: 'Please, provide all required information.',
-            messagePt: 'Por favor, providencie todas as informações exigidas.'
+            messageEn: 'Please provide all required information.',
+            messagePt: 'Por favor, informe todas as informações exigidas.'
         });
     }
 
-    // Verifica a complexidade de senha
-    if (!isStrongPassword(password)) {
-        return res.status(400).json({ // HTTP 400 Bad Request
-            success: false,
-            messageEn: 'Password does not meet the minimum complexity requirements.',
-            messagePt: 'A senha informada não atende aos requisitos mínimos de complexidade.'
-        });
-    }
+    const { resetToken, password } = parsed.data;
 
-    /*-----------------------------------------------------------------------*/
     try {
-        // Decodifica o payload do Reset Token
-        const decoded = jwt.decode(resetToken);
-        if (!decoded || !decoded.userId || !decoded.userEmail) {
-            return res.status(400).json({ // HTTP 400 Bad Request
-                success: false,
-                messageEn: 'Invalid or malformed Reset Token.\nCould not decode it.',
-                messagePt: 'Reset Token inválido ou malformado.\nNão foi possível decodificá-lo.'
-            });
-        }
+        const result = await authService.resetUserPassword(resetToken, password);
 
-        // Busca o usuário pelo ID obtido no Reset Token
-        const user = await userModel.getUserById(decoded.userId);
-        if (!user) {
-            return res.status(404).json({ // HTTP 404 Not Found
-                success: false,
-                messageEn: 'User not found.',
-                messagePt: 'Usuário não encontrado.'
-            });
-        }
+        if (!result.success) {
+            const userContext = result.user
+                ? `User ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`
+                : `Reason: [${result.reason}]`;
 
-        // Valida o Token JWT de Reset usando o secret + senha antiga
-        const uniqueSecret = process.env.JWT_SECRET + user.password;
-        try {
-            jwt.verify(resetToken, uniqueSecret);
-        } catch (_) {
             printConsoleWarning(
-                'AUTH_WARN_RESET_TOKEN_INVALID', 
-                `Tentativa de redefinição de senha com token inválido ou expirado. Usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
+                'AUTH_WARN_RESET_TOKEN_INVALID',
+                `Password reset rejected (${result.reason}). ${userContext}`,
+                req
             );
-            return res.status(400).json({ // HTTP 400 Bad Request
+
+            return res.status(400).json({
                 success: false,
                 messageEn: 'Invalid or expired Reset Token. Please request a new password reset.',
-                messagePt: `O Reset Token para recuperação de senha é inválido ou já expirou.\nSolicite um novo link.`
+                messagePt:
+                    'O link para redefinição de senha é inválido ou já expirou.\nSolicite um novo link.'
             });
         }
 
-        // Estando tudo certo, criptografa a nova senha e atualiza no banco de dados
-        // Neste momento, o resetToken deixa de ser válido, pois a senha mudou.
-        const hashedPassword = await bcrypt.hash(password, 10);
-        await userModel.updatePasswordById(user.id, hashedPassword);
+        setAuthCookie(res, result.user);
 
-        // Cria novo Token JWT de Autenticação e
-        // salva em um cookie no navegador do usuário
-        setAuthCookie(res, user);
-
-        // Sucesso!
         printSecurityAudit(
-            'AUTH_AUDIT_PASSWORD_CHANGED', 
-            `Senha alterada com sucesso para o usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
+            'AUTH_AUDIT_PASSWORD_CHANGED',
+            `Password changed successfully for user ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`,
+            req
         );
-        return res.status(200).json({ // HTTP 200 OK
+
+        return res.status(200).json({
             success: true,
             messageEn: 'Password reset successfully.',
-            messagePt: `Senha alterada com sucesso!\nVocê será redirecionado para a página inicial em alguns segundos.`
+            messagePt:
+                'Senha alterada com sucesso!\nVocê será redirecionado para a página inicial em alguns segundos.'
         });
-
-    /*-----------------------------------------------------------------------*/
     } catch (error) {
-        printConsoleError('AUTH_ERROR_RESET_PASSWORD', error);
-        return res.status(500).json({ // HTTP 500 Internal Server Error
+        printConsoleError('AUTH_ERROR_RESET_PASSWORD', error, req);
+        return res.status(500).json({
             success: false,
             messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: `Erro no servidor.\nTente novamente mais tarde ou entre em contato com o administrador.`
+            messagePt:
+                'Erro no servidor.\nTente novamente mais tarde ou entre em contato com o administrador.'
         });
     }
 };
 
-
-/******************************************************************************
- * Função para tratar requisições POST na rota '/api/auth/resend-verification-email'
- * 
- * Reenvia o e-mail de ativação de conta com um novo Token JWT de Verificação (24h).
- * Protege contra enumeração de usuários e contas já verificadas.
- *****************************************************************************/
+/**
+ * Handles `POST /api/auth/resend-verification-email`.
+ * Re-dispatches a verification email only if the account exists and is pending,
+ * always returning an identical HTTP 200 payload to prevent enumeration (CWE-204).
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ */
 exports.resendVerificationEmail = async (req, res) => {
-    const { email } = req.body;
-
-    // Validação defensiva do input
-    if (!email) {
-        return res.status(400).json({ // HTTP 400 Bad Request
+    const parsed = resendVerificationSchema.safeParse(req.body);
+    if (!parsed.success) {
+        return res.status(400).json({
             success: false,
-            messageEn: 'Please provide an email address.',
-            messagePt: 'Por favor, forneça o endereço de e-mail.'
+            messageEn: 'Please provide a valid email address.',
+            messagePt: 'Por favor, informe um endereço de e-mail válido.'
         });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const { email } = parsed.data;
 
-    /*-----------------------------------------------------------------------*/
     try {
-        // Busca o usuário no banco de dados
-        const user = await userModel.getUserByEmail(normalizedEmail);
+        const result = await authService.resendVerificationEmail(email);
 
-        // Se o usuário não existir, logamos internamente e respondemos com sucesso genérico
-        // para mitigar ataques de enumeração de e-mails (OWASP A07)
-        if (!user) {
+        if (result.status === 'not_found') {
             printConsoleWarning(
                 'AUTH_WARN_RESEND_EMAIL_NOT_FOUND',
-                `Tentativa de reenvio de e-mail de confirmação para e-mail não cadastrado: [${normalizedEmail}], IP: [${req.ip}]`
+                `Verification resend requested for unregistered email: [${maskEmail(email)}]`,
+                req
             );
-            return res.status(200).json({ // HTTP 200 OK
-                success: true,
-                messageEn: 'If the email is unverified, a new link has been sent.',
-                messagePt: 'Se o e-mail estiver pendente de ativação, um novo link de confirmação foi enviado.'
-            });
+        } else if (result.status === 'already_verified') {
+            printConsoleWarning(
+                'AUTH_WARN_ACCOUNT_ALREADY_VERIFIED',
+                `Verification resend requested for already-verified user ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`,
+                req
+            );
+        } else {
+            printSecurityAudit(
+                'AUTH_AUDIT_VERIFY_EMAIL_RESENT',
+                `Verification email resent for user ID: [${result.user.id}], Email: [${maskEmail(result.user.email)}]`,
+                req
+            );
         }
 
-        // Se a conta já estiver verificada, avisa o usuário
-        if (user.is_verified) {
-            return res.status(400).json({ // HTTP 400 Bad Request
-                success: false,
-                messageEn: 'This account has already been verified. You can log in.',
-                messagePt: 'Esta conta já foi ativada. Você já pode fazer login normalmente.'
-            });
-        }
-
-        // Gera novo Token JWT de Verificação válido por 24 horas
-        const verificationToken = jwt.sign(
-            { 
-                userId: user.id,
-                userEmail: user.email 
-            }, 
-            process.env.JWT_SECRET, 
-            { expiresIn: '24h' }
-        );
-
-        // Constrói o link absoluto
-        const protocol = req.protocol;
-        const host = req.get('host');
-        const verificationUrl = `${protocol}://${host}/verificar-conta?verificationToken=${verificationToken}`;
-        const userName = `${user.first_name} ${user.last_name}`;
-
-        // Envia o e-mail
-        await sendNewUserVerificationEmail(user.email, userName, verificationUrl);
-
-        // Sucesso!
-        printSecurityAudit(
-            'AUTH_AUDIT_VERIFY_EMAIL_RESENT', 
-            `Reenvio de e-mail de ativação disparado para o usuário ID: [${user.id}], E-mail: [${user.email}], IP: [${req.ip}]`
-        );
-        return res.status(200).json({ // HTTP 200 OK
+        return res.status(200).json({
             success: true,
-            messageEn: 'A new verification link has been sent to the registered email address.',
-            messagePt: 'Um novo link de verificação foi enviado para o e-mail cadastrado.'
+            messageEn: 'If the email is pending activation, a new verification link has been sent.',
+            messagePt:
+                'Se o e-mail estiver pendente de ativação, um novo link de confirmação foi enviado. Verifique também sua caixa de spam.'
         });
-
-    /*-----------------------------------------------------------------------*/
     } catch (error) {
-        printConsoleError('AUTH_ERROR_RESEND_VERIFICATION_EMAIL', error);
-        return res.status(500).json({ // HTTP 500 Internal Server Error 
+        printConsoleError('AUTH_ERROR_RESEND_VERIFICATION_EMAIL', error, req);
+        return res.status(500).json({
             success: false,
             messageEn: 'Internal server error while resending verification email.',
-            messagePt: 'Erro no servidor ao reenviar e-mail de confirmação. Tente novamente mais tarde.'
+            messagePt:
+                'Erro no servidor ao reenviar e-mail de confirmação. Tente novamente mais tarde.'
         });
     }
 };
-
-
-/******************************************************************************
- * Função auxiliar para verificar a complexidade da senha.
- * 
- * Essa verificação será feita no momento do registro e no momento de 
- * redefinição de senha.
- *****************************************************************************/
-function isStrongPassword(password) {
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#.\-_])[A-Za-z\d@$!%*?&#.\-_]{8,}$/;
-    return passwordRegex.test(password);
-}
