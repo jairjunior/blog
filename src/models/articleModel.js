@@ -109,17 +109,17 @@ async function getArticleBySlugs(categorySlug, articleSlug) {
 }
 
 /**
- * Retrieves the numeric ID of a published article by category and article slugs.
- * Restricts lookup to `p.status = 'published'` so drafts/archived posts cannot
- * receive public interactions such as comments.
+ * Retrieves the numeric ID and title of a published article by category and
+ * article slugs. Restricts lookup to `p.status = 'published'` so drafts/archived
+ * posts cannot receive public interactions such as comments.
  *
  * @param {string} categorySlug - Category URL slug.
  * @param {string} articleSlug - Article URL slug.
- * @returns {Promise<{ id: number } | null>} Article ID object or null if not found.
+ * @returns {Promise<{ id: number, title: string } | null>} Article summary or null if not found.
  */
 async function getArticleIdBySlugs(categorySlug, articleSlug) {
     const query = `
-    SELECT p.id
+    SELECT p.id, p.title
     FROM posts p
     INNER JOIN categories c ON p.category_id = c.id
     WHERE c.slug = ?

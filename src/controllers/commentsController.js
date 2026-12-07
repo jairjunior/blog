@@ -85,11 +85,19 @@ async function postComment(req, res) {
     }
 
     try {
-        const userId = res.locals.currentUser.id;
+        const currentUser = res.locals.currentUser;
+        const userId = currentUser.id;
+        const authorName =
+            [currentUser.firstName, currentUser.lastName].filter(Boolean).join(' ').trim() ||
+            'Leitor(a)';
+        const authorEmail = currentUser.email || '';
+
         const result = await commentService.submitComment({
             categorySlug: parsedCategory.data,
             articleSlug: parsedArticle.data,
             userId,
+            authorName,
+            authorEmail,
             commentContent: parsedBody.data.commentContent
         });
 
@@ -142,9 +150,14 @@ async function postComment(req, res) {
             return res.status(429).json({
                 success: false,
                 code: 'COMMENT_COOLDOWN',
+                remainingSeconds: result.remainingSeconds,
                 messageEn: `Wait ${wait.en} to comment again on this article.`,
                 messagePt: `Aguarde ${wait.pt} para comentar novamente neste artigo.`
             });
+        }
+
+        if (result.notificationFailed && result.notificationError) {
+            printConsoleError('COMMENTS_ERROR_NOTIFY_EMAIL', result.notificationError, req);
         }
 
         printSecurityAudit(

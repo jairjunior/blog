@@ -14,8 +14,10 @@
 const { describe, it, afterEach, mock } = require('node:test');
 const assert = require('node:assert/strict');
 
+const env = require('../../src/config/env');
 const articleModel = require('../../src/models/articleModel');
 const commentModel = require('../../src/models/commentModel');
+const emailService = require('../../src/services/emailService');
 const lexicalFilter = require('../../src/utils/lexicalFilter');
 const commentService = require('../../src/services/commentService');
 
@@ -177,28 +179,80 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.equal(createSpy.mock.callCount(), 0);
         });
 
-        it('creates comment and returns commentId and postId when allowed', async () => {
-            mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
+        it('creates comment, returns commentId/postId, and dispatches admin email notification', async () => {
+            mock.method(articleModel, 'getArticleIdBySlugs', async () => ({
+                id: 42,
+                title: 'Guia de CSP Level 3'
+            }));
             mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
                 commentCount: 0,
                 secondsElapsed: null
             }));
             const createSpy = mock.method(commentModel, 'createComment', async () => 777);
+            const notifySpy = mock.method(
+                emailService,
+                'sendNewCommentNotificationEmail',
+                async () => ({ messageId: 'ok' })
+            );
 
             const result = await commentService.submitComment({
                 categorySlug: 'ciberseguranca',
                 articleSlug: 'csp-guide',
                 userId: 5,
+                authorName: 'Ana Silva',
+                authorEmail: 'ana@test.local',
                 commentContent: 'Excelente explicação!'
             });
 
             assert.deepEqual(result, {
                 status: 'created',
                 commentId: 777,
-                postId: 42
+                postId: 42,
+                notificationFailed: false,
+                notificationError: null
             });
             assert.equal(createSpy.mock.callCount(), 1);
             assert.deepEqual(createSpy.mock.calls[0].arguments, [42, 5, 'Excelente explicação!']);
+            assert.equal(notifySpy.mock.callCount(), 1);
+            assert.deepEqual(notifySpy.mock.calls[0].arguments[0], {
+                articleTitle: 'Guia de CSP Level 3',
+                articleUrl: `${env.appUrl}/artigos/ciberseguranca/csp-guide`,
+                authorName: 'Ana Silva',
+                authorEmail: 'ana@test.local',
+                commentContent: 'Excelente explicação!',
+                commentId: 777
+            });
+        });
+
+        it('still succeeds (status created) when admin email notification fails (non-blocking SMTP)', async () => {
+            const smtpError = new Error('SMTP connection timeout');
+            mock.method(articleModel, 'getArticleIdBySlugs', async () => ({
+                id: 42,
+                title: 'Guia de CSP Level 3'
+            }));
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 0,
+                secondsElapsed: null
+            }));
+            mock.method(commentModel, 'createComment', async () => 778);
+            mock.method(emailService, 'sendNewCommentNotificationEmail', async () => {
+                throw smtpError;
+            });
+
+            const result = await commentService.submitComment({
+                categorySlug: 'ciberseguranca',
+                articleSlug: 'csp-guide',
+                userId: 5,
+                authorName: 'Ana Silva',
+                authorEmail: 'ana@test.local',
+                commentContent: 'Comentário salvo mesmo sem SMTP.'
+            });
+
+            assert.equal(result.status, 'created');
+            assert.equal(result.commentId, 778);
+            assert.equal(result.postId, 42);
+            assert.equal(result.notificationFailed, true);
+            assert.equal(result.notificationError, smtpError);
         });
     });
 });

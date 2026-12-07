@@ -6,10 +6,14 @@
  * - Ensures target articles exist and are published (`status = 'published'`)
  * - Enforces progressive cooldown (`2 min` after 1st comment, `5 min` after 2nd)
  *   and hard cap of `3` comments per user per article
+ * - Dispatches best-effort admin email notifications (non-blocking on SMTP failure,
+ *   structured as the single notification hook for the future Phase 4.3 Admin Panel)
  *****************************************************************************/
 
+const env = require('../config/env');
 const articleModel = require('../models/articleModel');
 const commentModel = require('../models/commentModel');
+const emailService = require('./emailService');
 const lexicalFilter = require('../utils/lexicalFilter');
 
 const MAX_COMMENTS_PER_USER_PER_ARTICLE = 3;
@@ -20,6 +24,62 @@ const PROGRESSIVE_COOLDOWN_SECONDS = Object.freeze({
     1: FIRST_COOLDOWN_SECONDS,
     2: SECOND_COOLDOWN_SECONDS
 });
+
+/**
+ * Builds the canonical public URL for an article strictly from `env.appUrl`
+ * (preventing Host Header Injection, CWE-640).
+ *
+ * @param {string} categorySlug - Category URL slug.
+ * @param {string} articleSlug - Article URL slug.
+ * @returns {string} Absolute article URL.
+ */
+function buildArticleUrl(categorySlug, articleSlug) {
+    return `${env.appUrl}/artigos/${encodeURIComponent(categorySlug)}/${encodeURIComponent(articleSlug)}`;
+}
+
+/**
+ * Dispatches an admin notification for a newly published comment.
+ * Designed as a best-effort, non-blocking hook (SMTP failures are returned to
+ * the caller for logging without failing the user's `201 Created` response) and
+ * as the future integration point for Phase 4.3 admin panel notifications.
+ *
+ * @param {object} payload - Notification details.
+ * @param {string} payload.articleTitle - Published article title.
+ * @param {string} payload.categorySlug - Category URL slug.
+ * @param {string} payload.articleSlug - Article URL slug.
+ * @param {string} payload.authorName - Comment author display name.
+ * @param {string} payload.authorEmail - Comment author email address.
+ * @param {string} payload.commentContent - Comment body text.
+ * @param {number} payload.commentId - Newly inserted comment ID.
+ * @returns {Promise<{ sent: boolean, error?: Error }>} Delivery status.
+ */
+async function notifyNewComment({
+    articleTitle,
+    categorySlug,
+    articleSlug,
+    authorName,
+    authorEmail,
+    commentContent,
+    commentId
+}) {
+    if (!env.email.adminNotification) {
+        return { sent: false };
+    }
+
+    try {
+        await emailService.sendNewCommentNotificationEmail({
+            articleTitle: articleTitle || articleSlug,
+            articleUrl: buildArticleUrl(categorySlug, articleSlug),
+            authorName,
+            authorEmail,
+            commentContent,
+            commentId
+        });
+        return { sent: true };
+    } catch (error) {
+        return { sent: false, error };
+    }
+}
 
 /**
  * Evaluates whether a user is allowed to post a new comment on the specified
@@ -74,22 +134,32 @@ async function checkCommentCooldown(postId, userId) {
 
 /**
  * Submits a new comment on a published article after verifying lexical
- * compliance, article existence, progressive cooldown, and per-article cap.
+ * compliance, article existence, progressive cooldown, and per-article cap,
+ * then dispatches a best-effort admin notification email.
  *
  * @param {object} payload - Validated comment submission parameters.
  * @param {string} payload.categorySlug - Category URL slug.
  * @param {string} payload.articleSlug - Article URL slug.
  * @param {number} payload.userId - Authenticated verified user ID.
+ * @param {string} [payload.authorName] - Comment author's display name.
+ * @param {string} [payload.authorEmail] - Comment author's email address.
  * @param {string} payload.commentContent - Trimmed, length-validated comment content.
  * @returns {Promise<
  *   | { status: 'blocked_lexical' }
  *   | { status: 'article_not_found' }
  *   | { status: 'limit_reached', maxComments: number, postId: number }
  *   | { status: 'cooldown', remainingSeconds: number, requiredSeconds: number, postId: number }
- *   | { status: 'created', commentId: number, postId: number }
+ *   | { status: 'created', commentId: number, postId: number, notificationFailed: boolean, notificationError: Error | null }
  * >}
  */
-async function submitComment({ categorySlug, articleSlug, userId, commentContent }) {
+async function submitComment({
+    categorySlug,
+    articleSlug,
+    userId,
+    authorName,
+    authorEmail,
+    commentContent
+}) {
     // Run lexical filter before touching the database or counting against quotas
     if (lexicalFilter.containsBlockedTerms(commentContent)) {
         return { status: 'blocked_lexical' };
@@ -119,10 +189,23 @@ async function submitComment({ categorySlug, articleSlug, userId, commentContent
     }
 
     const commentId = await commentModel.createComment(article.id, userId, commentContent);
+
+    const notifyResult = await notifyNewComment({
+        articleTitle: article.title,
+        categorySlug,
+        articleSlug,
+        authorName,
+        authorEmail,
+        commentContent,
+        commentId
+    });
+
     return {
         status: 'created',
         commentId,
-        postId: article.id
+        postId: article.id,
+        notificationFailed: Boolean(notifyResult.error),
+        notificationError: notifyResult.error || null
     };
 }
 
@@ -131,6 +214,8 @@ module.exports = {
     FIRST_COOLDOWN_SECONDS,
     SECOND_COOLDOWN_SECONDS,
     PROGRESSIVE_COOLDOWN_SECONDS,
+    buildArticleUrl,
+    notifyNewComment,
     checkCommentCooldown,
     submitComment
 };

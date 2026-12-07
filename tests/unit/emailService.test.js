@@ -108,4 +108,36 @@ describe('emailService.js — Email Security & Template Delivery', () => {
             assert.ok(mail.text.includes('15 minutos'));
         });
     });
+
+    describe('sendNewCommentNotificationEmail()', () => {
+        it('routes to ADMIN_NOTIFICATION_EMAIL with standardized subject and escapes HTML/headers', async () => {
+            const articleUrl = `${env.appUrl}/artigos/seguranca/csp-level-3`;
+            await emailService.sendNewCommentNotificationEmail({
+                articleTitle: 'CSP Level 3\r\nBcc: spy@evil.com',
+                articleUrl,
+                authorName: '<b>Carlos</b>',
+                authorEmail: 'carlos@test.local',
+                commentContent: 'Ótimo post! <script>alert(1)</script>',
+                commentId: 99
+            });
+
+            assert.equal(sentMessages.length, 1);
+            const mail = sentMessages[0];
+
+            assert.deepEqual(mail.from, {
+                name: 'outOfBounds — Comentários',
+                address: env.email.from
+            });
+            assert.equal(mail.to, env.email.adminNotification);
+            assert.equal(mail.subject, '[outOfBounds] Comentário: CSP Level 3  Bcc: spy@evil.com');
+            assert.equal(mail.subject.includes('\r'), false);
+            assert.equal(mail.subject.includes('\n'), false);
+            assert.equal(mail.html.includes('<script>'), false);
+            assert.equal(mail.html.includes('<b>Carlos</b>'), false);
+            assert.ok(mail.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+            assert.ok(mail.html.includes(articleUrl));
+            assert.ok(mail.text.includes('#99'));
+            assert.ok(mail.text.includes(articleUrl));
+        });
+    });
 });

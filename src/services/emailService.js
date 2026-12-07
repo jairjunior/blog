@@ -259,6 +259,73 @@ async function sendResetPasswordEmail(email, userName, resetUrl) {
     return getTransporter().sendMail(mailOptions);
 }
 
+/**
+ * Sends a moderation/activity alert email to `ADMIN_NOTIFICATION_EMAIL` whenever
+ * a new comment is published on an article. Uses a standardized subject prefix
+ * (`[outOfBounds] Comentário: <Article Title>`) for mailbox filtering rules.
+ *
+ * @param {object} payload - Comment notification details.
+ * @param {string} payload.articleTitle - Published article title.
+ * @param {string} payload.articleUrl - Direct URL to the article built from `env.appUrl`.
+ * @param {string} payload.authorName - Comment author's display name.
+ * @param {string} payload.authorEmail - Comment author's email address.
+ * @param {string} payload.commentContent - Raw comment text (HTML-escaped in template).
+ * @param {number} payload.commentId - Newly created comment numeric ID.
+ * @returns {Promise<object>} Nodemailer delivery result.
+ */
+async function sendNewCommentNotificationEmail({
+    articleTitle,
+    articleUrl,
+    authorName,
+    authorEmail,
+    commentContent,
+    commentId
+}) {
+    const safeTitle = sanitizeHeaderValue(articleTitle || 'Artigo');
+    const safeAuthorName = authorName || 'Leitor(a)';
+    const safeAuthorEmail = authorEmail || 'N/A';
+
+    const safeTitleHtml = escapeHtml(safeTitle);
+    const safeArticleUrlHtml = escapeHtml(articleUrl);
+    const safeAuthorNameHtml = escapeHtml(safeAuthorName);
+    const safeAuthorEmailHtml = escapeHtml(safeAuthorEmail);
+    const safeCommentHtml = escapeHtml(commentContent);
+    const safeCommentIdHtml = escapeHtml(commentId);
+
+    const mailOptions = {
+        from: {
+            name: 'outOfBounds — Comentários',
+            address: env.email.from
+        },
+        to: sanitizeHeaderValue(env.email.adminNotification),
+        subject: `[outOfBounds] Comentário: ${safeTitle}`,
+        text: [
+            `Novo comentário publicado em outOfBounds`,
+            ``,
+            `Artigo: ${safeTitle}`,
+            `Link: ${articleUrl}`,
+            `Comentário ID: #${commentId}`,
+            `Autor: ${safeAuthorName} (${safeAuthorEmail})`,
+            ``,
+            `Conteúdo:`,
+            `${commentContent}`
+        ].join('\n'),
+        html: `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #111827;">
+        <h3 style="color: #2563eb;">Novo comentário publicado em outOfBounds</h3>
+        <p><strong>Artigo:</strong> <a href="${safeArticleUrlHtml}">${safeTitleHtml}</a></p>
+        <p><strong>Comentário ID:</strong> #${safeCommentIdHtml}</p>
+        <p><strong>Autor:</strong> ${safeAuthorNameHtml} (${safeAuthorEmailHtml})</p>
+        <hr />
+        <p><strong>Conteúdo:</strong></p>
+        <p style="white-space: pre-wrap;">${safeCommentHtml}</p>
+      </div>
+    `
+    };
+
+    return getTransporter().sendMail(mailOptions);
+}
+
 module.exports = {
     escapeHtml,
     sanitizeHeaderValue,
@@ -266,5 +333,6 @@ module.exports = {
     closeTransporter,
     sendContactEmail,
     sendNewUserVerificationEmail,
-    sendResetPasswordEmail
+    sendResetPasswordEmail,
+    sendNewCommentNotificationEmail
 };

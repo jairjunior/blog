@@ -90,6 +90,7 @@ const envSchema = z
         EMAIL_PASS: optionalTrimmedString,
         EMAIL_FROM: optionalTrimmedString,
         CONTACT_RECIPIENT_EMAIL: optionalTrimmedString,
+        ADMIN_NOTIFICATION_EMAIL: optionalTrimmedString,
 
         LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
         LOG_FORMAT: z.enum(['pretty', 'json']).optional(),
@@ -201,7 +202,12 @@ function loadEnvConfig(rawEnv = process.env) {
             user: data.EMAIL_USER || '',
             pass: data.EMAIL_PASS || '',
             from: data.EMAIL_FROM || data.EMAIL_USER || '',
-            contactRecipient: data.CONTACT_RECIPIENT_EMAIL || data.EMAIL_USER || ''
+            contactRecipient: data.CONTACT_RECIPIENT_EMAIL || data.EMAIL_USER || '',
+            adminNotification:
+                data.ADMIN_NOTIFICATION_EMAIL ||
+                data.CONTACT_RECIPIENT_EMAIL ||
+                data.EMAIL_USER ||
+                ''
         }),
         log: Object.freeze({
             level: data.LOG_LEVEL,
