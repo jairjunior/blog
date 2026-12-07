@@ -1,5 +1,9 @@
 node_modules/
 package-lock.json
+package.json
+CHANGELOG.md
+README.md
+coverage/
 docs/
 .agents/
 *-bkp.*
