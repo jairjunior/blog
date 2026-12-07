@@ -1,0 +1,191 @@
+/******************************************************************************
+ * @fileoverview HTTP Integration Tests — RBAC, Anti-IDOR, Comments & Rate Limits
+ *
+ * Uses `supertest` against `createApp()` to verify authorization and abuse
+ * protection across protected API routes:
+ * - RBAC & anti-IDOR on `/api/users/*` and `/api/articles` (CWE-862 / CWE-639)
+ * - Comment creation at `POST /api/articles/:categorySlug/:articleSlug/comments`
+ *   (expired token -> 401 TOKEN_EXPIRED, unverified -> 403, verified -> 201)
+ * - Contact form rate limit strictly enforcing `docs/business-rules.md`
+ *   (max 2 messages per 15 minutes per IP -> 3rd request blocked with 429)
+ *****************************************************************************/
+
+const { describe, it, afterEach, after, mock } = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+
+const { createApp } = require('../../app');
+const databasePool = require('../../src/config/database');
+const authUtils = require('../../src/utils/authUtils');
+const userService = require('../../src/services/userService');
+const commentService = require('../../src/services/commentService');
+const emailService = require('../../src/services/emailService');
+
+const app = createApp();
+
+/**
+ * Helper to mint a valid `authToken=<jwt>` Cookie header for test roles.
+ */
+function makeAuthCookieHeader({ id = 10, role = 'reader', isVerified = true } = {}) {
+    const token = authUtils.signSessionToken({
+        id,
+        email: `${role}${id}@test.local`,
+        first_name: 'Test',
+        last_name: 'User',
+        avatar_url: null,
+        role,
+        is_verified: isVerified ? 1 : 0
+    });
+    return `authToken=${token}`;
+}
+
+describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () => {
+    afterEach(() => {
+        mock.restoreAll();
+        emailService.closeTransporter();
+    });
+
+    after(async () => {
+        await databasePool.end();
+    });
+
+    describe('RBAC & Anti-IDOR on /api/users/* and /api/articles (OWASP A01)', () => {
+        it('blocks unauthenticated callers on /api/users with 401 and non-admin readers with 403', async () => {
+            const unauth = await request(app).get('/api/users');
+            assert.equal(unauth.status, 401);
+
+            const readerRes = await request(app)
+                .get('/api/users')
+                .set('Cookie', makeAuthCookieHeader({ id: 10, role: 'reader' }));
+            assert.equal(readerRes.status, 403);
+        });
+
+        it('allows admin on GET /api/users and returns safe records without password hashes', async () => {
+            mock.method(userService, 'listUsers', async () => [
+                { id: 1, email: 'admin@test.local', role: 'admin', is_verified: 1 }
+            ]);
+
+            const res = await request(app)
+                .get('/api/users')
+                .set('Cookie', makeAuthCookieHeader({ id: 1, role: 'admin' }));
+
+            assert.equal(res.status, 200);
+            assert.equal(res.body.data.length, 1);
+            assert.equal('password' in res.body.data[0], false);
+        });
+
+        it('blocks IDOR (reader 10 accessing user 99 -> 403), invalid ID "1abc" (-> 400), and allows self (-> 200)', async () => {
+            const readerCookie = makeAuthCookieHeader({ id: 10, role: 'reader' });
+
+            // IDOR attempt
+            const idorRes = await request(app).get('/api/users/99').set('Cookie', readerCookie);
+            assert.equal(idorRes.status, 403);
+
+            // Invalid numeric ID
+            const badIdRes = await request(app).get('/api/users/1abc').set('Cookie', readerCookie);
+            assert.equal(badIdRes.status, 400);
+
+            // Own profile lookup
+            mock.method(userService, 'getUserProfile', async (id) => ({
+                id,
+                email: 'reader10@test.local',
+                first_name: 'Test',
+                last_name: 'User',
+                role: 'reader',
+                is_verified: 1
+            }));
+            const selfRes = await request(app).get('/api/users/10').set('Cookie', readerCookie);
+            assert.equal(selfRes.status, 200);
+            assert.equal(selfRes.body.data.id, 10);
+        });
+
+        it('protects POST /api/articles with RBAC (reader -> 403, verified admin -> 501)', async () => {
+            const readerRes = await request(app)
+                .post('/api/articles')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: true }))
+                .send({});
+            assert.equal(readerRes.status, 403);
+
+            const adminRes = await request(app)
+                .post('/api/articles')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', makeAuthCookieHeader({ id: 1, role: 'admin', isVerified: true }))
+                .send({});
+            assert.equal(adminRes.status, 501);
+        });
+    });
+
+    describe('POST /api/articles/:categorySlug/:articleSlug/comments', () => {
+        const endpoint = '/api/articles/ciberseguranca/csp-level-3/comments';
+
+        it('returns 401 TOKEN_EXPIRED for invalid/expired cookies, 403 for unverified users, and 201 for verified users', async () => {
+            // 1. Corrupt/expired session token -> 401 TOKEN_EXPIRED (triggers frontend reauth modal)
+            const expiredRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', 'authToken=tampered.jwt.value')
+                .send({ commentContent: 'Meu comentário' });
+            assert.equal(expiredRes.status, 401);
+            assert.equal(expiredRes.body.code, 'TOKEN_EXPIRED');
+
+            // 2. Logged in but unverified email -> 403 Forbidden
+            const unverifiedRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: false }))
+                .send({ commentContent: 'Meu comentário' });
+            assert.equal(unverifiedRes.status, 403);
+
+            // 3. Verified user -> 201 Created
+            mock.method(commentService, 'submitComment', async () => ({
+                status: 'created',
+                commentId: 321,
+                postId: 12
+            }));
+            const okRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: true }))
+                .send({ commentContent: 'Excelente artigo técnico!' });
+            assert.equal(okRes.status, 201);
+            assert.equal(okRes.body.commentId, 321);
+        });
+    });
+
+    describe('POST /api/contact — Business Rule Rate Limit (2 messages / 15 min per IP)', () => {
+        it('allows 2 valid contact submissions and blocks the 3rd with HTTP 429 + Retry-After', async () => {
+            emailService.setTransporter({
+                sendMail: async () => ({ messageId: 'ok' }),
+                close: () => {}
+            });
+
+            const payload = {
+                name: 'Ana Silva',
+                email: 'ana@test.local',
+                subject: 'Contato técnico',
+                message: 'Olá, gostaria de tirar uma dúvida sobre arquitetura Node.js.'
+            };
+
+            const r1 = await request(app)
+                .post('/api/contact')
+                .set('Origin', 'http://localhost:3000')
+                .send(payload);
+            assert.equal(r1.status, 200);
+
+            const r2 = await request(app)
+                .post('/api/contact')
+                .set('Origin', 'http://localhost:3000')
+                .send(payload);
+            assert.equal(r2.status, 200);
+
+            const r3 = await request(app)
+                .post('/api/contact')
+                .set('Origin', 'http://localhost:3000')
+                .send(payload);
+            assert.equal(r3.status, 429);
+            assert.equal(r3.body.success, false);
+            assert.ok(Number(r3.headers['retry-after']) >= 1);
+        });
+    });
+});
