@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-07
+
+### Added
+- Native Node.js 24 test infrastructure (`node:test`, `node:assert/strict`, `mock.method()`) with `supertest` (`devDependency`), deterministic offline bootstrap (`tests/setup-env.js`), and `test`, `test:unit`, `test:integration`, and `test:coverage` scripts in `package.json`. See [ADR-0003](docs/adr/0003-adopt-native-node-test-supertest-and-github-actions-ci.md).
+- Unit test suites under `tests/unit/` (54 tests across 7 files) covering `validators.js`, `authUtils.js`, `logger.js`, `emailService.js`, `authService.js`, `commentService.js`, and `userService.js` (input bounds, bcrypt 72-byte UTF-8 ceiling, JWT `HS256`/`purpose` pinning, CWE-79/93/117/601/640/915 defenses, anti-enumeration, idempotency, cooldowns, and email re-verification rules).
+- HTTP integration test suites under `tests/integration/` (20 tests across 3 files) using `supertest` against `createApp()` to verify `/health`, security headers/CSP, anti-CSRF/CORS, `400`/`413`/hybrid `404` contracts, auth anti-enumeration and no-auto-login verification, RBAC/anti-IDOR on `/api/users/*` and `/api/articles`, comment auth/verification gates, and `contactLimiter` (`2` messages / `15` min `429` + `Retry-After`).
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `npm ci`, `npm run lint`, `npm run format:check`, and `npm test` on Node.js 24 for pushes and pull requests to `main`. See [ADR-0003](docs/adr/0003-adopt-native-node-test-supertest-and-github-actions-ci.md).
+
+### Changed
+- Extended `eslint.config.mjs` to lint `tests/**/*.js` with Node globals under the same quality rules as production code.
+- Updated `.prettierignore` to ignore `package.json`, `CHANGELOG.md`, `README.md`, and `coverage/` so `npm run format:check` passes cleanly in CI.
+
+### Security
+- Enforced least-privilege `GITHUB_TOKEN` permissions (`contents: read`), per-ref `concurrency` cancellation, `10`-minute job timeout, and lockfile-strict `npm ci` execution in `.github/workflows/ci.yml`.
+
 ## [1.3.0] - 2026-12-06
 
 ### Added
