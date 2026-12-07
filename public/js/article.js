@@ -11,14 +11,187 @@ import { createModalController } from './ui/modal.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
 /* ==========================================================================
+ * Curated Comment Emoji Palette (Native Lightweight Popover)
+ * ========================================================================== */
+
+const COMMENT_EMOJIS = [
+    '👍',
+    '👏',
+    '🔥',
+    '🚀',
+    '💡',
+    '❤️',
+    '😄',
+    '😊',
+    '🤔',
+    '😅',
+    '🤯',
+    '👀',
+    '🙌',
+    '🎉',
+    '💪',
+    '🤝',
+    '🙏',
+    '😎',
+    '💻',
+    '🐛',
+    '🔧',
+    '⚙️',
+    '🔐',
+    '🛡️',
+    '📚',
+    '⚡',
+    '✅',
+    '❌',
+    '⚠️',
+    '📌',
+    '🧠',
+    '🧪',
+    '📝',
+    '🎯',
+    '☕',
+    '🌟'
+];
+
+/**
+ * Initializes the lightweight native emoji picker popover bound to a textarea.
+ * Inserts chosen emojis at the exact cursor/selection position while respecting
+ * `maxLength` and providing accessible Escape / outside-click dismissal.
+ *
+ * @param {object} config - Picker DOM references.
+ * @param {HTMLButtonElement | null} config.buttonEl - Toggle button element.
+ * @param {HTMLElement | null} config.popoverEl - Popover dialog container.
+ * @param {HTMLTextAreaElement | null} config.textareaEl - Target comment textarea.
+ */
+function initEmojiPicker({ buttonEl, popoverEl, textareaEl }) {
+    if (!buttonEl || !popoverEl || !textareaEl) return;
+
+    const fragment = document.createDocumentFragment();
+    COMMENT_EMOJIS.forEach((emoji) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.type = 'button';
+        optionBtn.className = 'emoji-option';
+        optionBtn.textContent = emoji;
+        optionBtn.setAttribute('aria-label', `Inserir emoji ${emoji}`);
+
+        optionBtn.addEventListener('click', () => {
+            const start = textareaEl.selectionStart ?? textareaEl.value.length;
+            const end = textareaEl.selectionEnd ?? textareaEl.value.length;
+            const currentValue = textareaEl.value;
+            const maxLen = textareaEl.maxLength > 0 ? textareaEl.maxLength : Infinity;
+
+            const nextValue = currentValue.slice(0, start) + emoji + currentValue.slice(end);
+            if (nextValue.length <= maxLen) {
+                textareaEl.value = nextValue;
+                const nextCaret = start + emoji.length;
+                textareaEl.setSelectionRange(nextCaret, nextCaret);
+                textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            closePopover(false);
+            textareaEl.focus();
+        });
+
+        fragment.appendChild(optionBtn);
+    });
+    popoverEl.appendChild(fragment);
+
+    const openPopover = () => {
+        popoverEl.classList.remove('hidden');
+        popoverEl.setAttribute('aria-hidden', 'false');
+        buttonEl.setAttribute('aria-expanded', 'true');
+    };
+
+    const closePopover = (restoreButtonFocus = false) => {
+        if (popoverEl.classList.contains('hidden')) return;
+        popoverEl.classList.add('hidden');
+        popoverEl.setAttribute('aria-hidden', 'true');
+        buttonEl.setAttribute('aria-expanded', 'false');
+        if (restoreButtonFocus) {
+            buttonEl.focus();
+        }
+    };
+
+    buttonEl.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (popoverEl.classList.contains('hidden')) {
+            openPopover();
+        } else {
+            closePopover(false);
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            !popoverEl.classList.contains('hidden') &&
+            !popoverEl.contains(event.target) &&
+            !buttonEl.contains(event.target)
+        ) {
+            closePopover(false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !popoverEl.classList.contains('hidden')) {
+            closePopover(true);
+        }
+    });
+}
+
+/**
+ * Formats all rendered `<time class="comment-date" datetime="...">` elements
+ * into the viewer's local browser timezone (`DD/MM/YYYY às HH:mm`) with a full
+ * localized PT-BR date tooltip.
+ */
+function formatLocalCommentDates() {
+    const timeElements = document.querySelectorAll('time.comment-date[datetime]');
+    if (timeElements.length === 0) return;
+
+    const pad = (num) => String(num).padStart(2, '0');
+
+    timeElements.forEach((timeEl) => {
+        const isoValue = timeEl.getAttribute('datetime');
+        if (!isoValue) return;
+
+        const date = new Date(isoValue);
+        if (Number.isNaN(date.getTime())) return;
+
+        const day = pad(date.getDate());
+        const month = pad(date.getMonth() + 1);
+        const year = date.getFullYear();
+        const hours = pad(date.getHours());
+        const minutes = pad(date.getMinutes());
+
+        timeEl.textContent = `${day}/${month}/${year} às ${hours}:${minutes}`;
+
+        const fullDate = date.toLocaleDateString('pt-BR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+        timeEl.setAttribute('title', `${fullDate} às ${hours}:${minutes}`);
+    });
+}
+
+/* ==========================================================================
  * Page Initialization
  * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+    formatLocalCommentDates();
+
     const commentForm = document.getElementById('commentForm');
     const commentTextArea = document.getElementById('commentTextArea');
     const commentFeedbackMessage = document.getElementById('commentFeedbackMessage');
     const commentSubmitBtn = document.getElementById('commentSubmitBtn');
+    const emojiPickerBtn = document.getElementById('emojiPickerBtn');
+    const emojiPickerPopover = document.getElementById('emojiPickerPopover');
+
+    initEmojiPicker({
+        buttonEl: emojiPickerBtn,
+        popoverEl: emojiPickerPopover,
+        textareaEl: commentTextArea
+    });
 
     const reauthModal = document.getElementById('reauthModal');
     const reauthModalForm = document.getElementById('reauthModalForm');
@@ -31,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmittingComment = false;
     let isSubmittingReauth = false;
     let activeCooldownTimer = null;
-    let isCommentLimitReached = false;
+    let isCommentLimitReached = commentForm?.dataset.limitReached === 'true';
 
     const reauthModalController = reauthModal
         ? createModalController({
@@ -165,6 +338,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         keepButtonLocked = true;
                         isCommentLimitReached = true;
                         commentSubmitBtn.disabled = true;
+                        commentTextArea.disabled = true;
+                        if (emojiPickerBtn) emojiPickerBtn.disabled = true;
                         commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Você atingiu o limite máximo de 3 comentários neste artigo.'}`;
                     } else {
                         commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'}`;

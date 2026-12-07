@@ -14,12 +14,14 @@ const articleModel = require('../models/articleModel');
 const categoryModel = require('../models/categoryModel');
 const commentModel = require('../models/commentModel');
 const authService = require('../services/authService');
+const commentService = require('../services/commentService');
 const {
     setAuthCookie,
     readVerifyContextCookie,
     clearVerifyContextCookie
 } = require('../utils/authUtils');
 const { slugSchema, getSafeRedirectTarget, maskEmail } = require('../utils/validators');
+const { renderSafeCommentMarkdown, formatCommentDatePt } = require('../utils/commentMarkdown');
 const { printConsoleError, printConsoleWarning, printSecurityAudit } = require('../utils/logger');
 
 const HOME_LATEST_ARTICLES_LIMIT = 3;
@@ -131,10 +133,33 @@ async function renderArticleBySlugs(req, res) {
             });
         }
 
-        const comments = await commentModel.getComments(article.id);
+        const rawComments = await commentModel.getComments(article.id);
+        const comments = rawComments.map((comment) => {
+            const dateInfo = formatCommentDatePt(comment.created_at);
+            return {
+                ...comment,
+                formatted_content: renderSafeCommentMarkdown(comment.content),
+                created_at_formatted: dateInfo.formatted,
+                created_at_full: dateInfo.full,
+                created_at_iso: dateInfo.iso
+            };
+        });
+
+        let commentLimitReached = false;
+        if (res.locals.currentUser && res.locals.currentUser.isVerified === true) {
+            const commentPolicy = await commentService.checkCommentCooldown(
+                article.id,
+                res.locals.currentUser.id
+            );
+            commentLimitReached =
+                commentPolicy.allowed === false && commentPolicy.reason === 'limit_reached';
+        }
+
         return res.render('article', {
             article,
             comments,
+            commentLimitReached,
+            maxCommentsPerArticle: commentService.MAX_COMMENTS_PER_USER_PER_ARTICLE,
             user: res.locals.currentUser,
             currentUrl: req.originalUrl
         });

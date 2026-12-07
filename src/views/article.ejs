@@ -97,43 +97,109 @@
         <%# Article Comments Section %>
         <section class="comments-section" id="comments">
             <h2 class="comments-section-title">Comentários</h2>
+            <% const isCommentLimitReached = typeof commentLimitReached !== 'undefined' && commentLimitReached === true; %>
+            <% const maxCommentsLimit = typeof maxCommentsPerArticle !== 'undefined' ? maxCommentsPerArticle : 3; %>
             <% if (safeUser && safeUser.isVerified === true) { %>
-                <form id="commentForm" class="comment-form" novalidate>
-                    <div class="comment-form-group">
-                        <label for="commentTextArea" class="sr-only">Escreva seu comentário</label>
-                        <textarea 
-                            id="commentTextArea" 
-                            class="comment-textarea"
-                            name="content" 
-                            rows="3" 
-                            maxlength="2000"
-                            placeholder="O que você achou deste artigo?" 
-                            required
-                        ></textarea>
-                    </div>
-                    
-                    <p id="commentFeedbackMessage" class="comment-feedback-message error-message" role="alert" aria-live="polite"></p>
+                <form id="commentForm" class="comment-form" data-limit-reached="<%= isCommentLimitReached ? 'true' : 'false' %>" novalidate>
+                    <div class="comment-composer">
+                        <div class="comment-composer-input-area">
+                            <label for="commentTextArea" class="sr-only">Escreva seu comentário</label>
+                            <textarea
+                                id="commentTextArea"
+                                class="comment-textarea"
+                                name="content"
+                                rows="4"
+                                maxlength="2000"
+                                placeholder="<%= isCommentLimitReached ? `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.` : 'O que você achou deste artigo?' %>"
+                                aria-describedby="commentMarkdownHint"
+                                <%= isCommentLimitReached ? 'disabled' : '' %>
+                                required
+                            ></textarea>
+                        </div>
 
-                    <div class="comment-submit-btn-wrapper">
-                        <button type="submit" id="commentSubmitBtn" class="comment-submit-btn">
-                            <svg 
-                                xmlns="http://www.w3.org/2000/svg" 
-                                width="20" 
-                                height="20" 
-                                viewBox="0 0 24 24" 
-                                fill="none" 
-                                stroke="currentColor" 
-                                stroke-width="2" 
-                                stroke-linecap="round" 
-                                stroke-linejoin="round" 
-                                aria-hidden="true"
-                                focusable="false"
-                            >
-                                <line x1="22" y1="2" x2="11" y2="13"></line>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                            </svg>
-                            Comentar
-                        </button>
+                        <div class="comment-composer-toolbar">
+                            <div class="comment-composer-tools">
+                                <div class="emoji-picker-wrapper">
+                                    <button
+                                        type="button"
+                                        id="emojiPickerBtn"
+                                        class="comment-tool-btn"
+                                        aria-label="Inserir emoji"
+                                        title="Inserir emoji"
+                                        aria-expanded="false"
+                                        aria-controls="emojiPickerPopover"
+                                        <%= isCommentLimitReached ? 'disabled' : '' %>
+                                    >
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="20"
+                                            height="20"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                            focusable="false"
+                                        >
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                                            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                                        </svg>
+                                    </button>
+                                    <div
+                                        id="emojiPickerPopover"
+                                        class="emoji-popover hidden"
+                                        role="dialog"
+                                        aria-label="Selecionar emoji"
+                                        aria-hidden="true"
+                                    ></div>
+                                </div>
+
+                                <p id="commentMarkdownHint" class="comment-markdown-hint">
+                                    <span class="comment-markdown-hint-label">Markdown:</span>
+                                    <span>*<em>itálico</em>* ou _<em>itálico</em>_</span>
+                                    <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                    <span>**<strong>negrito</strong>**</span>
+                                    <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                    <span>~~<s>tachado</s>~~</span>
+                                    <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                    <code>`código`</code>
+                                    <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                    <span>&gt; citação</span>
+                                    <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                    <span>- lista</span>
+                                </p>
+                            </div>
+
+                            <div class="comment-submit-btn-wrapper">
+                                <button type="submit" id="commentSubmitBtn" class="comment-submit-btn" <%= isCommentLimitReached ? 'disabled' : '' %>>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                        focusable="false"
+                                    >
+                                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    </svg>
+                                    Comentar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="comment-feedback-slot">
+                        <p id="commentFeedbackMessage" class="comment-feedback-message error-message" role="alert" aria-live="polite"><%= isCommentLimitReached ? `⚠️ Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.` : '' %></p>
                     </div>
                 </form>
             <% } else if (safeUser && safeUser.isVerified === false) { %>
@@ -157,20 +223,28 @@
             <div class="comments-list">
                 <% if (typeof comments !== 'undefined' && Array.isArray(comments) && comments.length > 0) { %>
                     <% comments.forEach(function(comment) { %>
-                        <div class="comment-item">
+                        <article class="comment-item" data-comment-id="<%= comment.id %>">
                             <img
                                 class="comment-avatar"
-                                src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>" 
+                                src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>"
                                 alt="Avatar do usuário <%= comment.author_name || comment.user_name %>"
                             >
                             <div class="comment-body">
-                                <div class="comment-meta">
-                                    <span class="comment-author"><%= comment.user_name %></span>
-                                    <span class="comment-date"><%= comment.created_at %></span>
-                                </div>
-                                <p class="comment-text"><%= comment.content %></p>
+                                <header class="comment-header">
+                                    <div class="comment-author-meta">
+                                        <span class="comment-author"><%= comment.user_name %></span>
+                                        <time
+                                            class="comment-date"
+                                            datetime="<%= comment.created_at_iso || '' %>"
+                                            title="<%= comment.created_at_full || '' %>"
+                                        ><%= comment.created_at_formatted || comment.created_at %></time>
+                                    </div>
+                                    <%# Dedicated slot reserved for Phase 4.3 moderation/author actions (edit, delete, report) %>
+                                    <div class="comment-actions-slot" aria-label="Ações do comentário"></div>
+                                </header>
+                                <div class="comment-text comment-markdown"><%- typeof comment.formatted_content === 'string' ? comment.formatted_content : comment.content %></div>
                             </div>
-                        </div>
+                        </article>
                     <% }); %>
                 <% } else { %>
                     <p class="no-comments">Ainda não existem comentários neste artigo. Seja o primeiro a comentar!</p>
