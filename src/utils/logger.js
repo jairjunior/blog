@@ -373,7 +373,7 @@ function writeLog({
     const reqTag = forensic.requestId ? ` [req:${forensic.requestId}]` : '';
 
     output(
-        `\n------------------------------------------------------ ${severity} ------------------------------------------------------`
+        `\n---------------------------------------------------------- ${severity} ----------------------------------------------------------`
     );
     output(
         `${icon} [${timestamp}]${reqTag} ${safeEvent} in ${moduleName}.${functionName}() at line ${lineNumber}.`
@@ -419,7 +419,7 @@ function printConsoleError(event = 'SYS_ERROR_UNHANDLED_EXCEPTION', error, conte
         severity: 'ERROR',
         level: 'error',
         stream: 'stderr',
-        icon: '❌',
+        icon: '❌ ',
         error: serializeError(error),
         context,
         alwaysEmit: true
@@ -459,7 +459,7 @@ function printConsoleWarning(event, message, context) {
         severity: 'WARN',
         level: 'warn',
         stream: 'stderr',
-        icon: '⚠️',
+        icon: '⚠️ ',
         message,
         context
     });
@@ -479,7 +479,7 @@ function printSecurityAudit(event, message, context) {
         severity: 'AUDIT',
         level: 'info',
         stream: 'stdout',
-        icon: '🛡️',
+        icon: '🛡️ ',
         message,
         context,
         alwaysEmit: true
@@ -499,7 +499,7 @@ function printInfo(event, message, context) {
         severity: 'INFO',
         level: 'info',
         stream: 'stdout',
-        icon: 'ℹ️',
+        icon: 'ℹ️ ',
         message,
         context
     });
