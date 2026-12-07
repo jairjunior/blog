@@ -64,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const password = passwordInput.value;
         const redirectTo = redirectToInput ? redirectToInput.value : '/';
+        const companyFax = loginForm.elements.companyFax ? loginForm.elements.companyFax.value : '';
 
         const originalBtnHtml = setButtonLoading(submitBtn, 'Realizando Login...');
         isSubmitting = true;
@@ -72,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const responseData = await postJsonSafe(
                 '/api/auth/login',
-                { email, password, redirectTo },
+                { email, password, redirectTo, companyFax },
                 { defaultErrorMessage: 'E-mail e/ou senha inválidos.' }
             );
 

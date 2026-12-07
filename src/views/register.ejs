@@ -69,6 +69,7 @@
             <h2 id="formHeading" class="register-form-title">Criar Conta</h2>
 
             <form id="registerForm" novalidate>
+                <%- include('partials/honeypot-field', { inputId: 'registerCompanyFax' }) %>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="firstNameInput" class="form-label">Primeiro Nome <span class="required-asterisk" aria-hidden="true">*</span></label>

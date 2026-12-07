@@ -57,13 +57,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         emailInput.setCustomValidity('');
 
+        const companyFax = forgotForm.elements.companyFax
+            ? forgotForm.elements.companyFax.value
+            : '';
+
         const originalBtnHtml = setButtonLoading(submitBtn, 'Enviando...');
         isSubmitting = true;
 
         try {
             const responseData = await postJsonSafe(
                 '/api/auth/forgot-password',
-                { email: normalizedEmail },
+                { email: normalizedEmail, companyFax },
                 { defaultErrorMessage: 'Não foi possível processar a solicitação.' }
             );
 

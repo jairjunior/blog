@@ -96,11 +96,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const companyFax = form.elements.companyFax ? form.elements.companyFax.value : '';
+
         const formData = {
             name: cleanName,
             email: cleanEmail,
             subject: cleanSubject,
-            message: cleanMessage
+            message: cleanMessage,
+            companyFax
         };
 
         const originalBtnHtml = setButtonLoading(submitButton, 'Enviando...');
