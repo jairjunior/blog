@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmittingComment = false;
     let isSubmittingReauth = false;
     let activeCooldownTimer = null;
+    let isCommentLimitReached = false;
 
     const reauthModalController = reauthModal
         ? createModalController({
@@ -46,28 +47,55 @@ document.addEventListener('DOMContentLoaded', () => {
         : null;
 
     /**
-     * Starts a live cooldown countdown when the backend responds with HTTP 429.
+     * Formats a remaining cooldown duration in seconds into clear PT-BR text
+     * matching the backend wording (e.g. `4 minutos e 58 segundos`, `1 minuto`, `45 segundos`).
      *
-     * @param {string} initialText - Server message containing remaining seconds.
+     * @param {number} totalSeconds - Positive number of seconds remaining.
+     * @returns {string} Localized PT-BR duration phrase.
      */
-    const startCommentCountdown = (initialText) => {
+    const formatRemainingDurationPt = (totalSeconds) => {
+        const safeSeconds = Math.max(1, Math.ceil(totalSeconds));
+        const minutes = Math.floor(safeSeconds / 60);
+        const seconds = safeSeconds % 60;
+
+        if (minutes === 0) {
+            return `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
+        }
+
+        const minText = `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
+        if (seconds === 0) {
+            return minText;
+        }
+
+        const secText = `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
+        return `${minText} e ${secText}`;
+    };
+
+    /**
+     * Starts a live cooldown countdown when the backend responds with HTTP 429
+     * (`code: 'COMMENT_COOLDOWN'`) using the explicit numeric `remainingSeconds`
+     * value instead of fragile regex text parsing.
+     *
+     * @param {number} initialSeconds - Exact remaining cooldown seconds from the API.
+     */
+    const startCommentCountdown = (initialSeconds) => {
         if (!commentFeedbackMessage || !commentSubmitBtn) return;
 
-        const numbersFound = initialText.match(/\d+/);
-        if (!numbersFound) return;
+        let secondsRemaining = Math.floor(Number(initialSeconds));
+        if (!Number.isFinite(secondsRemaining) || secondsRemaining <= 0) return;
 
         if (activeCooldownTimer) {
             clearInterval(activeCooldownTimer);
         }
 
-        let secondsRemaining = parseInt(numbersFound[0], 10);
         commentFeedbackMessage.classList.remove('fade-out');
+        commentFeedbackMessage.textContent = `⚠️ Aguarde ${formatRemainingDurationPt(secondsRemaining)} para comentar novamente neste artigo.`;
         commentSubmitBtn.disabled = true;
 
         activeCooldownTimer = setInterval(() => {
             secondsRemaining -= 1;
-            if (secondsRemaining >= 0) {
-                commentFeedbackMessage.textContent = `⚠️ Aguarde ${secondsRemaining} segundos para comentar novamente.`;
+            if (secondsRemaining > 0) {
+                commentFeedbackMessage.textContent = `⚠️ Aguarde ${formatRemainingDurationPt(secondsRemaining)} para comentar novamente neste artigo.`;
             } else {
                 clearInterval(activeCooldownTimer);
                 activeCooldownTimer = null;
@@ -88,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (commentForm && commentTextArea && commentFeedbackMessage && commentSubmitBtn) {
         commentTextArea.addEventListener('input', () => {
             commentTextArea.setCustomValidity('');
-            if (!activeCooldownTimer) {
+            if (!activeCooldownTimer && !isCommentLimitReached) {
                 commentFeedbackMessage.textContent = '';
             }
         });
@@ -124,11 +152,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     savedCommentDraft = commentContent;
                     reauthModalController.open(commentSubmitBtn);
                 } else if (status === 429) {
-                    keepButtonLocked = true;
-                    const cooldownMsg = `⚠️ ${data.messagePt || 'Aguarde alguns segundos para comentar novamente.'}`;
-                    commentFeedbackMessage.textContent = cooldownMsg;
                     restoreButton(commentSubmitBtn, originalBtnHtml);
-                    startCommentCountdown(cooldownMsg);
+
+                    if (
+                        data.code === 'COMMENT_COOLDOWN' &&
+                        Number.isFinite(Number(data.remainingSeconds)) &&
+                        Number(data.remainingSeconds) > 0
+                    ) {
+                        keepButtonLocked = true;
+                        startCommentCountdown(Number(data.remainingSeconds));
+                    } else if (data.code === 'COMMENT_LIMIT_REACHED') {
+                        keepButtonLocked = true;
+                        isCommentLimitReached = true;
+                        commentSubmitBtn.disabled = true;
+                        commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Você atingiu o limite máximo de 3 comentários neste artigo.'}`;
+                    } else {
+                        commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'}`;
+                    }
                 } else {
                     commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Não foi possível adicionar o comentário.'}`;
                 }

@@ -21,7 +21,6 @@
             <h2 class="auth-title">Entrar</h2>
             <form id="loginForm" novalidate>
                 <input id="redirectTo" name="redirectTo" type="hidden" value="<%= typeof redirectTo !== 'undefined' && redirectTo ? redirectTo : '/' %>">
-                <%- include('partials/honeypot-field', { inputId: 'loginCompanyFax' }) %>
 
                 <div class="form-group">
                     <label for="emailInput" class="form-label">E-mail <span class="required-asterisk" aria-hidden="true">*</span></label>
@@ -30,7 +29,7 @@
                         class="form-input"
                         name="email"
                         type="email"
-                        autocomplete="email"
+                        autocomplete="username"
                         maxlength="254"
                         placeholder="seu.email@exemplo.com"
                         required
@@ -68,6 +67,8 @@
                     </svg>
                     Entrar
                 </button>
+
+                <%- include('partials/honeypot-field', { inputId: 'loginCompanyFax' }) %>
             </form>
 
             <div class="auth-divider"></div>

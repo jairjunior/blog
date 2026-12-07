@@ -1,14 +1,15 @@
 <%# ==========================================================================
   PARTIAL: Anti-Bot Honeypot Field
   Renders an off-screen trap field invisible to humans and assistive tech
-  (`aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`). Automated bots
-  that populate all HTML inputs trigger silent server-side rejection.
+  (`aria-hidden="true"`, `tabindex="-1"`). Positioned after the submit button
+  inside forms with password-manager ignore hints so Chrome Autofill and
+  password managers never populate it, while automated bots still fill it.
   Params:
     - inputId (optional string): Unique DOM id for the honeypot input.
   ========================================================================== -%>
 <% const _hpId = typeof inputId !== 'undefined' && inputId ? inputId : 'companyFaxInput'; %>
-<div class="hp-field" aria-hidden="true">
-    <label for="<%= _hpId %>">Deixe este campo em branco</label>
+<div class="form-aux-field" aria-hidden="true">
+    <label for="<%= _hpId %>">Fax comercial</label>
     <input
         type="text"
         id="<%= _hpId %>"
@@ -17,6 +18,9 @@
         maxlength="100"
         tabindex="-1"
         autocomplete="off"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
         aria-hidden="true"
     >
 </div>

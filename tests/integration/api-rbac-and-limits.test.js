@@ -186,6 +186,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
                 .send({ commentContent: 'Comentário durante cooldown' });
             assert.equal(cooldownRes.status, 429);
             assert.equal(cooldownRes.body.code, 'COMMENT_COOLDOWN');
+            assert.equal(cooldownRes.body.remainingSeconds, 185);
             assert.equal(cooldownRes.headers['retry-after'], '185');
             assert.ok(cooldownRes.body.messagePt.includes('3 minutos e 5 segundos'));
             mock.restoreAll();

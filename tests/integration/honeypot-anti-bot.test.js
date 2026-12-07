@@ -34,8 +34,8 @@ describe('Integration: Anti-Bot Honeypot (SSR Views & Public APIs)', () => {
             const res = await request(app).get(route);
             assert.equal(res.status, 200, `Expected 200 on ${route}`);
             assert.ok(
-                res.text.includes('class="hp-field"'),
-                `Expected .hp-field container on ${route}`
+                res.text.includes('class="form-aux-field"'),
+                `Expected .form-aux-field container on ${route}`
             );
             assert.ok(
                 res.text.includes(`name="${HONEYPOT_FIELD_NAME}"`),

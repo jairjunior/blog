@@ -48,7 +48,6 @@
         <%# Contact Form Section %>
         <section class="contact-form-section">
             <form id="contactForm" class="contact-form" novalidate>
-                <%- include('partials/honeypot-field', { inputId: 'contactCompanyFax' }) %>
                 
                 <div class="contact-form-group">
                     <label for="contactName" class="contact-form-label">Nome: <span class="required-asterisk" aria-hidden="true">*</span></label>
@@ -123,6 +122,8 @@
                     </svg>
                     Enviar Mensagem
                 </button>
+
+                <%- include('partials/honeypot-field', { inputId: 'contactCompanyFax' }) %>
             </form>
         </section>
     </main>

@@ -49,8 +49,8 @@ body {
     display: none !important;
 }
 
-/* Off-screen anti-bot honeypot container (preferred over display:none for bot detection) */
-.hp-field {
+/* Off-screen auxiliary form container (used by anti-bot trap; avoids display:none) */
+.form-aux-field {
     position: absolute;
     left: -10000px;
     top: auto;
