@@ -92,7 +92,9 @@ const envSchema = z
         CONTACT_RECIPIENT_EMAIL: optionalTrimmedString,
 
         LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
-        LOG_FORMAT: z.enum(['pretty', 'json']).optional()
+        LOG_FORMAT: z.enum(['pretty', 'json']).optional(),
+
+        COMMENT_BLOCKLIST_PATH: optionalTrimmedString
     })
     .superRefine((data, ctx) => {
         const isProd = data.NODE_ENV === 'production';
@@ -204,6 +206,9 @@ function loadEnvConfig(rawEnv = process.env) {
         log: Object.freeze({
             level: data.LOG_LEVEL,
             format: data.LOG_FORMAT || (isProduction ? 'json' : 'pretty')
+        }),
+        comments: Object.freeze({
+            blocklistPath: data.COMMENT_BLOCKLIST_PATH || 'config/comment-blocklist.txt'
         })
     });
 }

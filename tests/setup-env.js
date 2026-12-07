@@ -27,7 +27,8 @@ const TEST_ENV_DEFAULTS = Object.freeze({
     EMAIL_FROM: 'noreply@test.local',
     CONTACT_RECIPIENT_EMAIL: 'admin@test.local',
     LOG_LEVEL: 'error',
-    LOG_FORMAT: 'json'
+    LOG_FORMAT: 'json',
+    COMMENT_BLOCKLIST_PATH: '__disabled_for_deterministic_tests__'
 });
 
 // Force deterministic test values before `dotenv.config()` runs (dotenv will

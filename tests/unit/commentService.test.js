@@ -1,9 +1,14 @@
 /******************************************************************************
  * @fileoverview Unit Tests for Comment Domain Service (`src/services/commentService.js`)
  *
- * Uses `mock.method()` to isolate `articleModel` and `commentModel`. Verifies
- * published-article lookup safety (no crash on null), exact 120-second cooldown
- * boundary behavior, and successful comment creation returning `commentId`.
+ * Uses `mock.method()` to isolate `articleModel` and `commentModel` and
+ * `lexicalFilter.setBlocklistTerms()` for controlled synthetic moderation tests.
+ * Verifies:
+ * - Pre-publication lexical filtering before DB access or quota consumption
+ * - Published-article lookup safety (no crash on null)
+ * - Progressive cooldown boundaries: 1st -> 120s (2 min), 2nd -> 300s (5 min)
+ * - Hard per-article cap: 3 comments maximum (`limit_reached`)
+ * - Successful comment creation returning `commentId` and `postId`
  *****************************************************************************/
 
 const { describe, it, afterEach, mock } = require('node:test');
@@ -11,40 +16,105 @@ const assert = require('node:assert/strict');
 
 const articleModel = require('../../src/models/articleModel');
 const commentModel = require('../../src/models/commentModel');
+const lexicalFilter = require('../../src/utils/lexicalFilter');
 const commentService = require('../../src/services/commentService');
 
-describe('commentService.js — Comment Submission & Cooldown Rules', () => {
+describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment Cap', () => {
     afterEach(() => {
         mock.restoreAll();
+        lexicalFilter.setBlocklistTerms(null);
     });
 
     describe('checkCommentCooldown()', () => {
-        it('allows commenting when user has no previous comment on the article', async () => {
-            mock.method(commentModel, 'getLastCommentTimeByUser', async () => []);
+        it('allows commenting immediately when user has 0 comments on the article', async () => {
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 0,
+                secondsElapsed: null
+            }));
 
             const result = await commentService.checkCommentCooldown(10, 5);
             assert.deepEqual(result, { allowed: true });
         });
 
-        it('enforces the exact 120-second boundary (119s blocked with 1s left; 120s allowed)', async () => {
-            // 119 seconds elapsed -> blocked with 1 second remaining
-            mock.method(commentModel, 'getLastCommentTimeByUser', async () => [
-                { seconds_elapsed: 119 }
-            ]);
+        it('enforces 120s (2 min) cooldown after the 1st comment (119s blocked, 120s allowed)', async () => {
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 1,
+                secondsElapsed: 119
+            }));
             const blocked = await commentService.checkCommentCooldown(10, 5);
-            assert.deepEqual(blocked, { allowed: false, remainingSeconds: 1 });
+            assert.deepEqual(blocked, {
+                allowed: false,
+                reason: 'cooldown',
+                remainingSeconds: 1,
+                requiredSeconds: 120
+            });
             mock.restoreAll();
 
-            // 120 seconds elapsed -> allowed
-            mock.method(commentModel, 'getLastCommentTimeByUser', async () => [
-                { seconds_elapsed: 120 }
-            ]);
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 1,
+                secondsElapsed: 120
+            }));
             const allowed = await commentService.checkCommentCooldown(10, 5);
             assert.deepEqual(allowed, { allowed: true });
+        });
+
+        it('enforces 300s (5 min) cooldown after the 2nd comment (299s blocked, 300s allowed)', async () => {
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 2,
+                secondsElapsed: 299
+            }));
+            const blocked = await commentService.checkCommentCooldown(10, 5);
+            assert.deepEqual(blocked, {
+                allowed: false,
+                reason: 'cooldown',
+                remainingSeconds: 1,
+                requiredSeconds: 300
+            });
+            mock.restoreAll();
+
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 2,
+                secondsElapsed: 300
+            }));
+            const allowed = await commentService.checkCommentCooldown(10, 5);
+            assert.deepEqual(allowed, { allowed: true });
+        });
+
+        it('blocks permanently once the user reaches 3 comments on the same article', async () => {
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 3,
+                secondsElapsed: 86400
+            }));
+
+            const blocked = await commentService.checkCommentCooldown(10, 5);
+            assert.deepEqual(blocked, {
+                allowed: false,
+                reason: 'limit_reached',
+                maxComments: 3
+            });
         });
     });
 
     describe('submitComment()', () => {
+        it('rejects blocked lexical terms immediately without querying DB or inserting comment', async () => {
+            lexicalFilter.setBlocklistTerms(['palavraproibida']);
+            const articleSpy = mock.method(articleModel, 'getArticleIdBySlugs', async () => ({
+                id: 42
+            }));
+            const createSpy = mock.method(commentModel, 'createComment', async () => 1);
+
+            const result = await commentService.submitComment({
+                categorySlug: 'ciberseguranca',
+                articleSlug: 'csp-guide',
+                userId: 5,
+                commentContent: 'Esse texto tem palavraproibida!'
+            });
+
+            assert.deepEqual(result, { status: 'blocked_lexical' });
+            assert.equal(articleSpy.mock.callCount(), 0);
+            assert.equal(createSpy.mock.callCount(), 0);
+        });
+
         it('returns article_not_found cleanly when article does not exist or is unpublished', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => null);
             const createSpy = mock.method(commentModel, 'createComment', async () => 1);
@@ -60,23 +130,48 @@ describe('commentService.js — Comment Submission & Cooldown Rules', () => {
             assert.equal(createSpy.mock.callCount(), 0);
         });
 
-        it('returns cooldown without inserting comment when cooldown window is active', async () => {
+        it('returns cooldown without inserting comment when progressive cooldown window is active', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
-            mock.method(commentModel, 'getLastCommentTimeByUser', async () => [
-                { seconds_elapsed: 45 }
-            ]);
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 2,
+                secondsElapsed: 120
+            }));
             const createSpy = mock.method(commentModel, 'createComment', async () => 1);
 
             const result = await commentService.submitComment({
                 categorySlug: 'ciberseguranca',
                 articleSlug: 'csp-guide',
                 userId: 5,
-                commentContent: 'Segundo comentário rápido'
+                commentContent: 'Terceiro comentário antes dos 5 minutos'
             });
 
             assert.deepEqual(result, {
                 status: 'cooldown',
-                remainingSeconds: 75,
+                remainingSeconds: 180,
+                requiredSeconds: 300,
+                postId: 42
+            });
+            assert.equal(createSpy.mock.callCount(), 0);
+        });
+
+        it('returns limit_reached without inserting comment when user already has 3 comments', async () => {
+            mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 3,
+                secondsElapsed: 9999
+            }));
+            const createSpy = mock.method(commentModel, 'createComment', async () => 1);
+
+            const result = await commentService.submitComment({
+                categorySlug: 'ciberseguranca',
+                articleSlug: 'csp-guide',
+                userId: 5,
+                commentContent: 'Quarto comentário bloqueado'
+            });
+
+            assert.deepEqual(result, {
+                status: 'limit_reached',
+                maxComments: 3,
                 postId: 42
             });
             assert.equal(createSpy.mock.callCount(), 0);
@@ -84,7 +179,10 @@ describe('commentService.js — Comment Submission & Cooldown Rules', () => {
 
         it('creates comment and returns commentId and postId when allowed', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
-            mock.method(commentModel, 'getLastCommentTimeByUser', async () => []);
+            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+                commentCount: 0,
+                secondsElapsed: null
+            }));
             const createSpy = mock.method(commentModel, 'createComment', async () => 777);
 
             const result = await commentService.submitComment({

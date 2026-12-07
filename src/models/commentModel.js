@@ -56,8 +56,36 @@ async function getComments(postId, limit = 20) {
 }
 
 /**
+ * Retrieves the user's total comment count and elapsed time in seconds since
+ * their most recent comment on a specific article (used for server-side
+ * progressive cooldown and maximum-comments-per-article enforcement).
+ *
+ * @param {number} postId - Article numeric ID.
+ * @param {number} userId - User numeric ID.
+ * @returns {Promise<{ commentCount: number, secondsElapsed: number | null }>}
+ */
+async function getUserCommentActivityOnPost(postId, userId) {
+    const query = `
+    SELECT
+      COUNT(*) AS comment_count,
+      TIMESTAMPDIFF(SECOND, MAX(created_at), NOW()) AS seconds_elapsed
+    FROM comments
+    WHERE post_id = ? AND user_id = ?
+  `;
+    const [rows] = await databasePool.query(query, [postId, userId]);
+    const row = rows[0] || {};
+    const commentCount = Number(row.comment_count) || 0;
+    const secondsElapsed =
+        row.seconds_elapsed !== null && row.seconds_elapsed !== undefined
+            ? Number(row.seconds_elapsed)
+            : null;
+
+    return { commentCount, secondsElapsed };
+}
+
+/**
  * Retrieves the elapsed time in seconds since the user's most recent comment
- * on the specified article (used for server-side anti-spam cooldown checks).
+ * on the specified article (kept for compatibility with legacy callers).
  *
  * @param {number} postId - Article numeric ID.
  * @param {number} userId - User numeric ID.
@@ -78,5 +106,6 @@ async function getLastCommentTimeByUser(postId, userId) {
 module.exports = {
     createComment,
     getComments,
+    getUserCommentActivityOnPost,
     getLastCommentTimeByUser
 };

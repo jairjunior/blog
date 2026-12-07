@@ -40,5 +40,9 @@ public/img/*
 docs/*
 !docs/adr/
 
+# Private comment moderation blocklists (kept out of public repository)
+config/comment-blocklist.txt
+config/comment-blocklist*.txt
+
 # Local AI agent rules & workflows
 .agents/

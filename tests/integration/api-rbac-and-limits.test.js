@@ -151,6 +151,60 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             assert.equal(okRes.status, 201);
             assert.equal(okRes.body.commentId, 321);
         });
+
+        it('returns 400 on lexical block, 429 + Retry-After on cooldown, and 429 on 3-comment cap', async () => {
+            const verifiedCookie = makeAuthCookieHeader({
+                id: 11,
+                role: 'reader',
+                isVerified: true
+            });
+
+            // 1. Lexical filter block -> 400 Bad Request
+            mock.method(commentService, 'submitComment', async () => ({
+                status: 'blocked_lexical'
+            }));
+            const lexicalRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Conteúdo bloqueado pelo filtro' });
+            assert.equal(lexicalRes.status, 400);
+            assert.equal(lexicalRes.body.code, 'LEXICAL_FILTER_BLOCKED');
+            mock.restoreAll();
+
+            // 2. Progressive cooldown active -> 429 Too Many Requests + Retry-After
+            mock.method(commentService, 'submitComment', async () => ({
+                status: 'cooldown',
+                remainingSeconds: 185,
+                requiredSeconds: 300,
+                postId: 12
+            }));
+            const cooldownRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Comentário durante cooldown' });
+            assert.equal(cooldownRes.status, 429);
+            assert.equal(cooldownRes.body.code, 'COMMENT_COOLDOWN');
+            assert.equal(cooldownRes.headers['retry-after'], '185');
+            assert.ok(cooldownRes.body.messagePt.includes('3 minutos e 5 segundos'));
+            mock.restoreAll();
+
+            // 3. Per-article 3-comment limit reached -> 429 Too Many Requests
+            mock.method(commentService, 'submitComment', async () => ({
+                status: 'limit_reached',
+                maxComments: 3,
+                postId: 12
+            }));
+            const limitRes = await request(app)
+                .post(endpoint)
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Quarto comentário no artigo' });
+            assert.equal(limitRes.status, 429);
+            assert.equal(limitRes.body.code, 'COMMENT_LIMIT_REACHED');
+            assert.ok(limitRes.body.messagePt.includes('limite máximo de 3 comentários'));
+        });
     });
 
     describe('POST /api/contact — Business Rule Rate Limit (2 messages / 15 min per IP)', () => {
