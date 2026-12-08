@@ -1,9 +1,9 @@
 /******************************************************************************
  * @fileoverview Article Persistence Model (MySQL)
  *
- * Encapsulates parameterized SQL queries for published articles (`posts` table):
- * - Enforces `p.status = 'published'` across all public read and ID lookups
- *   (preventing comments or reads against `draft`, `scheduled`, or `archived` posts)
+ * Encapsulates parameterized SQL queries for published articles (`articles` table):
+ * - Enforces `a.status = 'published'` across all public read and ID lookups
+ *   (preventing comments or reads against `draft`, `scheduled`, or `archived` articles)
  * - Enforces explicit column projections and bounded `LIMIT` clauses (CWE-400)
  * - Returns `null` consistently when single-record lookups find no match
  *****************************************************************************/
@@ -37,14 +37,14 @@ async function getLatestArticles(numberOfArticles = 18) {
     const safeLimit = clampLimit(numberOfArticles, 18);
     const query = `
     SELECT
-      p.title, p.slug, p.summary, p.cover_image, p.published_at,
+      a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
       c.name AS category_name, c.slug AS category_slug,
       CONCAT(u.first_name, ' ', u.last_name) AS author_name
-    FROM posts p
-    INNER JOIN categories c ON p.category_id = c.id
-    INNER JOIN users u ON p.author_id = u.id
-    WHERE p.status = 'published'
-    ORDER BY p.published_at DESC
+    FROM articles a
+    INNER JOIN categories c ON a.category_id = c.id
+    INNER JOIN users u ON a.author_id = u.id
+    WHERE a.status = 'published'
+    ORDER BY a.published_at DESC
     LIMIT ?
   `;
     const [rows] = await databasePool.query(query, [safeLimit]);
@@ -63,14 +63,14 @@ async function getArticlesByCategory(categorySlug, limit = 50) {
     const safeLimit = clampLimit(limit, 50);
     const query = `
     SELECT
-      p.title, p.slug, p.summary, p.cover_image, p.published_at,
+      a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
       c.name AS category_name, c.slug AS category_slug,
       CONCAT(u.first_name, ' ', u.last_name) AS author_name
-    FROM posts p
-    INNER JOIN categories c ON p.category_id = c.id
-    INNER JOIN users u ON p.author_id = u.id
-    WHERE c.slug = ? AND p.status = 'published'
-    ORDER BY p.published_at DESC
+    FROM articles a
+    INNER JOIN categories c ON a.category_id = c.id
+    INNER JOIN users u ON a.author_id = u.id
+    WHERE c.slug = ? AND a.status = 'published'
+    ORDER BY a.published_at DESC
     LIMIT ?
   `;
     const [rows] = await databasePool.query(query, [categorySlug, safeLimit]);
@@ -88,20 +88,20 @@ async function getArticlesByCategory(categorySlug, limit = 50) {
 async function getArticleBySlugs(categorySlug, articleSlug) {
     const query = `
     SELECT
-      p.id, p.title, p.slug, p.summary, p.content, p.cover_image, p.published_at,
-      c.name          AS category_name,
-      c.slug          AS category_slug,
-      a.display_name  AS author_name,
-      a.bio           AS author_bio,
-      a.created_at    AS author_created_at,
-      u.avatar_url    AS author_avatar
-    FROM posts p
-    INNER JOIN categories c ON p.category_id = c.id
-    INNER JOIN authors a ON p.author_id = a.user_id
-    INNER JOIN users u ON u.id = a.user_id
+      a.id, a.title, a.slug, a.summary, a.content, a.cover_image, a.published_at, a.views,
+      c.name                                                           AS category_name,
+      c.slug                                                           AS category_slug,
+      COALESCE(au.display_name, CONCAT(u.first_name, ' ', u.last_name)) AS author_name,
+      au.bio                                                           AS author_bio,
+      au.created_at                                                    AS author_created_at,
+      u.avatar_url                                                     AS author_avatar
+    FROM articles a
+    INNER JOIN categories c ON a.category_id = c.id
+    INNER JOIN users u ON a.author_id = u.id
+    LEFT JOIN authors au ON a.author_id = au.user_id
     WHERE c.slug = ?
-      AND p.slug = ?
-      AND p.status = 'published'
+      AND a.slug = ?
+      AND a.status = 'published'
     LIMIT 1
   `;
     const [rows] = await databasePool.query(query, [categorySlug, articleSlug]);
@@ -110,8 +110,8 @@ async function getArticleBySlugs(categorySlug, articleSlug) {
 
 /**
  * Retrieves the numeric ID and title of a published article by category and
- * article slugs. Restricts lookup to `p.status = 'published'` so drafts/archived
- * posts cannot receive public interactions such as comments.
+ * article slugs. Restricts lookup to `a.status = 'published'` so drafts/archived
+ * articles cannot receive public interactions such as comments.
  *
  * @param {string} categorySlug - Category URL slug.
  * @param {string} articleSlug - Article URL slug.
@@ -119,12 +119,12 @@ async function getArticleBySlugs(categorySlug, articleSlug) {
  */
 async function getArticleIdBySlugs(categorySlug, articleSlug) {
     const query = `
-    SELECT p.id, p.title
-    FROM posts p
-    INNER JOIN categories c ON p.category_id = c.id
+    SELECT a.id, a.title
+    FROM articles a
+    INNER JOIN categories c ON a.category_id = c.id
     WHERE c.slug = ?
-      AND p.slug = ?
-      AND p.status = 'published'
+      AND a.slug = ?
+      AND a.status = 'published'
     LIMIT 1
   `;
     const [rows] = await databasePool.query(query, [categorySlug, articleSlug]);

@@ -41,7 +41,7 @@ function buildArticleUrl(categorySlug, articleSlug) {
  * Dispatches an admin notification for a newly published comment.
  * Designed as a best-effort, non-blocking hook (SMTP failures are returned to
  * the caller for logging without failing the user's `201 Created` response) and
- * as the future integration point for Phase 4.3 admin panel notifications.
+ * as the future integration point for Wave 2 admin panel notifications.
  *
  * @param {object} payload - Notification details.
  * @param {string} payload.articleTitle - Published article title.
@@ -89,7 +89,7 @@ async function notifyNewComment({
  * - 2 comments: must wait 300 seconds (5 min)
  * - 3+ comments: permanently blocked on this article (`limit_reached`)
  *
- * @param {number} postId - Published article numeric ID.
+ * @param {number} articleId - Published article numeric ID.
  * @param {number} userId - Authenticated verified user ID.
  * @returns {Promise<
  *   | { allowed: true }
@@ -97,8 +97,8 @@ async function notifyNewComment({
  *   | { allowed: false, reason: 'cooldown', remainingSeconds: number, requiredSeconds: number }
  * >}
  */
-async function checkCommentCooldown(postId, userId) {
-    const activity = await commentModel.getUserCommentActivityOnPost(postId, userId);
+async function checkCommentCooldown(articleId, userId) {
+    const activity = await commentModel.getUserCommentActivityOnArticle(articleId, userId);
     const commentCount = Number(activity?.commentCount) || 0;
 
     if (commentCount >= MAX_COMMENTS_PER_USER_PER_ARTICLE) {
@@ -147,9 +147,9 @@ async function checkCommentCooldown(postId, userId) {
  * @returns {Promise<
  *   | { status: 'blocked_lexical' }
  *   | { status: 'article_not_found' }
- *   | { status: 'limit_reached', maxComments: number, postId: number }
- *   | { status: 'cooldown', remainingSeconds: number, requiredSeconds: number, postId: number }
- *   | { status: 'created', commentId: number, postId: number, notificationFailed: boolean, notificationError: Error | null }
+ *   | { status: 'limit_reached', maxComments: number, articleId: number }
+ *   | { status: 'cooldown', remainingSeconds: number, requiredSeconds: number, articleId: number }
+ *   | { status: 'created', commentId: number, articleId: number, notificationFailed: boolean, notificationError: Error | null }
  * >}
  */
 async function submitComment({
@@ -176,7 +176,7 @@ async function submitComment({
             return {
                 status: 'limit_reached',
                 maxComments: policy.maxComments,
-                postId: article.id
+                articleId: article.id
             };
         }
 
@@ -184,7 +184,7 @@ async function submitComment({
             status: 'cooldown',
             remainingSeconds: policy.remainingSeconds,
             requiredSeconds: policy.requiredSeconds,
-            postId: article.id
+            articleId: article.id
         };
     }
 
@@ -203,7 +203,7 @@ async function submitComment({
     return {
         status: 'created',
         commentId,
-        postId: article.id,
+        articleId: article.id,
         notificationFailed: Boolean(notifyResult.error),
         notificationError: notifyResult.error || null
     };
@@ -213,7 +213,7 @@ async function submitComment({
  * Edits an existing comment's content after enforcing lexical filtering and
  * strict author ownership (anti-IDOR, CWE-639). Even admins cannot rewrite
  * another user's comment text. Does not send email notifications (reserved for
- * future Phase 4.3 admin panel notifications).
+ * future Wave 2 admin panel notifications).
  *
  * @param {object} payload - Edit request parameters.
  * @param {number} payload.commentId - Target comment numeric ID.
@@ -222,8 +222,8 @@ async function submitComment({
  * @returns {Promise<
  *   | { status: 'blocked_lexical' }
  *   | { status: 'not_found' }
- *   | { status: 'forbidden', postId: number, ownerId: number }
- *   | { status: 'updated', commentId: number, postId: number }
+ *   | { status: 'forbidden', articleId: number, ownerId: number | null }
+ *   | { status: 'updated', commentId: number, articleId: number }
  * >}
  */
 async function editComment({ commentId, userId, commentContent }) {
@@ -236,28 +236,29 @@ async function editComment({ commentId, userId, commentContent }) {
         return { status: 'not_found' };
     }
 
-    if (Number(existing.user_id) !== Number(userId)) {
+    const isOwner = existing.user_id !== null && Number(existing.user_id) === Number(userId);
+    if (!isOwner) {
         return {
             status: 'forbidden',
-            postId: existing.post_id,
+            articleId: existing.article_id,
             ownerId: existing.user_id
         };
     }
 
     await commentModel.updateCommentContent(commentId, commentContent);
 
-    // Future hook (Phase 4.3): record edit notification in Admin Panel (no email sent)
+    // Future hook (Wave 2): record edit notification in Admin Panel (no email sent)
     return {
         status: 'updated',
         commentId,
-        postId: existing.post_id
+        articleId: existing.article_id
     };
 }
 
 /**
  * Permanently deletes an existing comment if the caller is either the comment
  * author or an `admin` (anti-IDOR / RBAC, CWE-639 / CWE-862). Does not send
- * email notifications (reserved for future Phase 4.3 admin panel notifications).
+ * email notifications (reserved for future Wave 2 admin panel notifications).
  *
  * @param {object} payload - Deletion request parameters.
  * @param {number} payload.commentId - Target comment numeric ID.
@@ -265,8 +266,8 @@ async function editComment({ commentId, userId, commentContent }) {
  * @param {string} payload.userRole - Authenticated user role (`admin`, `reader`, etc.).
  * @returns {Promise<
  *   | { status: 'not_found' }
- *   | { status: 'forbidden', postId: number, ownerId: number }
- *   | { status: 'deleted', commentId: number, postId: number, deletedByAdmin: boolean }
+ *   | { status: 'forbidden', articleId: number, ownerId: number | null }
+ *   | { status: 'deleted', commentId: number, articleId: number, deletedByAdmin: boolean }
  * >}
  */
 async function deleteComment({ commentId, userId, userRole }) {
@@ -275,23 +276,23 @@ async function deleteComment({ commentId, userId, userRole }) {
         return { status: 'not_found' };
     }
 
-    const isOwner = Number(existing.user_id) === Number(userId);
+    const isOwner = existing.user_id !== null && Number(existing.user_id) === Number(userId);
     const isAdmin = userRole === 'admin';
     if (!isOwner && !isAdmin) {
         return {
             status: 'forbidden',
-            postId: existing.post_id,
+            articleId: existing.article_id,
             ownerId: existing.user_id
         };
     }
 
     await commentModel.deleteCommentById(commentId);
 
-    // Future hook (Phase 4.3): record deletion notification in Admin Panel (no email sent)
+    // Future hook (Wave 2): record deletion notification in Admin Panel (no email sent)
     return {
         status: 'deleted',
         commentId,
-        postId: existing.post_id,
+        articleId: existing.article_id,
         deletedByAdmin: isAdmin && !isOwner
     };
 }

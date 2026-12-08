@@ -8,7 +8,7 @@
  * - Published-article lookup safety (no crash on null)
  * - Progressive cooldown boundaries: 1st -> 120s (2 min), 2nd -> 300s (5 min)
  * - Hard per-article cap: 3 comments maximum (`limit_reached`)
- * - Successful comment creation returning `commentId` and `postId`
+ * - Successful comment creation returning `commentId` and `articleId`
  *****************************************************************************/
 
 const { describe, it, afterEach, mock } = require('node:test');
@@ -29,7 +29,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
 
     describe('checkCommentCooldown()', () => {
         it('allows commenting immediately when user has 0 comments on the article', async () => {
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 0,
                 secondsElapsed: null
             }));
@@ -39,7 +39,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
         });
 
         it('enforces 120s (2 min) cooldown after the 1st comment (119s blocked, 120s allowed)', async () => {
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 1,
                 secondsElapsed: 119
             }));
@@ -52,7 +52,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             });
             mock.restoreAll();
 
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 1,
                 secondsElapsed: 120
             }));
@@ -61,7 +61,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
         });
 
         it('enforces 300s (5 min) cooldown after the 2nd comment (299s blocked, 300s allowed)', async () => {
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 2,
                 secondsElapsed: 299
             }));
@@ -74,7 +74,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             });
             mock.restoreAll();
 
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 2,
                 secondsElapsed: 300
             }));
@@ -83,7 +83,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
         });
 
         it('blocks permanently once the user reaches 3 comments on the same article', async () => {
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 3,
                 secondsElapsed: 86400
             }));
@@ -134,7 +134,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
 
         it('returns cooldown without inserting comment when progressive cooldown window is active', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 2,
                 secondsElapsed: 120
             }));
@@ -151,14 +151,14 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
                 status: 'cooldown',
                 remainingSeconds: 180,
                 requiredSeconds: 300,
-                postId: 42
+                articleId: 42
             });
             assert.equal(createSpy.mock.callCount(), 0);
         });
 
         it('returns limit_reached without inserting comment when user already has 3 comments', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => ({ id: 42 }));
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 3,
                 secondsElapsed: 9999
             }));
@@ -174,17 +174,17 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.deepEqual(result, {
                 status: 'limit_reached',
                 maxComments: 3,
-                postId: 42
+                articleId: 42
             });
             assert.equal(createSpy.mock.callCount(), 0);
         });
 
-        it('creates comment, returns commentId/postId, and dispatches admin email notification', async () => {
+        it('creates comment, returns commentId/articleId, and dispatches admin email notification', async () => {
             mock.method(articleModel, 'getArticleIdBySlugs', async () => ({
                 id: 42,
                 title: 'Guia de CSP Level 3'
             }));
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 0,
                 secondsElapsed: null
             }));
@@ -207,7 +207,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.deepEqual(result, {
                 status: 'created',
                 commentId: 777,
-                postId: 42,
+                articleId: 42,
                 notificationFailed: false,
                 notificationError: null
             });
@@ -230,7 +230,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
                 id: 42,
                 title: 'Guia de CSP Level 3'
             }));
-            mock.method(commentModel, 'getUserCommentActivityOnPost', async () => ({
+            mock.method(commentModel, 'getUserCommentActivityOnArticle', async () => ({
                 commentCount: 0,
                 secondsElapsed: null
             }));
@@ -250,7 +250,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
 
             assert.equal(result.status, 'created');
             assert.equal(result.commentId, 778);
-            assert.equal(result.postId, 42);
+            assert.equal(result.articleId, 42);
             assert.equal(result.notificationFailed, true);
             assert.equal(result.notificationError, smtpError);
         });
@@ -261,7 +261,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             lexicalFilter.setBlocklistTerms(['palavraproibida']);
             const getSpy = mock.method(commentModel, 'getCommentById', async () => ({
                 id: 50,
-                post_id: 12,
+                article_id: 12,
                 user_id: 5
             }));
             const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
@@ -289,7 +289,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
 
             mock.method(commentModel, 'getCommentById', async () => ({
                 id: 50,
-                post_id: 12,
+                article_id: 12,
                 user_id: 77
             }));
             const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
@@ -298,14 +298,14 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
                 userId: 5,
                 commentContent: 'Tentando alterar comentário alheio'
             });
-            assert.deepEqual(idor, { status: 'forbidden', postId: 12, ownerId: 77 });
+            assert.deepEqual(idor, { status: 'forbidden', articleId: 12, ownerId: 77 });
             assert.equal(updateSpy.mock.callCount(), 0);
         });
 
         it('updates content when caller is the author and does not send any email', async () => {
             mock.method(commentModel, 'getCommentById', async () => ({
                 id: 50,
-                post_id: 12,
+                article_id: 12,
                 user_id: 5
             }));
             const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
@@ -323,7 +323,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
                 commentContent: 'Texto corrigido com **Markdown**!'
             });
 
-            assert.deepEqual(result, { status: 'updated', commentId: 50, postId: 12 });
+            assert.deepEqual(result, { status: 'updated', commentId: 50, articleId: 12 });
             assert.equal(updateSpy.mock.callCount(), 1);
             assert.deepEqual(updateSpy.mock.calls[0].arguments, [
                 50,
@@ -346,7 +346,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
 
             mock.method(commentModel, 'getCommentById', async () => ({
                 id: 50,
-                post_id: 12,
+                article_id: 12,
                 user_id: 77
             }));
             const deleteSpy = mock.method(commentModel, 'deleteCommentById', async () => true);
@@ -355,7 +355,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
                 userId: 5,
                 userRole: 'reader'
             });
-            assert.deepEqual(idor, { status: 'forbidden', postId: 12, ownerId: 77 });
+            assert.deepEqual(idor, { status: 'forbidden', articleId: 12, ownerId: 77 });
             assert.equal(deleteSpy.mock.callCount(), 0);
         });
 
@@ -369,7 +369,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             );
             mock.method(commentModel, 'getCommentById', async () => ({
                 id: 50,
-                post_id: 12,
+                article_id: 12,
                 user_id: 5
             }));
             const deleteSpy = mock.method(commentModel, 'deleteCommentById', async () => true);
@@ -382,7 +382,7 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.deepEqual(byAuthor, {
                 status: 'deleted',
                 commentId: 50,
-                postId: 12,
+                articleId: 12,
                 deletedByAdmin: false
             });
 
@@ -394,12 +394,51 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.deepEqual(byAdmin, {
                 status: 'deleted',
                 commentId: 50,
-                postId: 12,
+                articleId: 12,
                 deletedByAdmin: true
             });
 
             assert.equal(deleteSpy.mock.callCount(), 2);
             assert.equal(emailSpy.mock.callCount(), 0);
+        });
+
+        it('handles LGPD-anonymized comments (user_id: null) safely — blocks edits/reader delete, allows admin delete', async () => {
+            mock.method(commentModel, 'getCommentById', async () => ({
+                id: 51,
+                article_id: 12,
+                user_id: null
+            }));
+            const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
+            const deleteSpy = mock.method(commentModel, 'deleteCommentById', async () => true);
+
+            const editAttempt = await commentService.editComment({
+                commentId: 51,
+                userId: 1,
+                commentContent: 'Tentando editar comentário anonimizado'
+            });
+            assert.deepEqual(editAttempt, { status: 'forbidden', articleId: 12, ownerId: null });
+            assert.equal(updateSpy.mock.callCount(), 0);
+
+            const readerDelete = await commentService.deleteComment({
+                commentId: 51,
+                userId: 5,
+                userRole: 'reader'
+            });
+            assert.deepEqual(readerDelete, { status: 'forbidden', articleId: 12, ownerId: null });
+            assert.equal(deleteSpy.mock.callCount(), 0);
+
+            const adminDelete = await commentService.deleteComment({
+                commentId: 51,
+                userId: 1,
+                userRole: 'admin'
+            });
+            assert.deepEqual(adminDelete, {
+                status: 'deleted',
+                commentId: 51,
+                articleId: 12,
+                deletedByAdmin: true
+            });
+            assert.equal(deleteSpy.mock.callCount(), 1);
         });
     });
 });

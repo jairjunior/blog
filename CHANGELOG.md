@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-08
+
+### Added
+- Unit test suite (`tests/unit/articleAndCommentModels.test.js`) verifying SQL schema contracts (`articles` naming, explicit column projections, published-only filters, bounded `LIMIT` clamping, and `LEFT JOIN` fallbacks) completely offline.
+- Unit test coverage in `tests/unit/commentService.test.js` validating ownership and moderation permissions for LGPD-anonymized comments (`user_id: null`), bringing the suite to 113 passing tests across 59 suites.
+- Architectural Decision Record [ADR-0004](docs/adr/0004-standardize-editorial-domain-model-and-lgpd-integrity-policies.md) documenting the high-level editorial domain standardization and LGPD/archive integrity policies.
+
+### Changed
+- Standardized editorial persistence queries, service return contracts (`articleId`), audit log messages, error messages, and test fixtures from legacy `posts`/`post_id` naming to `articles`/`article_id` across `src/models/articleModel.js`, `src/models/commentModel.js`, `src/services/commentService.js`, and `src/controllers/commentsController.js`. See [ADR-0004](docs/adr/0004-standardize-editorial-domain-model-and-lgpd-integrity-policies.md).
+- Updated `commentModel.getComments()` to use `LEFT JOIN users` with an anonymized fallback label (`Usuário removido`) so comments from deleted accounts remain visible in compliance with LGPD.
+- Updated `articleModel.getArticleBySlugs()` to use `LEFT JOIN authors` with a user-name fallback for defense-in-depth resilience, and projected article view counts in public article queries.
+- Updated documentation cross-reference paths in backend and test comments to match the reorganized `docs/` structure.
+
+### Removed
+- Removed unused legacy helper `commentModel.getLastCommentTimeByUser()`.
+
+### Security
+- Added explicit null-owner guards (`user_id !== null`) in `src/services/commentService.js` and `src/controllers/viewsController.js` so anonymized comments can never match edit/delete ownership checks for regular users while remaining deletable by `admin` moderators (CWE-639 / CWE-862).
+
 ## [1.5.0] - 2026-12-07
 
 ### Added

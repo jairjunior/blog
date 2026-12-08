@@ -148,7 +148,10 @@ async function renderArticleBySlugs(req, res) {
                 Number.isFinite(updatedMs) &&
                 updatedMs - createdMs >= 1000;
 
-            const isAuthor = isVerifiedUser && Number(currentUser.id) === Number(comment.user_id);
+            const isAuthor =
+                isVerifiedUser &&
+                comment.user_id !== null &&
+                Number(currentUser.id) === Number(comment.user_id);
             const isAdmin = isVerifiedUser && currentUser.role === 'admin';
 
             return {

@@ -4,7 +4,7 @@
  * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`):
  * - Relies on route-level `commentLimiter`, `requireAuth`, and `requireVerified`
  * - Validates slugs (`slugSchema`) and body (`commentSchema`) via Zod
- * - Delegates lexical filtering, published-post lookup, progressive cooldown,
+ * - Delegates lexical filtering, published-article lookup, progressive cooldown,
  *   per-article cap (`3`), and persistence to `commentService`
  * - Emits structured audit, warn, block, and error logs with forensic `req` context
  *****************************************************************************/
@@ -65,8 +65,8 @@ async function postComment(req, res) {
     if (!parsedCategory.success || !parsedArticle.success) {
         return res.status(404).json({
             success: false,
-            messageEn: 'Post not found.',
-            messagePt: 'Post não encontrado.'
+            messageEn: 'Article not found.',
+            messagePt: 'Artigo não encontrado.'
         });
     }
 
@@ -120,15 +120,15 @@ async function postComment(req, res) {
         if (result.status === 'article_not_found') {
             return res.status(404).json({
                 success: false,
-                messageEn: 'Post not found.',
-                messagePt: 'Post não encontrado.'
+                messageEn: 'Article not found.',
+                messagePt: 'Artigo não encontrado.'
             });
         }
 
         if (result.status === 'limit_reached') {
             printRateLimitBlock(
                 'COMMENTS_BLOCK_LIMIT_REACHED',
-                `Per-article comment cap (${result.maxComments}) reached by user ID: [${userId}] on post ID: [${result.postId}]`,
+                `Per-article comment cap (${result.maxComments}) reached by user ID: [${userId}] on article ID: [${result.articleId}]`,
                 req
             );
             return res.status(429).json({
@@ -143,7 +143,7 @@ async function postComment(req, res) {
             const wait = formatRemainingDuration(result.remainingSeconds);
             printRateLimitBlock(
                 'COMMENTS_BLOCK_COOLDOWN',
-                `Comment cooldown active for user ID: [${userId}] on post ID: [${result.postId}]. Remaining: ${result.remainingSeconds}s`,
+                `Comment cooldown active for user ID: [${userId}] on article ID: [${result.articleId}]. Remaining: ${result.remainingSeconds}s`,
                 req
             );
             res.set('Retry-After', String(result.remainingSeconds));
@@ -162,7 +162,7 @@ async function postComment(req, res) {
 
         printSecurityAudit(
             'COMMENTS_AUDIT_CREATED',
-            `Comment ID: [${result.commentId}] created by user ID: [${userId}] on post ID: [${result.postId}]`,
+            `Comment ID: [${result.commentId}] created by user ID: [${userId}] on article ID: [${result.articleId}]`,
             req
         );
 
@@ -261,7 +261,7 @@ async function updateComment(req, res) {
 
         printSecurityAudit(
             'COMMENTS_AUDIT_EDITED',
-            `Comment ID: [${result.commentId}] edited by author user ID: [${userId}] on post ID: [${result.postId}]`,
+            `Comment ID: [${result.commentId}] edited by author user ID: [${userId}] on article ID: [${result.articleId}]`,
             req
         );
 
@@ -331,7 +331,7 @@ async function deleteComment(req, res) {
         const actorLabel = result.deletedByAdmin ? 'admin' : 'author';
         printSecurityAudit(
             'COMMENTS_AUDIT_DELETED',
-            `Comment ID: [${result.commentId}] deleted by ${actorLabel} user ID: [${currentUser.id}] on post ID: [${result.postId}]`,
+            `Comment ID: [${result.commentId}] deleted by ${actorLabel} user ID: [${currentUser.id}] on article ID: [${result.articleId}]`,
             req
         );
 
