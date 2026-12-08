@@ -208,6 +208,130 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
         });
     });
 
+    describe('PATCH & DELETE /api/comments/:id (Author Edit & Author/Admin Delete)', () => {
+        it('enforces auth, ID validation, lexical filter, anti-IDOR, and success on PATCH /api/comments/:id', async () => {
+            const verifiedCookie = makeAuthCookieHeader({
+                id: 10,
+                role: 'reader',
+                isVerified: true
+            });
+
+            // 1. Unauthenticated -> 401
+            const unauthRes = await request(app)
+                .patch('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .send({ commentContent: 'Editado' });
+            assert.equal(unauthRes.status, 401);
+
+            // 2. Invalid ID -> 400
+            const badIdRes = await request(app)
+                .patch('/api/comments/1abc')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Editado' });
+            assert.equal(badIdRes.status, 400);
+
+            // 3. Lexical block -> 400 LEXICAL_FILTER_BLOCKED
+            mock.method(commentService, 'editComment', async () => ({
+                status: 'blocked_lexical'
+            }));
+            const lexicalRes = await request(app)
+                .patch('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Texto bloqueado' });
+            assert.equal(lexicalRes.status, 400);
+            assert.equal(lexicalRes.body.code, 'LEXICAL_FILTER_BLOCKED');
+            mock.restoreAll();
+
+            // 4. IDOR forbidden -> 403
+            mock.method(commentService, 'editComment', async () => ({
+                status: 'forbidden',
+                postId: 12,
+                ownerId: 99
+            }));
+            const idorRes = await request(app)
+                .patch('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Tentativa IDOR' });
+            assert.equal(idorRes.status, 403);
+            mock.restoreAll();
+
+            // 5. Author valid edit -> 200
+            mock.method(commentService, 'editComment', async () => ({
+                status: 'updated',
+                commentId: 50,
+                postId: 12
+            }));
+            const okRes = await request(app)
+                .patch('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', verifiedCookie)
+                .send({ commentContent: 'Comentário atualizado com sucesso!' });
+            assert.equal(okRes.status, 200);
+            assert.equal(okRes.body.success, true);
+            assert.equal(okRes.body.commentId, 50);
+        });
+
+        it('enforces auth, ID validation, anti-IDOR, not_found, and author/admin deletion on DELETE /api/comments/:id', async () => {
+            const readerCookie = makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: true });
+            const adminCookie = makeAuthCookieHeader({ id: 1, role: 'admin', isVerified: true });
+
+            // 1. Unauthenticated -> 401
+            const unauthRes = await request(app)
+                .delete('/api/comments/50')
+                .set('Origin', 'http://localhost:3000');
+            assert.equal(unauthRes.status, 401);
+
+            // 2. Invalid ID -> 400
+            const badIdRes = await request(app)
+                .delete('/api/comments/0')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', readerCookie);
+            assert.equal(badIdRes.status, 400);
+
+            // 3. IDOR forbidden -> 403
+            mock.method(commentService, 'deleteComment', async () => ({
+                status: 'forbidden',
+                postId: 12,
+                ownerId: 99
+            }));
+            const idorRes = await request(app)
+                .delete('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', readerCookie);
+            assert.equal(idorRes.status, 403);
+            mock.restoreAll();
+
+            // 4. Not found -> 404
+            mock.method(commentService, 'deleteComment', async () => ({
+                status: 'not_found'
+            }));
+            const notFoundRes = await request(app)
+                .delete('/api/comments/999')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', adminCookie);
+            assert.equal(notFoundRes.status, 404);
+            mock.restoreAll();
+
+            // 5. Valid deletion by admin -> 200
+            mock.method(commentService, 'deleteComment', async () => ({
+                status: 'deleted',
+                commentId: 50,
+                postId: 12,
+                deletedByAdmin: true
+            }));
+            const okRes = await request(app)
+                .delete('/api/comments/50')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', adminCookie);
+            assert.equal(okRes.status, 200);
+            assert.equal(okRes.body.success, true);
+            assert.equal(okRes.body.commentId, 50);
+        });
+    });
+
     describe('POST /api/contact — Business Rule Rate Limit (2 messages / 15 min per IP)', () => {
         it('allows 2 valid contact submissions and blocks the 3rd with HTTP 429 + Retry-After', async () => {
             emailService.setTransporter({

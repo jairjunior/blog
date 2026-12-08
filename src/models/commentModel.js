@@ -42,8 +42,10 @@ async function getComments(postId, limit = 20) {
     const query = `
     SELECT
       c.id,
+      c.user_id,
       c.content,
       c.created_at,
+      c.updated_at,
       CONCAT(u.first_name, ' ', u.last_name) AS user_name
     FROM comments c
     INNER JOIN users u ON c.user_id = u.id
@@ -53,6 +55,48 @@ async function getComments(postId, limit = 20) {
   `;
     const [rows] = await databasePool.query(query, [postId, safeLimit]);
     return rows;
+}
+
+/**
+ * Retrieves a single comment record by numeric ID using an explicit projection.
+ *
+ * @param {number} commentId - Comment numeric ID.
+ * @returns {Promise<{ id: number, post_id: number, user_id: number, content: string, created_at: Date, updated_at: Date | null } | null>}
+ */
+async function getCommentById(commentId) {
+    const query = `
+    SELECT id, post_id, user_id, content, created_at, updated_at
+    FROM comments
+    WHERE id = ?
+    LIMIT 1
+  `;
+    const [rows] = await databasePool.query(query, [commentId]);
+    return rows[0] || null;
+}
+
+/**
+ * Updates the text content of an existing comment and records `updated_at = NOW()`.
+ *
+ * @param {number} commentId - Comment numeric ID.
+ * @param {string} commentContent - Validated new comment content.
+ * @returns {Promise<boolean>} True if a row was updated.
+ */
+async function updateCommentContent(commentId, commentContent) {
+    const query = 'UPDATE comments SET content = ?, updated_at = NOW() WHERE id = ?';
+    const [result] = await databasePool.query(query, [commentContent, commentId]);
+    return result.affectedRows > 0;
+}
+
+/**
+ * Permanently deletes a comment record by numeric ID.
+ *
+ * @param {number} commentId - Comment numeric ID.
+ * @returns {Promise<boolean>} True if a row was deleted.
+ */
+async function deleteCommentById(commentId) {
+    const query = 'DELETE FROM comments WHERE id = ?';
+    const [result] = await databasePool.query(query, [commentId]);
+    return result.affectedRows > 0;
 }
 
 /**
@@ -106,6 +150,9 @@ async function getLastCommentTimeByUser(postId, userId) {
 module.exports = {
     createComment,
     getComments,
+    getCommentById,
+    updateCommentContent,
+    deleteCommentById,
     getUserCommentActivityOnPost,
     getLastCommentTimeByUser
 };

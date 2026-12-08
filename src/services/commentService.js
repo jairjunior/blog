@@ -209,6 +209,93 @@ async function submitComment({
     };
 }
 
+/**
+ * Edits an existing comment's content after enforcing lexical filtering and
+ * strict author ownership (anti-IDOR, CWE-639). Even admins cannot rewrite
+ * another user's comment text. Does not send email notifications (reserved for
+ * future Phase 4.3 admin panel notifications).
+ *
+ * @param {object} payload - Edit request parameters.
+ * @param {number} payload.commentId - Target comment numeric ID.
+ * @param {number} payload.userId - Authenticated verified user ID.
+ * @param {string} payload.commentContent - Trimmed, length-validated new content.
+ * @returns {Promise<
+ *   | { status: 'blocked_lexical' }
+ *   | { status: 'not_found' }
+ *   | { status: 'forbidden', postId: number, ownerId: number }
+ *   | { status: 'updated', commentId: number, postId: number }
+ * >}
+ */
+async function editComment({ commentId, userId, commentContent }) {
+    if (lexicalFilter.containsBlockedTerms(commentContent)) {
+        return { status: 'blocked_lexical' };
+    }
+
+    const existing = await commentModel.getCommentById(commentId);
+    if (!existing) {
+        return { status: 'not_found' };
+    }
+
+    if (Number(existing.user_id) !== Number(userId)) {
+        return {
+            status: 'forbidden',
+            postId: existing.post_id,
+            ownerId: existing.user_id
+        };
+    }
+
+    await commentModel.updateCommentContent(commentId, commentContent);
+
+    // Future hook (Phase 4.3): record edit notification in Admin Panel (no email sent)
+    return {
+        status: 'updated',
+        commentId,
+        postId: existing.post_id
+    };
+}
+
+/**
+ * Permanently deletes an existing comment if the caller is either the comment
+ * author or an `admin` (anti-IDOR / RBAC, CWE-639 / CWE-862). Does not send
+ * email notifications (reserved for future Phase 4.3 admin panel notifications).
+ *
+ * @param {object} payload - Deletion request parameters.
+ * @param {number} payload.commentId - Target comment numeric ID.
+ * @param {number} payload.userId - Authenticated verified user ID.
+ * @param {string} payload.userRole - Authenticated user role (`admin`, `reader`, etc.).
+ * @returns {Promise<
+ *   | { status: 'not_found' }
+ *   | { status: 'forbidden', postId: number, ownerId: number }
+ *   | { status: 'deleted', commentId: number, postId: number, deletedByAdmin: boolean }
+ * >}
+ */
+async function deleteComment({ commentId, userId, userRole }) {
+    const existing = await commentModel.getCommentById(commentId);
+    if (!existing) {
+        return { status: 'not_found' };
+    }
+
+    const isOwner = Number(existing.user_id) === Number(userId);
+    const isAdmin = userRole === 'admin';
+    if (!isOwner && !isAdmin) {
+        return {
+            status: 'forbidden',
+            postId: existing.post_id,
+            ownerId: existing.user_id
+        };
+    }
+
+    await commentModel.deleteCommentById(commentId);
+
+    // Future hook (Phase 4.3): record deletion notification in Admin Panel (no email sent)
+    return {
+        status: 'deleted',
+        commentId,
+        postId: existing.post_id,
+        deletedByAdmin: isAdmin && !isOwner
+    };
+}
+
 module.exports = {
     MAX_COMMENTS_PER_USER_PER_ARTICLE,
     FIRST_COOLDOWN_SECONDS,
@@ -217,5 +304,7 @@ module.exports = {
     buildArticleUrl,
     notifyNewComment,
     checkCommentCooldown,
-    submitComment
+    submitComment,
+    editComment,
+    deleteComment
 };

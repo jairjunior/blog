@@ -223,7 +223,11 @@
             <div class="comments-list">
                 <% if (typeof comments !== 'undefined' && Array.isArray(comments) && comments.length > 0) { %>
                     <% comments.forEach(function(comment) { %>
-                        <article class="comment-item" data-comment-id="<%= comment.id %>">
+                        <article
+                            class="comment-item"
+                            data-comment-id="<%= comment.id %>"
+                            data-raw-content="<%= comment.content %>"
+                        >
                             <img
                                 class="comment-avatar"
                                 src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>"
@@ -238,9 +242,77 @@
                                             datetime="<%= comment.created_at_iso || '' %>"
                                             title="<%= comment.created_at_full || '' %>"
                                         ><%= comment.created_at_formatted || comment.created_at %></time>
+                                        <% if (comment.is_edited) { %>
+                                            <span class="comment-edited-wrapper">
+                                                <button
+                                                    type="button"
+                                                    class="comment-edited-badge"
+                                                    aria-expanded="false"
+                                                    aria-describedby="editedTooltip-<%= comment.id %>"
+                                                >Editado</button>
+                                                <span
+                                                    id="editedTooltip-<%= comment.id %>"
+                                                    class="comment-edited-tooltip"
+                                                    role="tooltip"
+                                                    data-edited-iso="<%= comment.updated_at_iso || '' %>"
+                                                >Editado em <%= comment.updated_at_formatted || '' %></span>
+                                            </span>
+                                        <% } %>
                                     </div>
-                                    <%# Dedicated slot reserved for Phase 4.3 moderation/author actions (edit, delete, report) %>
-                                    <div class="comment-actions-slot" aria-label="Ações do comentário"></div>
+                                    <div class="comment-actions-slot" aria-label="Ações do comentário">
+                                        <% if (comment.can_edit) { %>
+                                            <button
+                                                type="button"
+                                                class="comment-action-btn comment-edit-btn"
+                                                aria-label="Editar comentário"
+                                                title="Editar comentário"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    aria-hidden="true"
+                                                    focusable="false"
+                                                >
+                                                    <path d="M12 20h9"></path>
+                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                                </svg>
+                                            </button>
+                                        <% } %>
+                                        <% if (comment.can_delete) { %>
+                                            <button
+                                                type="button"
+                                                class="comment-action-btn comment-delete-btn"
+                                                aria-label="Excluir comentário"
+                                                title="Excluir comentário"
+                                            >
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="16"
+                                                    height="16"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    aria-hidden="true"
+                                                    focusable="false"
+                                                >
+                                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                                </svg>
+                                            </button>
+                                        <% } %>
+                                    </div>
                                 </header>
                                 <div class="comment-text comment-markdown"><%- typeof comment.formatted_content === 'string' ? comment.formatted_content : comment.content %></div>
                             </div>
@@ -300,6 +372,41 @@
 
                 <button type="submit" class="reauth-modal-btn">Efetuar Login e Postar Comentário</button>
             </form>
+        </div>
+    </div>
+
+    <%# Accessible Comment Deletion Confirmation Modal %>
+    <div
+        id="deleteCommentModal"
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="deleteCommentModalTitle"
+        aria-describedby="deleteCommentModalDesc"
+    >
+        <div class="confirm-modal-card">
+            <button
+                type="button"
+                id="deleteCommentCloseBtn"
+                class="modal-close-btn"
+                aria-label="Fechar janela de confirmação"
+                title="Fechar"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <h3 id="deleteCommentModalTitle" class="confirm-modal-title">Excluir comentário</h3>
+            <p id="deleteCommentModalDesc" class="confirm-modal-desc">
+                Tem certeza de que deseja excluir este comentário? Essa ação é permanente e não poderá ser desfeita.
+            </p>
+            <p id="deleteCommentFeedback" class="error-message confirm-modal-feedback" role="alert"></p>
+            <div class="confirm-modal-actions">
+                <button type="button" id="deleteCommentCancelBtn" class="btn-modal-cancel">
+                    Cancelar
+                </button>
+                <button type="button" id="deleteCommentConfirmBtn" class="btn-modal-danger">
+                    Excluir
+                </button>
+            </div>
         </div>
     </div>
 

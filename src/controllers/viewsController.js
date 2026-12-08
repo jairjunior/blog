@@ -133,23 +133,44 @@ async function renderArticleBySlugs(req, res) {
             });
         }
 
+        const currentUser = res.locals.currentUser;
+        const isVerifiedUser = Boolean(currentUser && currentUser.isVerified === true);
+
         const rawComments = await commentModel.getComments(article.id);
         const comments = rawComments.map((comment) => {
-            const dateInfo = formatCommentDatePt(comment.created_at);
+            const createdInfo = formatCommentDatePt(comment.created_at);
+            const updatedInfo = comment.updated_at ? formatCommentDatePt(comment.updated_at) : null;
+
+            const createdMs = new Date(comment.created_at).getTime();
+            const updatedMs = comment.updated_at ? new Date(comment.updated_at).getTime() : NaN;
+            const isEdited =
+                Number.isFinite(createdMs) &&
+                Number.isFinite(updatedMs) &&
+                updatedMs - createdMs >= 1000;
+
+            const isAuthor = isVerifiedUser && Number(currentUser.id) === Number(comment.user_id);
+            const isAdmin = isVerifiedUser && currentUser.role === 'admin';
+
             return {
                 ...comment,
                 formatted_content: renderSafeCommentMarkdown(comment.content),
-                created_at_formatted: dateInfo.formatted,
-                created_at_full: dateInfo.full,
-                created_at_iso: dateInfo.iso
+                created_at_formatted: createdInfo.formatted,
+                created_at_full: createdInfo.full,
+                created_at_iso: createdInfo.iso,
+                is_edited: isEdited,
+                updated_at_formatted: isEdited && updatedInfo ? updatedInfo.formatted : '',
+                updated_at_full: isEdited && updatedInfo ? updatedInfo.full : '',
+                updated_at_iso: isEdited && updatedInfo ? updatedInfo.iso : '',
+                can_edit: isAuthor,
+                can_delete: isAuthor || isAdmin
             };
         });
 
         let commentLimitReached = false;
-        if (res.locals.currentUser && res.locals.currentUser.isVerified === true) {
+        if (isVerifiedUser) {
             const commentPolicy = await commentService.checkCommentCooldown(
                 article.id,
-                res.locals.currentUser.id
+                currentUser.id
             );
             commentLimitReached =
                 commentPolicy.allowed === false && commentPolicy.reason === 'limit_reached';

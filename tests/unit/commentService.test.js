@@ -255,4 +255,151 @@ describe('commentService.js — Lexical Filter, Progressive Cooldown & 3-Comment
             assert.equal(result.notificationError, smtpError);
         });
     });
+
+    describe('editComment()', () => {
+        it('rejects blocked lexical terms before querying or updating the database', async () => {
+            lexicalFilter.setBlocklistTerms(['palavraproibida']);
+            const getSpy = mock.method(commentModel, 'getCommentById', async () => ({
+                id: 50,
+                post_id: 12,
+                user_id: 5
+            }));
+            const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
+
+            const result = await commentService.editComment({
+                commentId: 50,
+                userId: 5,
+                commentContent: 'Editando com palavraproibida!'
+            });
+
+            assert.deepEqual(result, { status: 'blocked_lexical' });
+            assert.equal(getSpy.mock.callCount(), 0);
+            assert.equal(updateSpy.mock.callCount(), 0);
+        });
+
+        it('returns not_found when comment does not exist and forbidden on IDOR attempts', async () => {
+            mock.method(commentModel, 'getCommentById', async () => null);
+            const missing = await commentService.editComment({
+                commentId: 999,
+                userId: 5,
+                commentContent: 'Texto válido'
+            });
+            assert.deepEqual(missing, { status: 'not_found' });
+            mock.restoreAll();
+
+            mock.method(commentModel, 'getCommentById', async () => ({
+                id: 50,
+                post_id: 12,
+                user_id: 77
+            }));
+            const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
+            const idor = await commentService.editComment({
+                commentId: 50,
+                userId: 5,
+                commentContent: 'Tentando alterar comentário alheio'
+            });
+            assert.deepEqual(idor, { status: 'forbidden', postId: 12, ownerId: 77 });
+            assert.equal(updateSpy.mock.callCount(), 0);
+        });
+
+        it('updates content when caller is the author and does not send any email', async () => {
+            mock.method(commentModel, 'getCommentById', async () => ({
+                id: 50,
+                post_id: 12,
+                user_id: 5
+            }));
+            const updateSpy = mock.method(commentModel, 'updateCommentContent', async () => true);
+            const emailSpy = mock.method(
+                emailService,
+                'sendNewCommentNotificationEmail',
+                async () => {
+                    throw new Error('Edit must never dispatch an email notification');
+                }
+            );
+
+            const result = await commentService.editComment({
+                commentId: 50,
+                userId: 5,
+                commentContent: 'Texto corrigido com **Markdown**!'
+            });
+
+            assert.deepEqual(result, { status: 'updated', commentId: 50, postId: 12 });
+            assert.equal(updateSpy.mock.callCount(), 1);
+            assert.deepEqual(updateSpy.mock.calls[0].arguments, [
+                50,
+                'Texto corrigido com **Markdown**!'
+            ]);
+            assert.equal(emailSpy.mock.callCount(), 0);
+        });
+    });
+
+    describe('deleteComment()', () => {
+        it('returns not_found for missing comments and blocks non-admin IDOR attempts', async () => {
+            mock.method(commentModel, 'getCommentById', async () => null);
+            const missing = await commentService.deleteComment({
+                commentId: 999,
+                userId: 5,
+                userRole: 'reader'
+            });
+            assert.deepEqual(missing, { status: 'not_found' });
+            mock.restoreAll();
+
+            mock.method(commentModel, 'getCommentById', async () => ({
+                id: 50,
+                post_id: 12,
+                user_id: 77
+            }));
+            const deleteSpy = mock.method(commentModel, 'deleteCommentById', async () => true);
+            const idor = await commentService.deleteComment({
+                commentId: 50,
+                userId: 5,
+                userRole: 'reader'
+            });
+            assert.deepEqual(idor, { status: 'forbidden', postId: 12, ownerId: 77 });
+            assert.equal(deleteSpy.mock.callCount(), 0);
+        });
+
+        it('allows author and admin to delete comments without sending emails', async () => {
+            const emailSpy = mock.method(
+                emailService,
+                'sendNewCommentNotificationEmail',
+                async () => {
+                    throw new Error('Delete must never dispatch an email notification');
+                }
+            );
+            mock.method(commentModel, 'getCommentById', async () => ({
+                id: 50,
+                post_id: 12,
+                user_id: 5
+            }));
+            const deleteSpy = mock.method(commentModel, 'deleteCommentById', async () => true);
+
+            const byAuthor = await commentService.deleteComment({
+                commentId: 50,
+                userId: 5,
+                userRole: 'reader'
+            });
+            assert.deepEqual(byAuthor, {
+                status: 'deleted',
+                commentId: 50,
+                postId: 12,
+                deletedByAdmin: false
+            });
+
+            const byAdmin = await commentService.deleteComment({
+                commentId: 50,
+                userId: 1,
+                userRole: 'admin'
+            });
+            assert.deepEqual(byAdmin, {
+                status: 'deleted',
+                commentId: 50,
+                postId: 12,
+                deletedByAdmin: true
+            });
+
+            assert.equal(deleteSpy.mock.callCount(), 2);
+            assert.equal(emailSpy.mock.callCount(), 0);
+        });
+    });
 });
