@@ -242,10 +242,14 @@ const contactLimiter = createRateLimiter({
     }
 });
 
-/** Comment submission edge guard: max 10 requests per IP every 15 minutes. */
+/**
+ * Comment submission edge anti-flood guard: max 30 requests per IP every 15 minutes.
+ * Intentionally higher than per-article domain cooldown/caps so legitimate users
+ * across multiple articles or shared networks hit domain rules first.
+ */
 const commentLimiter = createRateLimiter({
     windowMs: 15 * MINUTE_MS,
-    limit: 10,
+    limit: 30,
     event: 'COMMENTS_BLOCK_COOLDOWN',
     message: {
         success: false,

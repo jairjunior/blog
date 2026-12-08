@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-07
+
+### Added
+- Native anti-bot honeypot protection across all 4 public forms (`/login`, `/cadastrar`, `/recuperar-senha`, `/contato`) via reusable off-screen partial (`src/views/partials/honeypot-field.ejs`), `.form-aux-field` CSS utility, and `src/middlewares/honeypotMiddleware.js` with silent anti-enumeration rejection and forensic warning logs.
+- Private, ReDoS-safe lexical moderation filter (`src/utils/lexicalFilter.js`) loading a gitignored blocklist via `COMMENT_BLOCKLIST_PATH` (`config/comment-blocklist.txt`), supporting Unicode diacritic folding, basic leetspeak decoding, stretched-character detection, and whole-word/exact-phrase boundaries.
+- Progressive comment cooldown (`120s` after 1st comment, `300s` after 2nd) and hard cap of `3` comments per user per article (`HTTP 429` with `Retry-After` and explicit `remainingSeconds`), backed by single-query `commentModel.getUserCommentActivityOnPost()` and SSR pre-check disabling the composer when the limit is reached.
+- Non-blocking admin email notifications for newly published comments via `ADMIN_NOTIFICATION_EMAIL` (falling back to `CONTACT_RECIPIENT_EMAIL` / `EMAIL_USER`) with standardized `[outOfBounds] Comentário: <Article Title>` subject in `emailService.sendNewCommentNotificationEmail()`.
+- Zero-dependency, XSS-safe Markdown comment renderer (`src/utils/commentMarkdown.js`) supporting `*italic*` / `_italic_`, `**bold**`, `~~strikethrough~~`, `` `inline code` ``, `> blockquotes`, `-`/`*` bullet lists, and native Unicode emojis (`utf8mb4`), paired with a framed comment composer, Markdown hints, and a native 36-emoji cursor-inserting popover.
+- Author inline comment editing (`PATCH /api/comments/:id`) with emoji picker, gear-spinning Save feedback, lexical filtering, and mobile/desktop `"Editado"` badge tooltip, plus author/admin comment deletion (`DELETE /api/comments/:id`) with an accessible confirmation modal (circular close button, initial focus on Cancel, danger Delete button, blurred/inert background).
+- Generic `requestJson()`, `patchJson()`, and `deleteJson()` helpers in `public/js/core/http.js`.
+- 36 new unit and HTTP integration tests (totaling 110 passing tests across 56 suites) covering honeypot SSR/API interception, lexical filtering, progressive cooldown, 3-comment cap, admin email resilience, safe Markdown/dates, and edit/delete anti-IDOR/RBAC flows.
+
+### Changed
+- Configured `timezone: 'Z'` in `src/config/database.js` and added client-side `formatLocalCommentDates()` in `public/js/article.js` so posted comment dates and `"Editado"` tooltips render cleanly (`DD/MM/YYYY às HH:mm`) in each viewer's local timezone.
+- Calibrated `commentLimiter` edge ceiling to `30` requests per `15` minutes per IP in `src/middlewares/rateLimiters.js` so per-article progressive cooldown and 3-comment cap take precedence for legitimate users.
+- Updated `articleModel.getArticleIdBySlugs()` to project `p.title` alongside `p.id` and `commentModel.getComments()` to project `c.user_id` and `c.updated_at`.
+
+### Fixed
+- Fixed live comment cooldown countdown in `public/js/article.js` by consuming explicit numeric `remainingSeconds` and `data.code` (`COMMENT_COOLDOWN` vs. `COMMENT_LIMIT_REACHED`) instead of regex text parsing.
+- Prevented Chrome Autofill and password managers from populating the honeypot field on `/login` by placing the partial after submit buttons, setting `autocomplete="username"`, using a neutral label/class (`.form-aux-field`), and adding password-manager ignore hints.
+
+### Security
+- Enforced strict author-only ownership on `PATCH /api/comments/:id` and author-or-admin authorization on `DELETE /api/comments/:id` (CWE-639 / CWE-862), emitting `USERS_WARN_IDOR_ATTEMPT`, `COMMENTS_AUDIT_EDITED`, and `COMMENTS_AUDIT_DELETED`.
+- Escaped 100% of raw HTML before applying restricted Markdown rules in `commentMarkdown.js` (CWE-79) and kept the lexical blocklist strictly outside version control (`.gitignore`).
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

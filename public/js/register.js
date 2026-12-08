@@ -105,6 +105,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const companyFax = registerForm.elements.companyFax
+            ? registerForm.elements.companyFax.value
+            : '';
+
         const originalBtnHtml = setButtonLoading(submitBtn, 'Cadastrando...');
         isSubmitting = true;
         let requestSucceeded = false;
@@ -112,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const responseData = await postJsonSafe(
                 '/api/auth/register',
-                { firstName, lastName, email, password },
+                { firstName, lastName, email, password, companyFax },
                 { defaultErrorMessage: 'Não foi possível concluir o cadastro.' }
             );
 

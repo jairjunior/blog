@@ -21,6 +21,7 @@ const pool = mysql.createPool({
     queueLimit: 50,
     connectTimeout: 10_000,
     charset: 'utf8mb4',
+    timezone: 'Z',
     enableKeepAlive: true,
     keepAliveInitialDelay: 0
 });

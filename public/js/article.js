@@ -5,20 +5,311 @@
  * and accessible focus management.
  */
 
-import { postJson, getFriendlyErrorMessage } from './core/http.js';
+import { postJson, patchJson, deleteJson, getFriendlyErrorMessage } from './core/http.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
+
+/* ==========================================================================
+ * Curated Comment Emoji Palette (Native Lightweight Popover)
+ * ========================================================================== */
+
+const COMMENT_EMOJIS = [
+    '👍',
+    '👏',
+    '🔥',
+    '🚀',
+    '💡',
+    '❤️',
+    '😄',
+    '😊',
+    '🤔',
+    '😅',
+    '🤯',
+    '👀',
+    '🙌',
+    '🎉',
+    '💪',
+    '🤝',
+    '🙏',
+    '😎',
+    '💻',
+    '🐛',
+    '🔧',
+    '⚙️',
+    '🔐',
+    '🛡️',
+    '📚',
+    '⚡',
+    '✅',
+    '❌',
+    '⚠️',
+    '📌',
+    '🧠',
+    '🧪',
+    '📝',
+    '🎯',
+    '☕',
+    '🌟'
+];
+
+/**
+ * Initializes the lightweight native emoji picker popover bound to a textarea.
+ * Inserts chosen emojis at the exact cursor/selection position while respecting
+ * `maxLength` and providing accessible Escape / outside-click dismissal.
+ * Returns a `destroy()` cleanup function for dynamically mounted editors.
+ *
+ * @param {object} config - Picker DOM references.
+ * @param {HTMLButtonElement | null} config.buttonEl - Toggle button element.
+ * @param {HTMLElement | null} config.popoverEl - Popover dialog container.
+ * @param {HTMLTextAreaElement | null} config.textareaEl - Target comment textarea.
+ * @returns {() => void} Cleanup callback removing global document listeners.
+ */
+function initEmojiPicker({ buttonEl, popoverEl, textareaEl }) {
+    if (!buttonEl || !popoverEl || !textareaEl) return () => {};
+
+    const fragment = document.createDocumentFragment();
+    COMMENT_EMOJIS.forEach((emoji) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.type = 'button';
+        optionBtn.className = 'emoji-option';
+        optionBtn.textContent = emoji;
+        optionBtn.setAttribute('aria-label', `Inserir emoji ${emoji}`);
+
+        optionBtn.addEventListener('click', () => {
+            const start = textareaEl.selectionStart ?? textareaEl.value.length;
+            const end = textareaEl.selectionEnd ?? textareaEl.value.length;
+            const currentValue = textareaEl.value;
+            const maxLen = textareaEl.maxLength > 0 ? textareaEl.maxLength : Infinity;
+
+            const nextValue = currentValue.slice(0, start) + emoji + currentValue.slice(end);
+            if (nextValue.length <= maxLen) {
+                textareaEl.value = nextValue;
+                const nextCaret = start + emoji.length;
+                textareaEl.setSelectionRange(nextCaret, nextCaret);
+                textareaEl.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            closePopover(false);
+            textareaEl.focus();
+        });
+
+        fragment.appendChild(optionBtn);
+    });
+    popoverEl.appendChild(fragment);
+
+    const openPopover = () => {
+        popoverEl.classList.remove('hidden');
+        popoverEl.setAttribute('aria-hidden', 'false');
+        buttonEl.setAttribute('aria-expanded', 'true');
+    };
+
+    const closePopover = (restoreButtonFocus = false) => {
+        if (popoverEl.classList.contains('hidden')) return;
+        popoverEl.classList.add('hidden');
+        popoverEl.setAttribute('aria-hidden', 'true');
+        buttonEl.setAttribute('aria-expanded', 'false');
+        if (restoreButtonFocus) {
+            buttonEl.focus();
+        }
+    };
+
+    const handleButtonClick = (event) => {
+        event.stopPropagation();
+        if (popoverEl.classList.contains('hidden')) {
+            openPopover();
+        } else {
+            closePopover(false);
+        }
+    };
+
+    const handleOutsideClick = (event) => {
+        if (
+            !popoverEl.classList.contains('hidden') &&
+            !popoverEl.contains(event.target) &&
+            !buttonEl.contains(event.target)
+        ) {
+            closePopover(false);
+        }
+    };
+
+    const handleKeydown = (event) => {
+        if (event.key === 'Escape' && !popoverEl.classList.contains('hidden')) {
+            event.stopPropagation();
+            closePopover(true);
+        }
+    };
+
+    buttonEl.addEventListener('click', handleButtonClick);
+    document.addEventListener('click', handleOutsideClick);
+    document.addEventListener('keydown', handleKeydown);
+
+    return () => {
+        buttonEl.removeEventListener('click', handleButtonClick);
+        document.removeEventListener('click', handleOutsideClick);
+        document.removeEventListener('keydown', handleKeydown);
+    };
+}
+
+/**
+ * Builds the smiley SVG icon used inside emoji picker toggle buttons.
+ *
+ * @returns {SVGSVGElement} Accessible decorative SVG icon.
+ */
+function createEmojiIconSvg() {
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+
+    const circle = document.createElementNS(svgNs, 'circle');
+    circle.setAttribute('cx', '12');
+    circle.setAttribute('cy', '12');
+    circle.setAttribute('r', '10');
+
+    const smile = document.createElementNS(svgNs, 'path');
+    smile.setAttribute('d', 'M8 14s1.5 2 4 2 4-2 4-2');
+
+    const leftEye = document.createElementNS(svgNs, 'line');
+    leftEye.setAttribute('x1', '9');
+    leftEye.setAttribute('y1', '9');
+    leftEye.setAttribute('x2', '9.01');
+    leftEye.setAttribute('y2', '9');
+
+    const rightEye = document.createElementNS(svgNs, 'line');
+    rightEye.setAttribute('x1', '15');
+    rightEye.setAttribute('y1', '9');
+    rightEye.setAttribute('x2', '15.01');
+    rightEye.setAttribute('y2', '9');
+
+    svg.append(circle, smile, leftEye, rightEye);
+    return svg;
+}
+
+/**
+ * Formats all rendered `<time class="comment-date" datetime="...">` elements
+ * into the viewer's local browser timezone (`DD/MM/YYYY às HH:mm`) with a full
+ * localized PT-BR date tooltip.
+ */
+function formatLocalCommentDates() {
+    const timeElements = document.querySelectorAll('time.comment-date[datetime]');
+    if (timeElements.length === 0) return;
+
+    const pad = (num) => String(num).padStart(2, '0');
+
+    timeElements.forEach((timeEl) => {
+        const isoValue = timeEl.getAttribute('datetime');
+        if (!isoValue) return;
+
+        const date = new Date(isoValue);
+        if (Number.isNaN(date.getTime())) return;
+
+        const day = pad(date.getDate());
+        const month = pad(date.getMonth() + 1);
+        const year = date.getFullYear();
+        const hours = pad(date.getHours());
+        const minutes = pad(date.getMinutes());
+
+        timeEl.textContent = `${day}/${month}/${year} às ${hours}:${minutes}`;
+
+        const fullDate = date.toLocaleDateString('pt-BR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+        timeEl.setAttribute('title', `${fullDate} às ${hours}:${minutes}`);
+    });
+
+    // Also localize "Editado" tooltip bubbles to the viewer's timezone (mobile & desktop)
+    const editedTooltips = document.querySelectorAll('.comment-edited-tooltip[data-edited-iso]');
+    editedTooltips.forEach((tooltipEl) => {
+        const isoValue = tooltipEl.getAttribute('data-edited-iso');
+        if (!isoValue) return;
+
+        const date = new Date(isoValue);
+        if (Number.isNaN(date.getTime())) return;
+
+        const day = pad(date.getDate());
+        const month = pad(date.getMonth() + 1);
+        const year = date.getFullYear();
+        const hours = pad(date.getHours());
+        const minutes = pad(date.getMinutes());
+
+        tooltipEl.textContent = `Editado em ${day}/${month}/${year} às ${hours}:${minutes}`;
+    });
+}
+
+/**
+ * Enables tap-to-toggle support on `.comment-edited-badge` buttons so mobile
+ * touch users can inspect the exact edit date/time without needing mouse hover.
+ */
+function initEditedBadgeTooltips() {
+    const wrappers = Array.from(document.querySelectorAll('.comment-edited-wrapper'));
+    if (wrappers.length === 0) return;
+
+    const closeAll = (exceptWrapper = null) => {
+        wrappers.forEach((wrapper) => {
+            if (wrapper === exceptWrapper) return;
+            wrapper.classList.remove('is-tooltip-open');
+            const badgeBtn = wrapper.querySelector('.comment-edited-badge');
+            if (badgeBtn) badgeBtn.setAttribute('aria-expanded', 'false');
+        });
+    };
+
+    wrappers.forEach((wrapper) => {
+        const badgeBtn = wrapper.querySelector('.comment-edited-badge');
+        if (!badgeBtn) return;
+
+        badgeBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const willOpen = !wrapper.classList.contains('is-tooltip-open');
+            closeAll(wrapper);
+            wrapper.classList.toggle('is-tooltip-open', willOpen);
+            badgeBtn.setAttribute('aria-expanded', String(willOpen));
+        });
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.comment-edited-wrapper')) {
+            closeAll();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeAll();
+        }
+    });
+}
 
 /* ==========================================================================
  * Page Initialization
  * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+    formatLocalCommentDates();
+    initEditedBadgeTooltips();
+
     const commentForm = document.getElementById('commentForm');
     const commentTextArea = document.getElementById('commentTextArea');
     const commentFeedbackMessage = document.getElementById('commentFeedbackMessage');
     const commentSubmitBtn = document.getElementById('commentSubmitBtn');
+    const emojiPickerBtn = document.getElementById('emojiPickerBtn');
+    const emojiPickerPopover = document.getElementById('emojiPickerPopover');
+
+    initEmojiPicker({
+        buttonEl: emojiPickerBtn,
+        popoverEl: emojiPickerPopover,
+        textareaEl: commentTextArea
+    });
 
     const reauthModal = document.getElementById('reauthModal');
     const reauthModalForm = document.getElementById('reauthModalForm');
@@ -31,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmittingComment = false;
     let isSubmittingReauth = false;
     let activeCooldownTimer = null;
+    let isCommentLimitReached = commentForm?.dataset.limitReached === 'true';
 
     const reauthModalController = reauthModal
         ? createModalController({
@@ -46,28 +338,55 @@ document.addEventListener('DOMContentLoaded', () => {
         : null;
 
     /**
-     * Starts a live cooldown countdown when the backend responds with HTTP 429.
+     * Formats a remaining cooldown duration in seconds into clear PT-BR text
+     * matching the backend wording (e.g. `4 minutos e 58 segundos`, `1 minuto`, `45 segundos`).
      *
-     * @param {string} initialText - Server message containing remaining seconds.
+     * @param {number} totalSeconds - Positive number of seconds remaining.
+     * @returns {string} Localized PT-BR duration phrase.
      */
-    const startCommentCountdown = (initialText) => {
+    const formatRemainingDurationPt = (totalSeconds) => {
+        const safeSeconds = Math.max(1, Math.ceil(totalSeconds));
+        const minutes = Math.floor(safeSeconds / 60);
+        const seconds = safeSeconds % 60;
+
+        if (minutes === 0) {
+            return `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
+        }
+
+        const minText = `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
+        if (seconds === 0) {
+            return minText;
+        }
+
+        const secText = `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
+        return `${minText} e ${secText}`;
+    };
+
+    /**
+     * Starts a live cooldown countdown when the backend responds with HTTP 429
+     * (`code: 'COMMENT_COOLDOWN'`) using the explicit numeric `remainingSeconds`
+     * value instead of fragile regex text parsing.
+     *
+     * @param {number} initialSeconds - Exact remaining cooldown seconds from the API.
+     */
+    const startCommentCountdown = (initialSeconds) => {
         if (!commentFeedbackMessage || !commentSubmitBtn) return;
 
-        const numbersFound = initialText.match(/\d+/);
-        if (!numbersFound) return;
+        let secondsRemaining = Math.floor(Number(initialSeconds));
+        if (!Number.isFinite(secondsRemaining) || secondsRemaining <= 0) return;
 
         if (activeCooldownTimer) {
             clearInterval(activeCooldownTimer);
         }
 
-        let secondsRemaining = parseInt(numbersFound[0], 10);
         commentFeedbackMessage.classList.remove('fade-out');
+        commentFeedbackMessage.textContent = `⚠️ Aguarde ${formatRemainingDurationPt(secondsRemaining)} para comentar novamente neste artigo.`;
         commentSubmitBtn.disabled = true;
 
         activeCooldownTimer = setInterval(() => {
             secondsRemaining -= 1;
-            if (secondsRemaining >= 0) {
-                commentFeedbackMessage.textContent = `⚠️ Aguarde ${secondsRemaining} segundos para comentar novamente.`;
+            if (secondsRemaining > 0) {
+                commentFeedbackMessage.textContent = `⚠️ Aguarde ${formatRemainingDurationPt(secondsRemaining)} para comentar novamente neste artigo.`;
             } else {
                 clearInterval(activeCooldownTimer);
                 activeCooldownTimer = null;
@@ -88,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (commentForm && commentTextArea && commentFeedbackMessage && commentSubmitBtn) {
         commentTextArea.addEventListener('input', () => {
             commentTextArea.setCustomValidity('');
-            if (!activeCooldownTimer) {
+            if (!activeCooldownTimer && !isCommentLimitReached) {
                 commentFeedbackMessage.textContent = '';
             }
         });
@@ -124,11 +443,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     savedCommentDraft = commentContent;
                     reauthModalController.open(commentSubmitBtn);
                 } else if (status === 429) {
-                    keepButtonLocked = true;
-                    const cooldownMsg = `⚠️ ${data.messagePt || 'Aguarde alguns segundos para comentar novamente.'}`;
-                    commentFeedbackMessage.textContent = cooldownMsg;
                     restoreButton(commentSubmitBtn, originalBtnHtml);
-                    startCommentCountdown(cooldownMsg);
+
+                    if (
+                        data.code === 'COMMENT_COOLDOWN' &&
+                        Number.isFinite(Number(data.remainingSeconds)) &&
+                        Number(data.remainingSeconds) > 0
+                    ) {
+                        keepButtonLocked = true;
+                        startCommentCountdown(Number(data.remainingSeconds));
+                    } else if (data.code === 'COMMENT_LIMIT_REACHED') {
+                        keepButtonLocked = true;
+                        isCommentLimitReached = true;
+                        commentSubmitBtn.disabled = true;
+                        commentTextArea.disabled = true;
+                        if (emojiPickerBtn) emojiPickerBtn.disabled = true;
+                        commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Você atingiu o limite máximo de 3 comentários neste artigo.'}`;
+                    } else {
+                        commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'}`;
+                    }
                 } else {
                     commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Não foi possível adicionar o comentário.'}`;
                 }
@@ -209,6 +542,298 @@ document.addEventListener('DOMContentLoaded', () => {
                 isSubmittingReauth = false;
                 if (!reauthAndCommentSucceeded) {
                     restoreButton(reauthSubmitBtn, originalReauthHtml);
+                }
+            }
+        });
+    }
+
+    /* ======================================================================
+     * Inline Comment Editing & Accessible Deletion Confirmation Modal
+     * ====================================================================== */
+
+    const commentsList = document.querySelector('.comments-list');
+    const deleteCommentModal = document.getElementById('deleteCommentModal');
+    const deleteCommentCloseBtn = document.getElementById('deleteCommentCloseBtn');
+    const deleteCommentCancelBtn = document.getElementById('deleteCommentCancelBtn');
+    const deleteCommentConfirmBtn = document.getElementById('deleteCommentConfirmBtn');
+    const deleteCommentFeedback = document.getElementById('deleteCommentFeedback');
+
+    let pendingDeleteCommentId = null;
+    let isDeletingComment = false;
+    let activeEditCleanup = null;
+
+    const deleteModalController = deleteCommentModal
+        ? createModalController({
+              modalEl: deleteCommentModal,
+              openClass: 'is-open',
+              // Focus Cancel first to prevent accidental deletions on Enter/Space
+              initialFocusEl: deleteCommentCancelBtn,
+              focusDelayMs: 40,
+              onClose: () => {
+                  pendingDeleteCommentId = null;
+                  if (deleteCommentFeedback) deleteCommentFeedback.textContent = '';
+              }
+          })
+        : null;
+
+    if (deleteCommentCloseBtn && deleteModalController) {
+        deleteCommentCloseBtn.addEventListener('click', () => {
+            if (!isDeletingComment) {
+                deleteModalController.close({ restoreFocus: true });
+            }
+        });
+    }
+
+    if (deleteCommentCancelBtn && deleteModalController) {
+        deleteCommentCancelBtn.addEventListener('click', () => {
+            if (!isDeletingComment) {
+                deleteModalController.close({ restoreFocus: true });
+            }
+        });
+    }
+
+    if (deleteCommentConfirmBtn && deleteModalController) {
+        deleteCommentConfirmBtn.addEventListener('click', async () => {
+            if (isDeletingComment || !pendingDeleteCommentId) return;
+
+            if (deleteCommentFeedback) deleteCommentFeedback.textContent = '';
+
+            const originalBtnHtml = setButtonLoading(deleteCommentConfirmBtn, 'Excluindo...');
+            isDeletingComment = true;
+            if (deleteCommentCancelBtn) deleteCommentCancelBtn.disabled = true;
+            if (deleteCommentCloseBtn) deleteCommentCloseBtn.disabled = true;
+            let deleteSucceeded = false;
+
+            try {
+                const { ok, data } = await deleteJson(`/api/comments/${pendingDeleteCommentId}`);
+                if (ok) {
+                    deleteSucceeded = true;
+                    location.reload();
+                } else if (deleteCommentFeedback) {
+                    deleteCommentFeedback.textContent = `⚠️ ${data.messagePt || 'Não foi possível excluir o comentário.'}`;
+                }
+            } catch (error) {
+                console.error('Error deleting comment:', error);
+                if (deleteCommentFeedback) {
+                    deleteCommentFeedback.textContent = `⚠️ ${getFriendlyErrorMessage(
+                        error,
+                        'Erro de conexão ao excluir o comentário. Tente novamente.'
+                    )}`;
+                }
+            } finally {
+                isDeletingComment = false;
+                if (!deleteSucceeded) {
+                    restoreButton(deleteCommentConfirmBtn, originalBtnHtml);
+                    if (deleteCommentCancelBtn) deleteCommentCancelBtn.disabled = false;
+                    if (deleteCommentCloseBtn) deleteCommentCloseBtn.disabled = false;
+                }
+            }
+        });
+    }
+
+    /**
+     * Opens an inline Markdown edit form inside a comment card, restoring the
+     * original view cleanly on cancel or Escape.
+     *
+     * @param {HTMLElement} commentItem - The `.comment-item` article element.
+     * @param {HTMLButtonElement} triggerBtn - The edit button that opened the editor.
+     */
+    const openInlineCommentEditor = (commentItem, triggerBtn) => {
+        if (typeof activeEditCleanup === 'function') {
+            activeEditCleanup(false);
+        }
+
+        const commentId = commentItem.dataset.commentId;
+        const rawContent = commentItem.dataset.rawContent || '';
+        const commentBody = commentItem.querySelector('.comment-body');
+        const renderedContent = commentItem.querySelector('.comment-markdown');
+        const actionsSlot = commentItem.querySelector('.comment-actions-slot');
+
+        if (!commentId || !commentBody || !renderedContent) return;
+
+        const editForm = document.createElement('form');
+        editForm.className = 'comment-edit-form';
+        editForm.noValidate = true;
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'comment-edit-textarea';
+        textarea.rows = 4;
+        textarea.maxLength = 2000;
+        textarea.required = true;
+        textarea.value = rawContent;
+        textarea.setAttribute('aria-label', 'Editar texto do comentário');
+
+        const footer = document.createElement('div');
+        footer.className = 'comment-edit-footer';
+
+        const toolsDiv = document.createElement('div');
+        toolsDiv.className = 'comment-edit-tools';
+
+        const editEmojiWrapper = document.createElement('div');
+        editEmojiWrapper.className = 'emoji-picker-wrapper';
+
+        const editEmojiBtn = document.createElement('button');
+        editEmojiBtn.type = 'button';
+        editEmojiBtn.className = 'comment-tool-btn';
+        editEmojiBtn.setAttribute('aria-label', 'Inserir emoji');
+        editEmojiBtn.setAttribute('title', 'Inserir emoji');
+        editEmojiBtn.setAttribute('aria-expanded', 'false');
+        const editPopoverId = `editEmojiPopover-${commentId}`;
+        editEmojiBtn.setAttribute('aria-controls', editPopoverId);
+        editEmojiBtn.appendChild(createEmojiIconSvg());
+
+        const editEmojiPopover = document.createElement('div');
+        editEmojiPopover.id = editPopoverId;
+        editEmojiPopover.className = 'emoji-popover hidden';
+        editEmojiPopover.setAttribute('role', 'dialog');
+        editEmojiPopover.setAttribute('aria-label', 'Selecionar emoji');
+        editEmojiPopover.setAttribute('aria-hidden', 'true');
+
+        editEmojiWrapper.append(editEmojiBtn, editEmojiPopover);
+
+        const feedbackEl = document.createElement('p');
+        feedbackEl.className = 'comment-edit-feedback';
+        feedbackEl.setAttribute('role', 'alert');
+
+        toolsDiv.append(editEmojiWrapper, feedbackEl);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'comment-edit-actions';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'comment-edit-cancel-btn';
+        cancelBtn.textContent = 'Cancelar';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.className = 'comment-edit-save-btn';
+        saveBtn.textContent = 'Salvar';
+
+        actionsDiv.append(cancelBtn, saveBtn);
+        footer.append(toolsDiv, actionsDiv);
+        editForm.append(textarea, footer);
+
+        const destroyEditEmojiPicker = initEmojiPicker({
+            buttonEl: editEmojiBtn,
+            popoverEl: editEmojiPopover,
+            textareaEl: textarea
+        });
+
+        renderedContent.classList.add('hidden');
+        if (actionsSlot) actionsSlot.classList.add('hidden');
+        commentBody.appendChild(editForm);
+
+        let isSavingEdit = false;
+
+        const closeEditor = (restoreFocus = true) => {
+            destroyEditEmojiPicker();
+            editForm.remove();
+            renderedContent.classList.remove('hidden');
+            if (actionsSlot) actionsSlot.classList.remove('hidden');
+            activeEditCleanup = null;
+            if (restoreFocus && triggerBtn) {
+                triggerBtn.focus();
+            }
+        };
+
+        activeEditCleanup = closeEditor;
+
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+        textarea.addEventListener('input', () => {
+            textarea.setCustomValidity('');
+            feedbackEl.textContent = '';
+        });
+
+        textarea.addEventListener('keydown', (event) => {
+            if (
+                event.key === 'Escape' &&
+                !isSavingEdit &&
+                editEmojiPopover.classList.contains('hidden')
+            ) {
+                event.preventDefault();
+                closeEditor(true);
+            }
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            if (!isSavingEdit) {
+                closeEditor(true);
+            }
+        });
+
+        editForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (isSavingEdit) return;
+
+            const updatedContent = textarea.value.trim();
+            if (!updatedContent) {
+                textarea.setCustomValidity('O comentário não pode ficar vazio.');
+                textarea.reportValidity();
+                return;
+            }
+
+            if (updatedContent === rawContent.trim()) {
+                closeEditor(true);
+                return;
+            }
+
+            feedbackEl.textContent = '';
+            const originalSaveHtml = setButtonLoading(saveBtn, 'Salvando...');
+            isSavingEdit = true;
+            cancelBtn.disabled = true;
+            editEmojiBtn.disabled = true;
+            textarea.disabled = true;
+            let saveSucceeded = false;
+
+            try {
+                const { ok, data } = await patchJson(`/api/comments/${commentId}`, {
+                    commentContent: updatedContent
+                });
+
+                if (ok) {
+                    saveSucceeded = true;
+                    location.reload();
+                } else {
+                    feedbackEl.textContent = `⚠️ ${data.messagePt || 'Não foi possível atualizar o comentário.'}`;
+                }
+            } catch (error) {
+                console.error('Error updating comment:', error);
+                feedbackEl.textContent = `⚠️ ${getFriendlyErrorMessage(
+                    error,
+                    'Erro de conexão ao salvar o comentário. Tente novamente.'
+                )}`;
+            } finally {
+                isSavingEdit = false;
+                if (!saveSucceeded) {
+                    restoreButton(saveBtn, originalSaveHtml);
+                    cancelBtn.disabled = false;
+                    editEmojiBtn.disabled = false;
+                    textarea.disabled = false;
+                }
+            }
+        });
+    };
+
+    if (commentsList) {
+        commentsList.addEventListener('click', (event) => {
+            const editBtn = event.target.closest('.comment-edit-btn');
+            if (editBtn) {
+                const commentItem = editBtn.closest('.comment-item');
+                if (commentItem) {
+                    openInlineCommentEditor(commentItem, editBtn);
+                }
+                return;
+            }
+
+            const deleteBtn = event.target.closest('.comment-delete-btn');
+            if (deleteBtn && deleteModalController) {
+                const commentItem = deleteBtn.closest('.comment-item');
+                if (commentItem?.dataset.commentId) {
+                    pendingDeleteCommentId = commentItem.dataset.commentId;
+                    deleteModalController.open(deleteBtn);
                 }
             }
         });

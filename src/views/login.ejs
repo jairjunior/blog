@@ -29,7 +29,7 @@
                         class="form-input"
                         name="email"
                         type="email"
-                        autocomplete="email"
+                        autocomplete="username"
                         maxlength="254"
                         placeholder="seu.email@exemplo.com"
                         required
@@ -67,6 +67,8 @@
                     </svg>
                     Entrar
                 </button>
+
+                <%- include('partials/honeypot-field', { inputId: 'loginCompanyFax' }) %>
             </form>
 
             <div class="auth-divider"></div>

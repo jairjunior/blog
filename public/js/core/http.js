@@ -15,31 +15,40 @@ export const DEFAULT_REQUEST_TIMEOUT_MS = 15000;
  * ========================================================================== */
 
 /**
- * Sends a JSON POST request with an AbortController timeout without throwing on
- * HTTP error status codes (e.g., 401, 429) so callers can branch on status.
+ * Sends a JSON HTTP request (`POST`, `PATCH`, `PUT`, `DELETE`) with an
+ * AbortController timeout without throwing on HTTP error status codes so
+ * callers can branch cleanly on status.
  *
  * @param {string} url - Relative API endpoint or URL.
- * @param {Record<string, unknown>} payload - Request body object to serialize as JSON.
- * @param {object} [options] - Optional request settings.
+ * @param {object} [options] - Request options.
+ * @param {string} [options.method='POST'] - HTTP method.
+ * @param {Record<string, unknown>} [options.payload] - Optional JSON body payload.
  * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
  * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
  */
-export async function postJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+export async function requestJson(
+    url,
+    { method = 'POST', payload, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}
+) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-        const response = await fetch(url, {
-            method: 'POST',
+        const headers = { Accept: 'application/json' };
+        const fetchOptions = {
+            method,
             credentials: 'same-origin',
             cache: 'no-store',
-            headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json'
-            },
-            body: JSON.stringify(payload),
+            headers,
             signal: controller.signal
-        });
+        };
+
+        if (payload !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            fetchOptions.body = JSON.stringify(payload);
+        }
+
+        const response = await fetch(url, fetchOptions);
 
         // Parse JSON only when Content-Type confirms JSON to avoid SyntaxError on HTML error pages
         const contentType = response.headers.get('content-type') || '';
@@ -61,6 +70,47 @@ export async function postJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEO
     } finally {
         clearTimeout(timeoutId);
     }
+}
+
+/**
+ * Sends a JSON POST request with an AbortController timeout without throwing on
+ * HTTP error status codes (e.g., 401, 429) so callers can branch on status.
+ *
+ * @param {string} url - Relative API endpoint or URL.
+ * @param {Record<string, unknown>} payload - Request body object to serialize as JSON.
+ * @param {object} [options] - Optional request settings.
+ * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function postJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'POST', payload, timeoutMs });
+}
+
+/**
+ * Sends a JSON PATCH request with an AbortController timeout without throwing
+ * on HTTP error status codes.
+ *
+ * @param {string} url - Relative API endpoint or URL.
+ * @param {Record<string, unknown>} payload - Partial update payload to serialize as JSON.
+ * @param {object} [options] - Optional request settings.
+ * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function patchJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'PATCH', payload, timeoutMs });
+}
+
+/**
+ * Sends a JSON DELETE request with an AbortController timeout without throwing
+ * on HTTP error status codes.
+ *
+ * @param {string} url - Relative API endpoint or URL.
+ * @param {object} [options] - Optional request settings.
+ * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function deleteJson(url, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'DELETE', timeoutMs });
 }
 
 /**
