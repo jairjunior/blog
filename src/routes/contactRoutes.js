@@ -1,7 +1,7 @@
 /******************************************************************************
  * @fileoverview Contact API Routes (`/api/contact`)
  *
- * Enforces the `docs/business-rules.md` rate limit (max 2 messages per IP
+ * Enforces the `docs/product/business-rules.md` rate limit (max 2 messages per IP
  * every 15 minutes) via `contactLimiter` before dispatching to `contactController`.
  *****************************************************************************/
 

@@ -46,7 +46,7 @@ function getClientIpKey(req) {
  * @param {object} config - Limiter configuration.
  * @param {number} config.windowMs - Time window in milliseconds.
  * @param {number} config.limit - Maximum allowed requests per key in the window.
- * @param {string} config.event - Official `*_BLOCK_*` event tag (`docs/logger-events.md`).
+ * @param {string} config.event - Official `*_BLOCK_*` event tag (`docs/architecture/logger-events.md`).
  * @param {boolean} [config.keyByEmail=false] - Combine normalized client IP with body email.
  * @param {boolean} [config.skipSuccessfulRequests=false] - Count only status >= 400 responses.
  * @param {object} config.message - JSON response payload sent on HTTP 429.
@@ -227,7 +227,7 @@ const verifyAccountLinkLimiter = createRateLimiter({
 
 /**
  * Contact form (`/api/contact`): max 2 messages per IP every 15 minutes,
- * strictly enforcing `docs/business-rules.md` (Section 4).
+ * strictly enforcing `docs/product/business-rules.md` (Section 4).
  */
 const contactLimiter = createRateLimiter({
     windowMs: 15 * MINUTE_MS,

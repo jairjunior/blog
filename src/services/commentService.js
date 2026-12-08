@@ -1,13 +1,13 @@
 /******************************************************************************
  * @fileoverview Comment Domain Service
  *
- * Encapsulates business rules for article comment submission (`docs/business-rules.md`):
+ * Encapsulates business rules for article comment submission (`docs/product/business-rules.md`):
  * - Pre-publication lexical blocklist filtering (before DB access or quota consumption)
  * - Ensures target articles exist and are published (`status = 'published'`)
  * - Enforces progressive cooldown (`2 min` after 1st comment, `5 min` after 2nd)
  *   and hard cap of `3` comments per user per article
  * - Dispatches best-effort admin email notifications (non-blocking on SMTP failure,
- *   structured as the single notification hook for the future Phase 4.3 Admin Panel)
+ *   structured as the single notification hook for the future Wave 2 Admin Panel)
  *****************************************************************************/
 
 const env = require('../config/env');

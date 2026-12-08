@@ -1,7 +1,7 @@
 /******************************************************************************
  * @fileoverview Lexical Comment Filter (Private Blocklist — ReDoS-Safe)
  *
- * Pre-publication moderation filter enforcing `docs/business-rules.md` Section 3.3:
+ * Pre-publication moderation filter enforcing `docs/product/business-rules.md` Section 3.3:
  * - Loads blocked words and phrases from a private, gitignored plain-text file
  *   configured via `COMMENT_BLOCKLIST_PATH` (default: `config/comment-blocklist.txt`)
  * - Normalizes diacritics (NFD), case, basic leetspeak substitutions, and

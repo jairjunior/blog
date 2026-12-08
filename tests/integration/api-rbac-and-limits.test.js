@@ -6,7 +6,7 @@
  * - RBAC & anti-IDOR on `/api/users/*` and `/api/articles` (CWE-862 / CWE-639)
  * - Comment creation at `POST /api/articles/:categorySlug/:articleSlug/comments`
  *   (expired token -> 401 TOKEN_EXPIRED, unverified -> 403, verified -> 201)
- * - Contact form rate limit strictly enforcing `docs/business-rules.md`
+ * - Contact form rate limit strictly enforcing `docs/product/business-rules.md`
  *   (max 2 messages per 15 minutes per IP -> 3rd request blocked with 429)
  *****************************************************************************/
 
