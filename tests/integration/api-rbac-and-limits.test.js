@@ -141,7 +141,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             mock.method(commentService, 'submitComment', async () => ({
                 status: 'created',
                 commentId: 321,
-                postId: 12
+                articleId: 12
             }));
             const okRes = await request(app)
                 .post(endpoint)
@@ -177,7 +177,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
                 status: 'cooldown',
                 remainingSeconds: 185,
                 requiredSeconds: 300,
-                postId: 12
+                articleId: 12
             }));
             const cooldownRes = await request(app)
                 .post(endpoint)
@@ -195,7 +195,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             mock.method(commentService, 'submitComment', async () => ({
                 status: 'limit_reached',
                 maxComments: 3,
-                postId: 12
+                articleId: 12
             }));
             const limitRes = await request(app)
                 .post(endpoint)
@@ -247,7 +247,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             // 4. IDOR forbidden -> 403
             mock.method(commentService, 'editComment', async () => ({
                 status: 'forbidden',
-                postId: 12,
+                articleId: 12,
                 ownerId: 99
             }));
             const idorRes = await request(app)
@@ -262,7 +262,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             mock.method(commentService, 'editComment', async () => ({
                 status: 'updated',
                 commentId: 50,
-                postId: 12
+                articleId: 12
             }));
             const okRes = await request(app)
                 .patch('/api/comments/50')
@@ -294,7 +294,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             // 3. IDOR forbidden -> 403
             mock.method(commentService, 'deleteComment', async () => ({
                 status: 'forbidden',
-                postId: 12,
+                articleId: 12,
                 ownerId: 99
             }));
             const idorRes = await request(app)
@@ -319,7 +319,7 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             mock.method(commentService, 'deleteComment', async () => ({
                 status: 'deleted',
                 commentId: 50,
-                postId: 12,
+                articleId: 12,
                 deletedByAdmin: true
             }));
             const okRes = await request(app)

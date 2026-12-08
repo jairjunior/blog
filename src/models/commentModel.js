@@ -13,14 +13,14 @@ const MAX_COMMENTS_LIMIT = 100;
 /**
  * Inserts a new comment associated with a published article and verified user.
  *
- * @param {number} postId - Target article numeric ID.
+ * @param {number} articleId - Target article numeric ID.
  * @param {number} userId - Author numeric user ID.
  * @param {string} commentContent - Trimmed, validated comment text.
  * @returns {Promise<number>} Newly inserted comment ID.
  */
-async function createComment(postId, userId, commentContent) {
-    const query = 'INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)';
-    const [result] = await databasePool.query(query, [postId, userId, commentContent]);
+async function createComment(articleId, userId, commentContent) {
+    const query = 'INSERT INTO comments (article_id, user_id, content) VALUES (?, ?, ?)';
+    const [result] = await databasePool.query(query, [articleId, userId, commentContent]);
 
     if (result.affectedRows > 0) {
         return result.insertId;
@@ -31,13 +31,14 @@ async function createComment(postId, userId, commentContent) {
 
 /**
  * Retrieves comments for a specific article ordered chronologically with a
- * bounded row limit.
+ * bounded row limit. Uses `LEFT JOIN users` so LGPD-anonymized comments
+ * (`user_id IS NULL`) remain visible as "Usuário removido".
  *
- * @param {number} postId - Article numeric ID.
+ * @param {number} articleId - Article numeric ID.
  * @param {number} [limit=20] - Maximum comments to return (clamped to 1–100).
  * @returns {Promise<object[]>} Comment records with author display names.
  */
-async function getComments(postId, limit = 20) {
+async function getComments(articleId, limit = 20) {
     const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 20, 1), MAX_COMMENTS_LIMIT);
     const query = `
     SELECT
@@ -46,14 +47,14 @@ async function getComments(postId, limit = 20) {
       c.content,
       c.created_at,
       c.updated_at,
-      CONCAT(u.first_name, ' ', u.last_name) AS user_name
+      COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Usuário removido') AS user_name
     FROM comments c
-    INNER JOIN users u ON c.user_id = u.id
-    WHERE c.post_id = ?
+    LEFT JOIN users u ON c.user_id = u.id
+    WHERE c.article_id = ?
     ORDER BY c.created_at ASC
     LIMIT ?
   `;
-    const [rows] = await databasePool.query(query, [postId, safeLimit]);
+    const [rows] = await databasePool.query(query, [articleId, safeLimit]);
     return rows;
 }
 
@@ -61,11 +62,11 @@ async function getComments(postId, limit = 20) {
  * Retrieves a single comment record by numeric ID using an explicit projection.
  *
  * @param {number} commentId - Comment numeric ID.
- * @returns {Promise<{ id: number, post_id: number, user_id: number, content: string, created_at: Date, updated_at: Date | null } | null>}
+ * @returns {Promise<{ id: number, article_id: number, user_id: number | null, content: string, created_at: Date, updated_at: Date | null } | null>}
  */
 async function getCommentById(commentId) {
     const query = `
-    SELECT id, post_id, user_id, content, created_at, updated_at
+    SELECT id, article_id, user_id, content, created_at, updated_at
     FROM comments
     WHERE id = ?
     LIMIT 1
@@ -104,19 +105,19 @@ async function deleteCommentById(commentId) {
  * their most recent comment on a specific article (used for server-side
  * progressive cooldown and maximum-comments-per-article enforcement).
  *
- * @param {number} postId - Article numeric ID.
+ * @param {number} articleId - Article numeric ID.
  * @param {number} userId - User numeric ID.
  * @returns {Promise<{ commentCount: number, secondsElapsed: number | null }>}
  */
-async function getUserCommentActivityOnPost(postId, userId) {
+async function getUserCommentActivityOnArticle(articleId, userId) {
     const query = `
     SELECT
       COUNT(*) AS comment_count,
       TIMESTAMPDIFF(SECOND, MAX(created_at), NOW()) AS seconds_elapsed
     FROM comments
-    WHERE post_id = ? AND user_id = ?
+    WHERE article_id = ? AND user_id = ?
   `;
-    const [rows] = await databasePool.query(query, [postId, userId]);
+    const [rows] = await databasePool.query(query, [articleId, userId]);
     const row = rows[0] || {};
     const commentCount = Number(row.comment_count) || 0;
     const secondsElapsed =
@@ -127,32 +128,11 @@ async function getUserCommentActivityOnPost(postId, userId) {
     return { commentCount, secondsElapsed };
 }
 
-/**
- * Retrieves the elapsed time in seconds since the user's most recent comment
- * on the specified article (kept for compatibility with legacy callers).
- *
- * @param {number} postId - Article numeric ID.
- * @param {number} userId - User numeric ID.
- * @returns {Promise<Array<{ seconds_elapsed: number }>>} Single-element array or empty array.
- */
-async function getLastCommentTimeByUser(postId, userId) {
-    const query = `
-    SELECT TIMESTAMPDIFF(SECOND, created_at, NOW()) AS seconds_elapsed
-    FROM comments
-    WHERE post_id = ? AND user_id = ?
-    ORDER BY created_at DESC
-    LIMIT 1
-  `;
-    const [rows] = await databasePool.query(query, [postId, userId]);
-    return rows;
-}
-
 module.exports = {
     createComment,
     getComments,
     getCommentById,
     updateCommentContent,
     deleteCommentById,
-    getUserCommentActivityOnPost,
-    getLastCommentTimeByUser
+    getUserCommentActivityOnArticle
 };
