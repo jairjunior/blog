@@ -46,9 +46,10 @@
         <% } %>
     <% } %>
 
-    <%# Shared stylesheets (tokens and base) + view-specific stylesheets %>
+    <%# Shared stylesheets (tokens, base, and reusable UI primitives) + view-specific stylesheets %>
     <link rel="stylesheet" href="/css/tokens.css">
     <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/components.css">
     <% if (typeof stylesheets !== 'undefined' && Array.isArray(stylesheets)) { %>
         <% stylesheets.forEach((href) => { %>
             <link rel="stylesheet" href="<%= href %>">

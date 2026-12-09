@@ -135,28 +135,10 @@
     transform: translateY(-1px);
 }
 
-.btn-resend-email:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
 .btn-resend-email:disabled {
     opacity: 0.65;
     cursor: not-allowed;
     transform: none;
-}
-
-.btn-resend-email span {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.8rem;
-    padding: 0.1rem 0.45rem;
-    border-radius: 999px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    background-color: var(--accent-soft-hover);
-    color: var(--accent-primary);
 }
 
 .spinner-icon {

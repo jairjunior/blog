@@ -1,0 +1,256 @@
+/**
+ * @file Shared UI component primitives: card hover elevation, standard inputs,
+ * password visibility toggle, primary CTA button base, inline code chips,
+ * countdown numeric badges, and unified modal overlays & close controls.
+ * Load immediately after base.css on every page via partials/head-base.ejs.
+ */
+
+/* ==========================================================================
+ * Card Elevation Hover Effect
+ * ========================================================================== */
+
+.card-hover-effect {
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover-effect:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ==========================================================================
+ * Shared Text / Select / Textarea Inputs
+ * ========================================================================== */
+
+.form-input,
+.contact-form-input,
+.reauth-modal-input {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    font: inherit;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.form-input::placeholder,
+.contact-form-input::placeholder,
+.reauth-modal-input::placeholder {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+}
+
+.form-input:focus-visible,
+.contact-form-input:focus-visible,
+.reauth-modal-input:focus-visible {
+    outline: none;
+    border-color: var(--accent-primary);
+    background-color: var(--surface-page);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+.form-input:disabled,
+.contact-form-input:disabled,
+.reauth-modal-input:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * Password Input Wrapper & Visibility Toggle
+ * ========================================================================== */
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper .form-input,
+.password-wrapper .reauth-modal-input {
+    padding-right: 45px;
+}
+
+.btn-toggle-password {
+    position: absolute;
+    right: 9px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-xs);
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.btn-toggle-password:hover {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.btn-toggle-password:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * Shared Primary Action Button Foundation
+ * ========================================================================== */
+
+.btn-submit,
+.contact-submit-btn,
+.btn-return-home,
+.reauth-modal-btn,
+.comment-submit-btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition:
+        background-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.btn-submit:hover,
+.contact-submit-btn:hover,
+.btn-return-home:hover,
+.reauth-modal-btn:hover,
+.comment-submit-btn:hover {
+    background-color: var(--accent-primary-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-submit:active,
+.contact-submit-btn:active,
+.btn-return-home:active,
+.reauth-modal-btn:active,
+.comment-submit-btn:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-submit:disabled,
+.contact-submit-btn:disabled,
+.reauth-modal-btn:disabled,
+.comment-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==========================================================================
+ * Inline Code Chips & Numeric Countdown Badges
+ * ========================================================================== */
+
+.inline-code,
+.legal-code,
+.comment-markdown code {
+    font-family: var(--font-mono);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: var(--radius-xs);
+    padding: 0.12rem 0.35rem;
+    font-size: 0.88em;
+}
+
+.countdown-wrapper span,
+.btn-resend-email span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.8rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background-color: var(--accent-soft-hover);
+    color: var(--accent-primary);
+}
+
+/* ==========================================================================
+ * Unified Modal Overlay Foundation & Circular Close Button
+ * ========================================================================== */
+
+.contact-modal-overlay,
+.reauth-modal,
+.confirm-modal,
+.search-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--surface-backdrop);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    z-index: var(--z-modal);
+    padding: 1rem;
+}
+
+.modal-close-btn,
+.search-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.modal-close-btn:hover,
+.search-close-btn:hover {
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger-text);
+    border-color: var(--status-danger-border);
+}
+
+.modal-close-btn:disabled,
+.search-close-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@keyframes modalScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}

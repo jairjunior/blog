@@ -1,18 +1,29 @@
 /**
- * @file Single article reading view, author bio, comments, and reauth modal.
- * Load after tokens.css, base.css, main.css, and header.css.
+ * @file Single article reading layout, typography, sticky Table of Contents,
+ * share/save actions, 7-reaction bar, and author bio card styles.
+ * Comments, inline editing, and article modals live in comments.css.
+ * Load after tokens.css, base.css, components.css, main.css, and header.css.
  */
 
 /* ==========================================================================
- * Single Article Container
+ * Reading Layout Grid & Single Article Container
  * ========================================================================== */
-.single-article {
-    max-width: 1100px;
+
+.article-reading-layout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 1.5rem;
+    max-width: 1180px;
     margin: 0 auto;
+    align-items: stretch;
+}
+
+.single-article {
+    width: 100%;
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
-    padding: 35px;
-    border-radius: 12px;
+    padding: 20px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
 }
 
@@ -22,20 +33,23 @@
     margin-bottom: 30px;
     text-align: center;
     overflow: hidden;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
 }
 
 .article-cover-featured {
     width: 100%;
-    max-height: 420px;
+    max-height: 260px;
     object-fit: cover;
     display: block;
     margin: 0 auto;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
 }
 
-/* --- Article Header & Metadata --- */
+/* ==========================================================================
+ * Article Header, Metadata & Share/Save Bar
+ * ========================================================================== */
+
 .article-header {
     text-align: center;
     margin-bottom: 35px;
@@ -44,7 +58,7 @@
 }
 
 .article-single-title {
-    font-size: 2.2rem;
+    font-size: 1.6rem;
     color: var(--text-primary);
     line-height: 1.3;
     margin-bottom: 15px;
@@ -65,7 +79,99 @@
     color: var(--border-default);
 }
 
-/* --- Article Rich Body Content --- */
+.article-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+}
+
+/* Shared interactive pill foundation for top action buttons & bottom reactions */
+.article-action-btn,
+.reaction-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    color: var(--text-secondary);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+.article-action-btn {
+    padding: 0.5rem 0.95rem;
+    background-color: var(--surface-subtle);
+    font-size: 0.88rem;
+}
+
+.article-action-btn:hover:not(:disabled),
+.reaction-pill:hover:not(:disabled) {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.article-action-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.article-action-btn:disabled,
+.reaction-pill:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.article-save-btn.is-saved,
+.reaction-pill.is-active {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-on-accent);
+}
+
+.article-save-btn.is-saved:hover:not(:disabled),
+.reaction-pill.is-active:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
+    border-color: var(--accent-primary-hover);
+    color: var(--text-on-accent);
+}
+
+.article-inline-feedback {
+    min-height: 1.25rem;
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.article-inline-feedback a {
+    color: var(--text-link);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.article-inline-feedback.is-error {
+    color: var(--status-danger-text);
+}
+
+.article-inline-feedback.is-success {
+    color: var(--status-success-text);
+}
+
+/* ==========================================================================
+ * Article Rich Body Content
+ * ========================================================================== */
+
 .article-body {
     font-size: 1.1rem;
     line-height: 1.8;
@@ -76,16 +182,20 @@
     margin-bottom: 20px;
 }
 
+.article-body h2,
+.article-body h3 {
+    color: var(--text-primary);
+    scroll-margin-top: 96px;
+}
+
 .article-body h2 {
     font-size: 1.6rem;
-    color: var(--text-primary);
     margin: 35px 0 15px 0;
     font-weight: 700;
 }
 
 .article-body h3 {
     font-size: 1.3rem;
-    color: var(--text-primary);
     margin: 25px 0 12px 0;
     font-weight: 600;
 }
@@ -106,13 +216,13 @@
     margin: 30px 0;
     font-style: italic;
     color: var(--text-secondary);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 
 .article-body img {
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     margin: 25px auto;
     display: block;
 }
@@ -135,1156 +245,97 @@
 }
 
 /* ==========================================================================
- * Article Author Bio Box
+ * Bottom Highlighted 7-Reaction Bar
  * ========================================================================== */
-.author-section {
-    max-width: 1100px;
-    margin: 2rem auto 0;
-}
 
-.author-section-title {
+.article-reactions-card {
+    margin-top: 2.75rem;
+    padding: 1.75rem 1.5rem;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-default);
+    border-top: 3px solid var(--accent-primary);
+    border-radius: var(--radius-lg);
     text-align: center;
-    margin-bottom: 1rem;
-    color: var(--text-primary);
-}
-
-.author-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    text-align: justify;
-    border-radius: 12px;
-    padding: 24px;
-}
-
-.author-avatar-wrapper {
-    min-width: 20%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.author-avatar {
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-}
-
-.author-name {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin: 0 0 4px 0;
-}
-
-.author-member-since {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    margin: 0 0 12px 0;
-}
-
-.author-bio {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-    margin: 0;
-    font-weight: normal;
-}
-
-/* ==========================================================================
- * Comments Section & Submission Form
- * ========================================================================== */
-.comments-section {
-    max-width: 1100px;
-    margin: 3.5rem auto 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border-subtle);
-    font-family: inherit;
-}
-
-.comments-section-title {
-    margin-bottom: 1.5rem;
-    color: var(--text-primary);
-}
-
-/* --- Comment Form & Framed Composer --- */
-.comment-form {
-    margin-bottom: 3rem;
-    padding-bottom: 2.25rem;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.comment-composer {
-    border: 1px solid var(--border-default);
-    border-radius: 12px;
-    background-color: var(--surface-elevated);
-    box-shadow: var(--shadow-sm);
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.comment-composer:focus-within {
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
-}
-
-.comment-composer-input-area {
-    padding: 0.75rem 0.9rem 0.4rem;
-}
-
-.comment-textarea {
-    display: block;
-    width: 100%;
-    padding: 0.25rem 0;
-    border: none;
-    background-color: transparent;
-    color: var(--text-primary);
-    font-size: 1rem;
-    line-height: 1.55;
-    font-family: inherit;
-    resize: vertical;
-    min-height: 96px;
-}
-
-.comment-textarea::placeholder {
-    color: var(--text-muted);
-}
-
-.comment-textarea:focus {
-    outline: none;
-}
-
-.comment-textarea:disabled {
-    cursor: not-allowed;
-    color: var(--text-disabled);
-}
-
-.comment-composer-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 0.65rem 0.9rem;
-    background-color: var(--surface-subtle);
-    border-top: 1px solid var(--border-subtle);
-    border-radius: 0 0 11px 11px;
-}
-
-.comment-composer-tools {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.emoji-picker-wrapper {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-}
-
-.comment-tool-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-elevated);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.comment-tool-btn:hover,
-.comment-tool-btn[aria-expanded='true'] {
-    background-color: var(--accent-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-}
-
-.comment-tool-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.comment-tool-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-.emoji-popover {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 8px);
-    z-index: 50;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 4px;
-    padding: 8px;
-    width: 244px;
-    background-color: var(--surface-overlay);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    box-shadow: var(--shadow-lg);
-}
-
-.emoji-option {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    font-size: 1.15rem;
-    cursor: pointer;
-    transition:
-        background-color 0.15s ease,
-        transform 0.15s ease;
-}
-
-.emoji-option:hover {
-    background-color: var(--accent-soft);
-    transform: scale(1.12);
-}
-
-.emoji-option:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 1px;
-}
-
-.comment-markdown-hint {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    line-height: 1.4;
-}
-
-.comment-markdown-hint-label {
-    font-weight: 600;
-    color: var(--text-secondary);
-}
-
-.comment-markdown-sep {
-    color: var(--border-strong);
-    font-weight: 700;
-    margin: 0 0.15rem;
-}
-
-.comment-markdown-hint code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.78rem;
-    padding: 0.08rem 0.3rem;
-    border-radius: 4px;
-    background-color: var(--surface-elevated);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-}
-
-.comment-submit-btn-wrapper {
-    display: flex;
-    justify-content: flex-end;
-    margin-left: auto;
-}
-
-.comment-submit-btn {
-    padding: 0.5rem 1.05rem;
-    background-color: var(--accent-primary);
-    color: var(--text-on-accent);
-    font: inherit;
-    font-size: 0.95rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 0.45rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition:
-        background-color 0.25s ease,
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.comment-submit-btn:hover {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.comment-submit-btn:active {
-    transform: translateY(0);
     box-shadow: var(--shadow-sm);
 }
 
-.comment-submit-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+.article-reactions-header {
+    margin-bottom: 1.25rem;
 }
 
-.comment-submit-btn:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-}
-
-.comment-feedback-slot {
-    margin-top: 0.75rem;
-    min-height: 1.5rem;
-}
-
-.comment-feedback-slot:first-child {
-    margin-top: 0;
-}
-
-.comment-feedback-message {
-    opacity: 1;
-    visibility: visible;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    transition:
-        opacity 0.5s ease,
-        visibility 0.5s ease;
-}
-
-.comment-feedback-message:not(:empty) {
-    padding: 0.65rem 0.9rem;
-    border-radius: 8px;
-    background-color: var(--status-danger-bg);
-    border: 1px solid var(--status-danger-border);
-}
-
-.comment-feedback-message.comment-feedback-warning:not(:empty) {
-    padding: 0.85rem 1.15rem;
-    text-align: center;
-    font-weight: 500;
-    background-color: var(--status-warning-bg);
-    border: 1px solid var(--status-warning-border);
-    color: var(--status-warning-text);
-}
-
-.comment-feedback-message.fade-out {
-    opacity: 0;
-    visibility: hidden;
-}
-
-.error-message {
-    color: var(--status-danger-text);
-}
-
-/* --- Prompt for Guest or Unverified User --- */
-.auth-prompt {
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    padding: 1rem;
-    border-radius: 8px;
-    text-align: center;
-    margin-bottom: 2rem;
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-}
-
-.auth-prompt a {
-    color: var(--text-link);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.auth-prompt a:hover,
-.auth-prompt a:focus-visible {
-    color: var(--accent-primary-hover);
-    text-decoration: underline;
-}
-
-/* ==========================================================================
- * Comments List
- * ========================================================================== */
-.comments-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-}
-
-.comment-item {
-    display: flex;
-    gap: 0.85rem;
-    align-items: flex-start;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border-subtle);
-}
-
-.comment-item:last-child {
-    border-bottom: none;
-}
-
-.comment-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background-color: var(--border-default);
-}
-
-.comment-body {
-    flex-grow: 1;
-    min-width: 0;
-}
-
-.comment-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 0.45rem;
-}
-
-.comment-author-meta {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.65rem;
-    min-width: 0;
-}
-
-.comment-author {
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--text-primary);
-}
-
-.comment-date {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
-.comment-edited-wrapper {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-}
-
-.comment-edited-badge {
-    font: inherit;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    padding: 0.12rem 0.55rem;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.comment-edited-badge:hover,
-.comment-edited-badge[aria-expanded='true'] {
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
-    border-color: var(--accent-primary);
-}
-
-.comment-edited-badge:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 2px;
-}
-
-/* Mobile-friendly & desktop-hover tooltip for comment edit timestamp */
-.comment-edited-tooltip {
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 8px);
-    transform: translateX(-50%) translateY(4px);
-    z-index: 40;
-    white-space: nowrap;
-    padding: 0.38rem 0.65rem;
-    border-radius: 7px;
-    background-color: var(--surface-overlay);
-    border: 1px solid var(--border-default);
-    color: var(--text-primary);
-    font-size: 0.78rem;
-    font-weight: 500;
-    box-shadow: var(--shadow-md);
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-        opacity 0.18s ease,
-        transform 0.18s ease,
-        visibility 0.18s ease;
-}
-
-.comment-edited-wrapper:hover .comment-edited-tooltip,
-.comment-edited-wrapper:focus-within .comment-edited-tooltip,
-.comment-edited-wrapper.is-tooltip-open .comment-edited-tooltip {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
-}
-
-/* Right-aligned action bar for comment edit / delete / future report icons */
-.comment-actions-slot {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex-shrink: 0;
-}
-
-.comment-action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 6px;
-    border: 1px solid transparent;
-    background-color: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.comment-action-btn:hover {
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
-    border-color: var(--border-subtle);
-}
-
-.comment-delete-btn:hover {
-    background-color: var(--status-danger-bg);
-    color: var(--status-danger-text);
-    border-color: var(--status-danger-border);
-}
-
-.comment-action-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-/* --- Inline Comment Edit Form --- */
-.comment-edit-form {
-    margin-top: 0.35rem;
-    border: 1px solid var(--border-default);
-    border-radius: 10px;
-    background-color: var(--surface-elevated);
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.comment-edit-form:focus-within {
-    border-color: var(--accent-primary);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
-}
-
-.comment-edit-textarea {
-    display: block;
-    width: 100%;
-    padding: 0.65rem 0.8rem;
-    border: none;
-    background-color: transparent;
-    color: var(--text-primary);
-    font-size: 0.95rem;
-    line-height: 1.55;
-    font-family: inherit;
-    resize: vertical;
-    min-height: 82px;
-}
-
-.comment-edit-textarea:focus {
-    outline: none;
-}
-
-.comment-edit-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-    background-color: var(--surface-subtle);
-    border-top: 1px solid var(--border-subtle);
-    border-radius: 0 0 9px 9px;
-}
-
-.comment-edit-tools {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1 1 180px;
-    min-width: 0;
-}
-
-.comment-edit-feedback {
-    font-size: 0.82rem;
-    color: var(--status-danger-text);
-    min-width: 0;
-}
-
-.comment-edit-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: auto;
-}
-
-.comment-edit-cancel-btn {
-    padding: 0.4rem 0.85rem;
-    border-radius: 0.4rem;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-elevated);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.comment-edit-cancel-btn:hover {
-    background-color: var(--surface-interactive-hover);
-    color: var(--text-primary);
-    border-color: var(--border-strong);
-}
-
-.comment-edit-save-btn {
-    padding: 0.4rem 0.95rem;
-    border-radius: 0.4rem;
-    border: none;
-    background-color: var(--accent-primary);
-    color: var(--text-on-accent);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    transition:
-        background-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.comment-edit-save-btn:hover {
-    background-color: var(--accent-primary-hover);
-    box-shadow: var(--shadow-sm);
-}
-
-.comment-edit-save-btn:disabled,
-.comment-edit-cancel-btn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.comment-edit-save-btn:focus-visible,
-.comment-edit-cancel-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.comment-text {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    line-height: 1.6;
-    word-break: break-word;
-}
-
-/* --- Rendered Safe Markdown inside Comments --- */
-.comment-markdown p {
-    margin: 0 0 0.55rem 0;
-}
-
-.comment-markdown p:last-child,
-.comment-markdown ul:last-child,
-.comment-markdown blockquote:last-child {
-    margin-bottom: 0;
-}
-
-.comment-markdown strong {
-    color: var(--text-primary);
-    font-weight: 700;
-}
-
-.comment-markdown s {
-    color: var(--text-muted);
-}
-
-.comment-markdown code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 0.86em;
-    padding: 0.1rem 0.35rem;
-    border-radius: 4px;
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-}
-
-.comment-markdown blockquote {
-    border-left: 3px solid var(--accent-primary);
-    background-color: var(--surface-subtle);
-    padding: 0.5rem 0.85rem;
-    margin: 0.55rem 0;
-    border-radius: 0 6px 6px 0;
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-.comment-markdown ul {
-    margin: 0.45rem 0 0.55rem 1.35rem;
-    padding: 0;
-}
-
-.comment-markdown li {
-    margin-bottom: 0.25rem;
-}
-
-.no-comments {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    font-style: italic;
-    text-align: center;
-    padding: 1.5rem 0;
-    background-color: var(--surface-subtle);
-    border-radius: 8px;
-}
-
-/* ==========================================================================
- * Quick Reauthentication Modal
- * ========================================================================== */
-.reauth-modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--surface-backdrop);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-}
-
-.reauth-modal.is-open {
-    display: flex;
-}
-
-.reauth-modal-card {
-    background-color: var(--surface-overlay);
-    border: 1px solid var(--border-subtle);
-    padding: 2.5rem 2rem;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 420px;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-    animation: modalScaleIn 0.25s ease-out forwards;
-}
-
-@keyframes modalScaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95) translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-.reauth-modal-title {
-    margin-top: 0;
-    margin-bottom: 0.75rem;
-    font-size: 1.5rem;
-    color: var(--text-primary);
-}
-
-.reauth-modal-info {
-    color: var(--text-muted);
-    font-size: 1.05rem;
-    margin-bottom: 1.5rem;
-}
-
-.reauth-modal-card .error-message {
-    margin-bottom: 1rem;
-}
-
-.reauth-modal-input {
-    width: 100%;
-    padding: 0.75rem;
-    margin-bottom: 1rem;
-    border-radius: 0.4rem;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-subtle);
-    color: var(--text-primary);
-    font: inherit;
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        background-color 0.2s ease;
-}
-
-.reauth-modal-input::placeholder {
-    color: var(--text-muted);
-    font-size: 0.94rem;
-}
-
-.reauth-modal-input:focus-visible {
-    outline: none;
-    border-color: var(--accent-primary);
-    background-color: var(--surface-page);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
-}
-
-.reauth-password-wrapper {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin-bottom: 1rem;
-}
-
-.reauth-password-wrapper .reauth-modal-input {
-    margin-bottom: 0;
-    padding-right: 45px;
-}
-
-.reauth-password-wrapper .btn-toggle-password {
-    position: absolute;
-    right: 9px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: var(--text-secondary);
-    padding: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.3rem;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.reauth-password-wrapper .btn-toggle-password:hover {
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
-}
-
-.reauth-password-wrapper .btn-toggle-password:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.reauth-modal-btn {
-    width: 100%;
-    padding: 0.8rem 1.75rem;
-    background-color: var(--accent-primary);
-    color: var(--text-on-accent);
-    border: none;
-    border-radius: 0.4rem;
-    font: inherit;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-        background-color 0.25s ease,
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.reauth-modal-btn:hover {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.reauth-modal-btn:active {
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
-}
-
-.reauth-modal-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-/* ==========================================================================
- * Accessible Confirmation Modal (Comment Deletion)
- * ========================================================================== */
-.confirm-modal {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--surface-backdrop);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    z-index: 9999;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-}
-
-.confirm-modal.is-open {
-    display: flex;
-}
-
-.confirm-modal-card {
-    background-color: var(--surface-overlay);
-    border: 1px solid var(--border-subtle);
-    padding: 2rem 1.75rem 1.75rem;
-    border-radius: 14px;
-    width: 100%;
-    max-width: 440px;
-    box-shadow: var(--shadow-lg);
-    position: relative;
-    animation: modalScaleIn 0.22s ease-out forwards;
-}
-
-/* Standardized circular close button matching global search modal */
-.modal-close-btn {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    font-size: 1.5rem;
-    line-height: 1;
-    color: var(--text-secondary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.modal-close-btn:hover {
-    background-color: var(--status-danger-bg);
-    color: var(--status-danger-text);
-    border-color: var(--status-danger-border);
-}
-
-.modal-close-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.modal-close-btn:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-.confirm-modal-title {
-    margin: 0 2.25rem 0.65rem 0;
+.article-reactions-title {
+    font-family: var(--font-display);
     font-size: 1.3rem;
+    font-weight: 700;
     color: var(--text-primary);
+    margin: 0 0 0.35rem;
 }
 
-.confirm-modal-desc {
-    color: var(--text-secondary);
-    font-size: 0.96rem;
-    line-height: 1.55;
-    margin-bottom: 1.15rem;
-}
-
-.confirm-modal-feedback:not(:empty) {
-    margin-bottom: 1rem;
-    padding: 0.55rem 0.75rem;
-    border-radius: 8px;
-    font-size: 0.88rem;
-    background-color: var(--status-danger-bg);
-    border: 1px solid var(--status-danger-border);
-}
-
-.confirm-modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
-}
-
-.btn-modal-cancel {
-    padding: 0.6rem 1.15rem;
-    border-radius: 0.45rem;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-subtle);
+.article-reactions-subtitle {
+    font-size: 0.92rem;
     color: var(--text-muted);
-    font: inherit;
-    font-size: 0.94rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.btn-modal-cancel:hover {
-    background-color: var(--surface-interactive-hover);
-    color: var(--text-primary);
-    border-color: var(--border-strong);
-}
-
-.btn-modal-danger {
-    padding: 0.6rem 1.25rem;
-    border-radius: 0.45rem;
-    border: none;
-    background-color: var(--status-danger-text);
-    color: var(--surface-page);
-    font: inherit;
-    font-size: 0.94rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.btn-modal-danger:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-modal-danger:active {
-    transform: translateY(0);
-}
-
-.btn-modal-cancel:focus-visible,
-.btn-modal-danger:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.btn-modal-cancel:disabled,
-.btn-modal-danger:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* ==========================================================================
- * Responsive Breakpoints
- * ========================================================================== */
-@media (min-width: 768px) {
-    .author-section-title {
-        text-align: justify;
-    }
-
-    .author-box {
-        flex-direction: row;
-    }
-}
-
-@media (min-width: 950px) {
-    .author-avatar-wrapper {
-        min-width: 15%;
-    }
-}
-
-@media (max-width: 768px) {
-    .single-article {
-        padding: 20px;
-    }
-
-    .article-single-title {
-        font-size: 1.6rem;
-    }
-
-    .article-cover-featured {
-        max-height: 260px;
-    }
-
-    .comment-edited-tooltip {
-        left: 0;
-        transform: translateX(0) translateY(4px);
-    }
-
-    .comment-edited-wrapper:hover .comment-edited-tooltip,
-    .comment-edited-wrapper:focus-within .comment-edited-tooltip,
-    .comment-edited-wrapper.is-tooltip-open .comment-edited-tooltip {
-        transform: translateX(0) translateY(0);
-    }
-}
-
-/* ==========================================================================
- * Phase 4.3 — Reading Layout, Sticky Table of Contents (Scrollspy)
- * ========================================================================== */
-.article-reading-layout {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 1.5rem;
-    max-width: 1180px;
-    margin: 0 auto;
-    align-items: stretch;
-}
-
-.article-reading-layout .single-article {
-    width: 100%;
-    max-width: 100%;
     margin: 0;
 }
 
-.article-body h2,
-.article-body h3 {
-    scroll-margin-top: 96px;
+.article-reactions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
 }
+
+.reaction-pill {
+    padding: 0.55rem 0.95rem;
+    background-color: var(--surface-elevated);
+    font-size: 0.9rem;
+}
+
+.reaction-pill:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.reaction-pill.is-active {
+    box-shadow: var(--shadow-sm);
+}
+
+.reaction-emoji {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.reaction-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.reaction-pill.is-active .reaction-count {
+    background-color: var(--surface-page);
+    color: var(--accent-primary);
+}
+
+/* ==========================================================================
+ * Sticky Table of Contents (Scrollspy)
+ * ========================================================================== */
 
 .article-toc {
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     padding: 1rem 1.25rem;
     box-shadow: var(--shadow-sm);
 }
 
 .article-toc-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 0.92rem;
     font-weight: 700;
     letter-spacing: 0.03em;
@@ -1335,11 +386,11 @@
     line-height: 1.4;
     color: var(--text-muted);
     text-decoration: none;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     transition:
         color 0.2s ease,
         border-color 0.2s ease,
         background-color 0.2s ease;
-    border-radius: 0 6px 6px 0;
 }
 
 .article-toc-item--h3 .article-toc-link {
@@ -1359,9 +410,99 @@
     font-weight: 600;
 }
 
-.article-toc-link:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+/* ==========================================================================
+ * Author Bio Section
+ * ========================================================================== */
+
+.author-section {
+    max-width: 1180px;
+    margin: 2rem auto 0;
+}
+
+.author-section-title {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.author-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    text-align: justify;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+}
+
+.author-avatar-wrapper {
+    min-width: 20%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.author-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.author-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 4px 0;
+}
+
+.author-member-since {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin: 0 0 12px 0;
+}
+
+.author-bio {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+    font-weight: normal;
+}
+
+/* ==========================================================================
+ * Mobile-First Responsive Breakpoints
+ * ========================================================================== */
+
+@media (min-width: 768px) {
+    .single-article {
+        padding: 35px;
+    }
+
+    .article-single-title {
+        font-size: 2.2rem;
+    }
+
+    .article-cover-featured {
+        max-height: 420px;
+    }
+
+    .author-section-title {
+        text-align: justify;
+    }
+
+    .author-box {
+        flex-direction: row;
+    }
+}
+
+@media (min-width: 950px) {
+    .author-avatar-wrapper {
+        min-width: 15%;
+    }
 }
 
 @media (min-width: 1180px) {
@@ -1378,202 +519,4 @@
         max-height: calc(100vh - 112px);
         overflow-y: auto;
     }
-}
-
-/* ==========================================================================
- * Phase 4.3 — Top Article Share & Save Action Bar
- * ========================================================================== */
-.article-top-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.65rem;
-    margin-top: 1.25rem;
-}
-
-.article-action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-subtle);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.15s ease;
-}
-
-.article-action-btn:hover:not(:disabled) {
-    background-color: var(--accent-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    transform: translateY(-1px);
-}
-
-.article-action-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.article-action-btn:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.article-save-btn.is-saved {
-    background-color: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--text-on-accent);
-}
-
-.article-save-btn.is-saved:hover:not(:disabled) {
-    background-color: var(--accent-primary-hover);
-    border-color: var(--accent-primary-hover);
-    color: var(--text-on-accent);
-}
-
-.article-inline-feedback {
-    min-height: 1.25rem;
-    margin-top: 0.6rem;
-    font-size: 0.86rem;
-    color: var(--text-muted);
-    text-align: center;
-}
-
-.article-inline-feedback a {
-    color: var(--text-link);
-    font-weight: 600;
-    text-decoration: underline;
-}
-
-.article-inline-feedback.is-error {
-    color: var(--status-danger-text);
-}
-
-.article-inline-feedback.is-success {
-    color: var(--status-success-text);
-}
-
-/* ==========================================================================
- * Phase 4.3 — Bottom Highlighted 7-Reaction Bar
- * ========================================================================== */
-.article-reactions-card {
-    margin-top: 2.75rem;
-    padding: 1.75rem 1.5rem;
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-default);
-    border-top: 3px solid var(--accent-primary);
-    border-radius: 12px;
-    text-align: center;
-    box-shadow: var(--shadow-sm);
-}
-
-.article-reactions-header {
-    margin-bottom: 1.25rem;
-}
-
-.article-reactions-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin: 0 0 0.35rem;
-}
-
-.article-reactions-subtitle {
-    font-size: 0.92rem;
-    color: var(--text-muted);
-    margin: 0;
-}
-
-.article-reactions-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.65rem;
-}
-
-.reaction-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 0.95rem;
-    border-radius: 999px;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-elevated);
-    color: var(--text-secondary);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease,
-        transform 0.15s ease,
-        box-shadow 0.2s ease;
-}
-
-.reaction-pill:hover:not(:disabled) {
-    background-color: var(--accent-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-}
-
-.reaction-pill:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.reaction-pill:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.reaction-pill.is-active {
-    background-color: var(--accent-primary);
-    border-color: var(--accent-primary);
-    color: var(--text-on-accent);
-    box-shadow: var(--shadow-sm);
-}
-
-.reaction-pill.is-active:hover:not(:disabled) {
-    background-color: var(--accent-primary-hover);
-    border-color: var(--accent-primary-hover);
-    color: var(--text-on-accent);
-}
-
-.reaction-emoji {
-    font-size: 1.1rem;
-    line-height: 1;
-}
-
-.reaction-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.4rem;
-    padding: 0.1rem 0.4rem;
-    border-radius: 999px;
-    background-color: var(--surface-subtle);
-    color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-.reaction-pill.is-active .reaction-count {
-    background-color: var(--surface-page);
-    color: var(--accent-primary);
 }

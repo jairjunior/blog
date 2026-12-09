@@ -1,11 +1,13 @@
 /**
- * @file Contact page layout, form, and feedback modal styles.
- * Load after tokens.css, base.css, main.css, and header.css.
+ * @file Contact page layout, form overrides, and submission feedback modal styles.
+ * Builds on shared inputs, primary buttons, and modal overlay primitives
+ * from components.css. Load after main.css, header.css, and search-modal.css.
  */
 
 /* ==========================================================================
  * Contact Header & Intro
  * ========================================================================== */
+
 .contact-container {
     width: 95vw;
     max-width: 900px;
@@ -36,12 +38,13 @@
 }
 
 /* ==========================================================================
- * Contact Form
+ * Contact Form Layout & Submit Overrides
  * ========================================================================== */
+
 .contact-form-section {
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 1.5rem 1rem;
     margin-bottom: 2.5rem;
     box-shadow: var(--shadow-sm);
@@ -65,81 +68,16 @@
     color: var(--text-primary);
 }
 
-.contact-form-input {
-    width: 100%;
-    padding: 0.75rem;
-    border-radius: 0.4rem;
-    border: 1px solid var(--border-default);
-    background-color: var(--surface-subtle);
-    color: var(--text-primary);
-    font: inherit;
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        background-color 0.2s ease;
-}
-
-.contact-form-input::placeholder {
-    color: var(--text-muted);
-    font-size: 0.94rem;
-}
-
-.contact-form-input:focus-visible {
-    outline: none;
-    border-color: var(--accent-primary);
-    background-color: var(--surface-page);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
-}
-
 .contact-form-textarea {
     resize: vertical;
     min-height: 210px;
 }
 
-/* --- Submit Button --- */
 .contact-submit-btn {
     height: 3rem;
     padding: 0.8rem 1.75rem;
-    background-color: var(--accent-primary);
-    color: var(--text-on-accent);
-    font: inherit;
-    font-weight: 600;
-    border: none;
-    border-radius: 0.4rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    transition:
-        background-color 0.25s ease,
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
 }
 
-.contact-submit-btn:hover {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.contact-submit-btn:active {
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
-}
-
-.contact-submit-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-}
-
-.contact-submit-btn:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* --- Contact-specific submit button spinner size --- */
 .contact-submit-btn .spinner-icon {
     width: 1.45rem;
     height: 1.45rem;
@@ -148,24 +86,16 @@
 /* ==========================================================================
  * Feedback Modal (Success / Error)
  * ========================================================================== */
+
 .contact-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: var(--surface-backdrop);
-    backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
     opacity: 0;
     visibility: hidden;
     transition:
         opacity 0.45s ease,
         visibility 0.45s ease;
-    padding: 1rem;
 }
 
 .contact-modal-overlay.active {
@@ -242,57 +172,40 @@
     height: 3rem;
     font-size: 1.15rem;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: none;
     cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    color: var(--surface-page);
     transition:
         background-color 0.2s ease,
+        opacity 0.2s ease,
         transform 0.2s ease,
         box-shadow 0.2s ease;
 }
 
-.contact-modal-action-btn:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+.contact-modal-action-btn:hover {
+    opacity: 0.92;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
 }
 
-/* Success button (Verdant) */
+.contact-modal-action-btn:active {
+    transform: translateY(0);
+}
+
 .modal-btn-success {
     background-color: var(--status-success-text);
-    color: var(--surface-page);
-    box-shadow: var(--shadow-sm);
 }
 
-.modal-btn-success:hover {
-    opacity: 0.92;
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-}
-
-.modal-btn-success:active {
-    transform: translateY(0);
-}
-
-/* Error button */
 .modal-btn-error {
     background-color: var(--status-danger-text);
-    color: var(--surface-page);
-    box-shadow: var(--shadow-sm);
-}
-
-.modal-btn-error:hover {
-    opacity: 0.92;
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-}
-
-.modal-btn-error:active {
-    transform: translateY(0);
 }
 
 /* ==========================================================================
  * Responsive Breakpoints
  * ========================================================================== */
+
 @media (min-width: 576px) {
     .contact-form-section {
         padding: 2rem;

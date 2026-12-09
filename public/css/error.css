@@ -26,10 +26,6 @@ body {
     .title-box {
         margin-bottom: 2rem;
     }
-
-    .blog-title {
-        font-size: clamp(3.3rem, 3vw, 4.5rem);
-    }
 }
 
 /* ==========================================================================
@@ -56,14 +52,14 @@ body {
 
 .status-pill {
     display: inline-block;
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: var(--accent-primary);
     background-color: var(--accent-soft);
     border: 1px solid var(--border-default);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     padding: 0.25rem 0.85rem;
     margin-bottom: 1rem;
 }
@@ -88,7 +84,7 @@ body {
  * Error Typography & Return Home Button
  * ========================================================================== */
 .error-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.45rem;
     font-weight: 700;
     line-height: 1.25;
@@ -125,10 +121,10 @@ body {
     width: 100%;
     min-height: 48px;
     padding: 0.85rem 1.5rem;
-    border-radius: 0.75rem;
+    border-radius: var(--radius-lg);
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
@@ -147,11 +143,6 @@ body {
 .btn-home:active {
     transform: translateY(0);
     box-shadow: var(--shadow-sm);
-}
-
-.btn-home:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
 }
 
 /* ==========================================================================
@@ -230,15 +221,6 @@ body {
     }
 }
 
-@keyframes spinGear {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
-
 @keyframes pulseAlert {
     0%,
     100% {
@@ -300,24 +282,11 @@ body {
 .gear-spin {
     transform-box: fill-box;
     transform-origin: center;
-    animation: spinGear 9s linear infinite;
+    animation: gear-spin 9s linear infinite;
 }
 
 .antenna-bulb {
     animation: pulseAlert 1s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .astronaut-float,
-    .star,
-    .robot-glitch,
-    .spark,
-    .smoke-1,
-    .smoke-2,
-    .gear-spin,
-    .antenna-bulb {
-        animation: none;
-    }
 }
 
 /* ==========================================================================
