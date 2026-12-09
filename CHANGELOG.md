@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-12-09
+
+### Added
+- Backend shared utilities and edge middlewares: `src/utils/httpResponses.js`, `src/utils/pagination.js`, `src/utils/htmlUtils.js`, `src/utils/publicResponses.js`, `src/utils/formatters.js`, and `src/middlewares/validateMiddleware.js`.
+- Shared frontend ES module primitives: `public/js/core/formatters.js`, `public/js/ui/form-helpers.js`, `public/js/ui/dismissable.js`, and generic `createCountdown()` in `public/js/ui/countdown.js`.
+- CSP-safe SVG icon sprite (`public/img/icons.svg`, explicitly unignored in `.gitignore`) with `src/views/partials/icon.ejs`, plus unified `src/views/partials/breadcrumb.ejs`.
+- Shared CSS component primitive layer (`public/css/components.css`) loaded via `src/views/partials/head-base.ejs`, alongside dedicated `public/css/search-modal.css` and `public/css/comments.css` stylesheets.
+- Font-stack (`--font-*`), border-radius (`--radius-*`), and layering (`--z-*`) semantic tokens in `public/css/tokens.css`, plus zero-specificity `:focus-visible` focus rings and a global `prefers-reduced-motion` safeguard in `public/css/base.css`.
+- Integration regression coverage in `tests/integration/edge-and-security.test.js` and `tests/integration/auth-flows.test.js` (121 passing tests across 63 suites).
+
+### Changed
+- Split `src/controllers/viewsController.js` into focused `src/controllers/publicViewsController.js` and `src/controllers/authViewsController.js`, parallelized independent single-article lookups with `Promise.all`, moved `user`/`currentUrl` locals to `routeContextMiddleware.js`, moved comment view hydration to `commentService.getArticleCommentsForView()`, and added `redirectIfAuthenticated` in `authorizeMiddleware.js`.
+- Extracted pure HTML email builders into `src/services/emailTemplates.js` (with dynamic copyright year) and unified `REACTION_TYPES` and `ARTICLE_SUMMARY_COLUMNS` across models and services.
+- Decomposed monolithic `public/js/article.js` (1,220 lines) into 6 focused ES modules under `public/js/article/` and `public/js/main.js` (521 lines) into 4 focused modules under `public/js/header/`.
+- Split `src/views/partials/header.ejs` (676 lines) into 5 sub-partials and `src/views/article.ejs` (563 lines) into 3 sub-partials, replacing duplicated inline SVGs and breadcrumbs across all public views.
+- Streamlined `public/css/header.css` (consolidating 26 media queries into 8 mobile-first breakpoints and fluid `clamp()` wordmark sizing) and `public/css/article.css` (100% mobile-first breakpoints and aligned `1180px` containers), removing resting `will-change` declarations and dead/duplicate CSS rules across all stylesheets.
+
+### Fixed
+- Cloned frozen `ARTICLE_NOT_FOUND_SSR` and `CATEGORY_NOT_FOUND_SSR` objects before passing them to Express 5 `res.render()`, preventing `TypeError: Cannot add property _locals, object is not extensible` on missing/invalid article and category routes.
+- Added `canClose` guard, `focusTimerId` cleanup, and `destroy()` lifecycle method in `public/js/ui/modal.js` so in-flight comment deletions and reauthentications cannot be dismissed prematurely.
+- Coordinated `#searchModal` opening with `navController.closeAll()` in `public/js/main.js` to prevent `inert` state conflicts with `#categoryDock` and the mobile drawer.
+- Resolved status-specific titles/messages (`400`, `403`, `404`, `413`, `500`) in `src/views/error.ejs`, guarded nullable dates in `article.ejs`/`article-card.ejs`, derived article comment endpoints from `data-*` attributes instead of `window.location.pathname`, and handled `COMMENT_COOLDOWN` (`429`) in the post-reauth comment retry flow.
+- Corrected log event tags for comment edit/delete errors (`COMMENTS_ERROR_EDIT`, `COMMENTS_ERROR_DELETE`), edge comment rate limiting (`COMMENTS_BLOCK_RATE_LIMIT`), and verification link rate limiting (`AUTH_BLOCK_VERIFY_ACCOUNT_LINK`).
+
+### Security
+- Replaced the unescaped `<%-` fallback on `comment.content` in `src/views/partials/article-comments.ejs` with strict `<%= %>` escaping when pre-sanitized HTML is absent (CWE-79 defense in depth).
+- Centralized frozen anti-enumeration and honeypot response payloads in `src/utils/publicResponses.js` to eliminate message drift across auth and contact routes (CWE-204).
+
 ## [1.7.0] - 2026-12-09
 
 ### Added
