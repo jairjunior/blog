@@ -20,11 +20,15 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     const profileController = initProfileDropdown();
+    let navController = { closeAll: () => {} };
     const searchModalController = initSearchModal({
-        onBeforeOpen: () => profileController.close()
+        onBeforeOpen: () => {
+            profileController.close();
+            navController.closeAll();
+        }
     });
 
-    initHeaderNavigation(desktopMediaQuery, {
+    navController = initHeaderNavigation(desktopMediaQuery, {
         isSearchModalOpen: () => searchModalController.isOpen(),
         onBeforeOpenDrawer: () => profileController.close()
     });
@@ -302,6 +306,21 @@ function initHeaderNavigation(
             setCategoryDockState(false, { restoreFocus: true });
         }
     });
+
+    /**
+     * Closes both the mobile drawer and the category dock cleanly (used when
+     * sibling overlays such as `#searchModal` open to prevent inert conflicts).
+     */
+    const closeAll = () => {
+        if (!desktopMediaQuery.matches && mainNavBar.classList.contains('is-open')) {
+            setMobileDrawerState(false, { restoreFocus: false });
+        }
+        if (categoryDock?.classList.contains('is-open')) {
+            setCategoryDockState(false, { restoreFocus: false });
+        }
+    };
+
+    return { closeAll };
 }
 
 /* ==========================================================================

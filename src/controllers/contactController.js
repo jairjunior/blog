@@ -8,6 +8,7 @@
 
 const { sendContactEmail } = require('../services/emailService');
 const { contactSchema, maskEmail } = require('../utils/validators');
+const { CONTACT_SUCCESS_RESPONSE } = require('../utils/publicResponses');
 const { printConsoleError, printSecurityAudit } = require('../utils/logger');
 
 /**
@@ -48,11 +49,7 @@ async function sendContactMessage(req, res) {
             req
         );
 
-        return res.status(200).json({
-            success: true,
-            messageEn: 'Your message has been sent successfully! I will contact you soon.',
-            messagePt: 'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.'
-        });
+        return res.status(200).json(CONTACT_SUCCESS_RESPONSE);
     } catch (error) {
         printConsoleError('CONTACT_ERROR_SEND_EMAIL', error, req);
         return res.status(500).json({

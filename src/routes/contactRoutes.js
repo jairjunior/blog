@@ -10,15 +10,12 @@ const router = express.Router();
 const contactController = require('../controllers/contactController');
 const { contactLimiter } = require('../middlewares/rateLimiters');
 const { createHoneypotGuard } = require('../middlewares/honeypotMiddleware');
+const { CONTACT_SUCCESS_RESPONSE } = require('../utils/publicResponses');
 
 const contactHoneypot = createHoneypotGuard({
     eventName: 'CONTACT_WARN_ANTIBOT_TRIGGERED',
     status: 200,
-    body: {
-        success: true,
-        messageEn: 'Your message has been sent successfully! I will contact you soon.',
-        messagePt: 'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.'
-    }
+    body: CONTACT_SUCCESS_RESPONSE
 });
 
 router.post('/', contactLimiter, contactHoneypot, contactController.sendContactMessage);

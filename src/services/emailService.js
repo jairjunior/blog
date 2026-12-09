@@ -189,7 +189,7 @@ function renderEmailLayout({ preheader, badge, title, bodyHtml, footerNote = '' 
                 &nbsp;&middot;&nbsp;
                 <a href="${safeSecurityUrl}" style="color: ${EMAIL_PALETTE.TEXT_MUTED}; text-decoration: underline;">Segurança</a>
               </p>
-              <p style="margin: 0; font-size: 11px; color: ${EMAIL_PALETTE.TEXT_MUTED};">&copy; 2026 outOfBounds &mdash; Engenharia de Software, Cibersegurança e IA.</p>
+              <p style="margin: 0; font-size: 11px; color: ${EMAIL_PALETTE.TEXT_MUTED};">&copy; ${new Date().getFullYear()} outOfBounds &mdash; Engenharia de Software, Cibersegurança e IA.</p>
             </td>
           </tr>
         </table>

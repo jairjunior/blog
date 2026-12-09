@@ -6,6 +6,7 @@
  */
 
 import { postJson, patchJson, putJson, deleteJson, getFriendlyErrorMessage } from './core/http.js';
+import { isValidEmail } from './core/validators.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
@@ -609,12 +610,21 @@ document.addEventListener('DOMContentLoaded', () => {
     initArticleReactions();
     initEditedBadgeTooltips();
 
+    const articleEl = document.querySelector('.single-article');
+    const articleApiBase =
+        articleEl?.dataset.categorySlug && articleEl?.dataset.articleSlug
+            ? `/api/articles/${encodeURIComponent(articleEl.dataset.categorySlug)}/${encodeURIComponent(articleEl.dataset.articleSlug)}`
+            : window.location.pathname
+                  .replace(/\/+$/, '')
+                  .replace(/^\/artigos\//, '/api/articles/');
+
     const commentForm = document.getElementById('commentForm');
     const commentTextArea = document.getElementById('commentTextArea');
     const commentFeedbackMessage = document.getElementById('commentFeedbackMessage');
     const commentSubmitBtn = document.getElementById('commentSubmitBtn');
     const emojiPickerBtn = document.getElementById('emojiPickerBtn');
     const emojiPickerPopover = document.getElementById('emojiPickerPopover');
+    const maxCommentsLimit = Number(commentForm?.dataset.maxComments) || 3;
 
     initEmojiPicker({
         buttonEl: emojiPickerBtn,
@@ -623,6 +633,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const reauthModal = document.getElementById('reauthModal');
+    const reauthCloseBtn = document.getElementById('reauthCloseBtn');
     const reauthModalForm = document.getElementById('reauthModalForm');
     const modalEmailInput = document.getElementById('modalEmail');
     const modalPasswordInput = document.getElementById('modalPassword');
@@ -641,12 +652,19 @@ document.addEventListener('DOMContentLoaded', () => {
               openClass: 'is-open',
               initialFocusEl: modalEmailInput,
               returnFocusEl: commentSubmitBtn,
+              canClose: () => !isSubmittingReauth,
               onClose: () => {
                   if (modalLoginFeedback) modalLoginFeedback.textContent = '';
                   if (modalPasswordInput) modalPasswordInput.value = '';
               }
           })
         : null;
+
+    if (reauthCloseBtn && reauthModalController) {
+        reauthCloseBtn.addEventListener('click', () => {
+            reauthModalController.close({ restoreFocus: true });
+        });
+    }
 
     /**
      * Formats a remaining cooldown duration in seconds into clear PT-BR text
@@ -719,7 +737,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * @param {string} [messageText] - PT-BR warning message to display.
      */
     const applyCommentLimitReachedUI = (
-        messageText = 'Você atingiu o limite máximo de 3 comentários neste artigo.'
+        messageText = `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
     ) => {
         isCommentLimitReached = true;
         if (commentForm) {
@@ -768,7 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let keepButtonLocked = false;
 
             try {
-                const postEndpoint = `${window.location.pathname.replace(/^\/artigos\//, '/api/articles/')}/comments`;
+                const postEndpoint = `${articleApiBase}/comments`;
                 const { ok, status, data } = await postJson(postEndpoint, { commentContent });
 
                 if (ok) {
@@ -791,7 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         keepButtonLocked = true;
                         applyCommentLimitReachedUI(
                             data.messagePt ||
-                                'Você atingiu o limite máximo de 3 comentários neste artigo.'
+                                `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
                         );
                     } else {
                         commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'}`;
@@ -837,6 +855,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            if (!isValidEmail(email)) {
+                modalEmailInput.setCustomValidity(
+                    'Por favor, insira um e-mail válido (ex: nome@dominio.com).'
+                );
+                modalEmailInput.reportValidity();
+                return;
+            }
+            modalEmailInput.setCustomValidity('');
+
             const originalReauthHtml = setButtonLoading(reauthSubmitBtn, 'Autenticando...');
             isSubmittingReauth = true;
             let reauthAndCommentSucceeded = false;
@@ -850,7 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 // Automatically resubmit the preserved comment draft after login succeeds
-                const retryEndpoint = `${window.location.pathname.replace(/^\/artigos\//, '/api/articles/')}/comments`;
+                const retryEndpoint = `${articleApiBase}/comments`;
                 const retryResult = await postJson(retryEndpoint, {
                     commentContent: savedCommentDraft
                 });
@@ -858,22 +885,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (retryResult.ok) {
                     reauthAndCommentSucceeded = true;
                     savedCommentDraft = '';
-                    reauthModalController?.close();
+                    reauthModalController?.close({ force: true });
                     location.reload();
+                } else if (
+                    retryResult.status === 429 &&
+                    retryResult.data.code === 'COMMENT_COOLDOWN' &&
+                    Number.isFinite(Number(retryResult.data.remainingSeconds)) &&
+                    Number(retryResult.data.remainingSeconds) > 0
+                ) {
+                    reauthModalController?.close({ force: true, restoreFocus: true });
+                    startCommentCountdown(Number(retryResult.data.remainingSeconds));
                 } else if (
                     retryResult.status === 429 &&
                     retryResult.data.code === 'COMMENT_LIMIT_REACHED'
                 ) {
                     applyCommentLimitReachedUI(
                         retryResult.data.messagePt ||
-                            'Você atingiu o limite máximo de 3 comentários neste artigo.'
+                            `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
                     );
-                    reauthModalController?.close();
+                    reauthModalController?.close({ force: true });
                 } else {
                     if (commentFeedbackMessage) {
                         commentFeedbackMessage.textContent = `⚠️ ${retryResult.data.messagePt || 'Login realizado, mas houve erro ao postar o comentário.'}`;
                     }
-                    reauthModalController?.close({ restoreFocus: true });
+                    reauthModalController?.close({ force: true, restoreFocus: true });
                 }
             } catch (error) {
                 console.error('Error in reauthentication modal:', error);
@@ -912,6 +947,7 @@ document.addEventListener('DOMContentLoaded', () => {
               // Focus Cancel first to prevent accidental deletions on Enter/Space
               initialFocusEl: deleteCommentCancelBtn,
               focusDelayMs: 40,
+              canClose: () => !isDeletingComment,
               onClose: () => {
                   pendingDeleteCommentId = null;
                   if (deleteCommentFeedback) deleteCommentFeedback.textContent = '';

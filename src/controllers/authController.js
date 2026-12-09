@@ -21,6 +21,11 @@ const {
     maskEmail
 } = require('../utils/validators');
 const { printConsoleError, printConsoleWarning, printSecurityAudit } = require('../utils/logger');
+const {
+    REGISTER_SUCCESS_RESPONSE,
+    LOGIN_INVALID_RESPONSE,
+    FORGOT_PASSWORD_RESPONSE
+} = require('../utils/publicResponses');
 
 /**
  * Handles `POST /api/auth/register`.
@@ -86,12 +91,8 @@ exports.register = async (req, res) => {
         );
 
         return res.status(201).json({
-            success: true,
-            redirectUrl,
-            messageEn:
-                'Registration received. Please check your inbox for confirmation instructions.',
-            messagePt:
-                'Solicitação recebida! Verifique sua caixa de entrada (e spam) para concluir a ativação.'
+            ...REGISTER_SUCCESS_RESPONSE,
+            redirectUrl
         });
     } catch (error) {
         // Anti-enumeration (CWE-204): duplicate email returns the exact same HTTP 201
@@ -105,14 +106,7 @@ exports.register = async (req, res) => {
 
             setVerifyContextCookie(res, { firstName, email });
 
-            return res.status(201).json({
-                success: true,
-                redirectUrl: '/informacoes-para-verificar-conta',
-                messageEn:
-                    'Registration received. Please check your inbox for confirmation instructions.',
-                messagePt:
-                    'Solicitação recebida! Verifique sua caixa de entrada (e spam) para concluir a ativação.'
-            });
+            return res.status(201).json(REGISTER_SUCCESS_RESPONSE);
         }
 
         printConsoleError('AUTH_ERROR_REGISTER_NEW_USER', error, req);
@@ -163,11 +157,7 @@ exports.login = async (req, res) => {
                 );
             }
 
-            return res.status(401).json({
-                success: false,
-                messageEn: 'Invalid email or password.',
-                messagePt: 'E-mail e/ou senha inválidos.'
-            });
+            return res.status(401).json(LOGIN_INVALID_RESPONSE);
         }
 
         const { user } = result;
@@ -256,12 +246,7 @@ exports.forgotPassword = async (req, res) => {
             );
         }
 
-        return res.status(200).json({
-            success: true,
-            messageEn: 'If the email is registered, a link to reset your password has been sent.',
-            messagePt:
-                'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
-        });
+        return res.status(200).json(FORGOT_PASSWORD_RESPONSE);
     } catch (error) {
         printConsoleError('AUTH_ERROR_FORGOT_PASSWORD', error, req);
         return res.status(500).json({

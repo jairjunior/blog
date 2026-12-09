@@ -11,6 +11,7 @@
  *****************************************************************************/
 
 const { z } = require('zod');
+const { REACTION_TYPES } = require('../models/articleEngagementModel');
 
 /**
  * Centralized server-side input limits aligned with frontend `maxlength`
@@ -256,7 +257,7 @@ const updateUserSchema = z.object({
 });
 
 const articleReactionSchema = z.object({
-    reactionType: z.enum(['like', 'dislike', 'love', 'rocket', 'insightful', 'fire', 'mindblown'])
+    reactionType: z.enum(REACTION_TYPES)
 });
 
 module.exports = {

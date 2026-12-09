@@ -9,12 +9,41 @@
     <%
         const safeStatusCode = (typeof statusCode !== 'undefined' && Number(statusCode)) ? Number(statusCode) : 500;
         const isNotFound = safeStatusCode === 404;
-        const pageTitle = isNotFound
-            ? 'Erro 404 — Página Perdida no Espaço | outOfBounds'
-            : `Erro ${safeStatusCode} — Curto-Circuito no Servidor | outOfBounds`;
-        const metaDesc = isNotFound
-            ? 'A página solicitada saiu da órbita do outOfBounds.'
-            : 'Ocorreu uma instabilidade temporária nos servidores do outOfBounds.';
+        const defaultErrorCopy = {
+            400: {
+                pageTitle: 'Erro 400 — Requisição Inválida | outOfBounds',
+                metaDesc: 'A requisição enviada não pôde ser interpretada pelo servidor.',
+                title: '400: Requisição Inválida',
+                message: 'Os dados enviados nesta requisição estão em formato inválido. Verifique o endereço ou tente novamente.'
+            },
+            403: {
+                pageTitle: 'Erro 403 — Acesso Bloqueado | outOfBounds',
+                metaDesc: 'A solicitação foi bloqueada pelas políticas de segurança do outOfBounds.',
+                title: '403: Solicitação Bloqueada',
+                message: 'Por segurança, não foi possível validar a origem ou permissão desta solicitação. Recarregue a página e tente novamente.'
+            },
+            404: {
+                pageTitle: 'Erro 404 — Página Perdida no Espaço | outOfBounds',
+                metaDesc: 'A página solicitada saiu da órbita do outOfBounds.',
+                title: '404: Página Fora de Órbita!',
+                message: 'O endereço que você procura saiu do limite (out of bounds) ou nunca existiu.'
+            },
+            413: {
+                pageTitle: 'Erro 413 — Conteúdo Muito Grande | outOfBounds',
+                metaDesc: 'O tamanho da requisição excede o limite permitido pelo servidor.',
+                title: '413: Requisição Muito Grande',
+                message: 'O volume de dados enviado ultrapassou o limite permitido pelo servidor.'
+            },
+            500: {
+                pageTitle: `Erro ${safeStatusCode} — Curto-Circuito no Servidor | outOfBounds`,
+                metaDesc: 'Ocorreu uma instabilidade temporária nos servidores do outOfBounds.',
+                title: `${safeStatusCode}: Nosso Servidor Tomou um Segfault!`,
+                message: ''
+            }
+        };
+        const statusDefaults = defaultErrorCopy[safeStatusCode] || defaultErrorCopy[500];
+        const pageTitle = statusDefaults.pageTitle;
+        const metaDesc = statusDefaults.metaDesc;
     %>
     <%- include('partials/head-base', {
         pageTitle,
@@ -152,11 +181,13 @@
                 </div>
 
                 <h2 id="errorHeading" class="error-title">
-                    <%= (typeof errorTitle !== 'undefined' && errorTitle) ? errorTitle : '500: Nosso Servidor Tomou um Segfault!' %>
+                    <%= (typeof errorTitle !== 'undefined' && errorTitle) ? errorTitle : statusDefaults.title %>
                 </h2>
                 <p class="error-message">
                     <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
                         <%= errorMessage %>
+                    <% } else if (statusDefaults.message) { %>
+                        <%= statusDefaults.message %>
                     <% } else { %>
                         Não foi você, foi a gente. Um bit rebelde causou pane nos nossos circuitos, mas nossos logs já dispararam o alarme.<br>
                         Tente novamente em instantes!

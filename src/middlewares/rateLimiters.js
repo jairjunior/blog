@@ -213,7 +213,7 @@ const verificationEmailLimiter = createRateLimiter({
 const verifyAccountLinkLimiter = createRateLimiter({
     windowMs: 15 * MINUTE_MS,
     limit: 10,
-    event: 'AUTH_BLOCK_RESEND_VERIFICATION_EMAIL',
+    event: 'AUTH_BLOCK_VERIFY_ACCOUNT_LINK',
     message: {
         success: false,
         messageEn: 'Too many verification attempts. Please wait 15 minutes before trying again.',
@@ -250,7 +250,7 @@ const contactLimiter = createRateLimiter({
 const commentLimiter = createRateLimiter({
     windowMs: 15 * MINUTE_MS,
     limit: 30,
-    event: 'COMMENTS_BLOCK_COOLDOWN',
+    event: 'COMMENTS_BLOCK_RATE_LIMIT',
     message: {
         success: false,
         messageEn: 'Too many comment submissions from this address. Please wait a few minutes.',

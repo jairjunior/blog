@@ -1,7 +1,9 @@
 /******************************************************************************
  * @fileoverview Comments HTTP Controller
  *
- * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`):
+ * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`),
+ * author inline editing (`PATCH /api/comments/:id`), and author/admin deletion
+ * (`DELETE /api/comments/:id`):
  * - Relies on route-level `commentLimiter`, `requireAuth`, and `requireVerified`
  * - Validates slugs (`slugSchema`) and body (`commentSchema`) via Zod
  * - Delegates lexical filtering, published-article lookup, progressive cooldown,
@@ -272,7 +274,7 @@ async function updateComment(req, res) {
             messagePt: 'Comentário atualizado com sucesso.'
         });
     } catch (error) {
-        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
+        printConsoleError('COMMENTS_ERROR_EDIT', error, req);
         return res.status(500).json({
             success: false,
             messageEn: 'Internal server error. Contact the administrator.',
@@ -342,7 +344,7 @@ async function deleteComment(req, res) {
             messagePt: 'Comentário excluído com sucesso.'
         });
     } catch (error) {
-        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
+        printConsoleError('COMMENTS_ERROR_DELETE', error, req);
         return res.status(500).json({
             success: false,
             messageEn: 'Internal server error. Contact the administrator.',

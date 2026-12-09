@@ -97,7 +97,7 @@
 
                     <div class="article-meta">
                         <span class="article-meta-item">
-                            📅 Publicado em <%= new Date(article.published_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) %>
+                            📅 Publicado em <%= article.published_at ? new Date(article.published_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Data indisponível' %>
                         </span>
                         <span class="article-meta-divider" aria-hidden="true">•</span>
                         <span class="article-meta-item">
@@ -216,7 +216,9 @@
                 </div>
                 <div class="author-info">
                     <h3 class="author-name"><%= article.author_name %></h3>
-                    <p class="author-member-since">Membro desde <%= new Date(article.author_created_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) %></p>
+                    <% if (article.author_created_at) { %>
+                        <p class="author-member-since">Membro desde <%= new Date(article.author_created_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) %></p>
+                    <% } %>
                     <p class="author-bio"><%= article.author_bio %></p>
                 </div>
             </div>
@@ -229,7 +231,7 @@
             <% const isCommentLimitReached = typeof commentLimitReached !== 'undefined' && commentLimitReached === true; %>
             <% const maxCommentsLimit = typeof maxCommentsPerArticle !== 'undefined' ? maxCommentsPerArticle : 3; %>
             <% if (safeUser && safeUser.isVerified === true) { %>
-                <form id="commentForm" class="comment-form" data-limit-reached="<%= isCommentLimitReached ? 'true' : 'false' %>" novalidate>
+                <form id="commentForm" class="comment-form" data-limit-reached="<%= isCommentLimitReached ? 'true' : 'false' %>" data-max-comments="<%= maxCommentsLimit %>" novalidate>
                     <% if (!isCommentLimitReached) { %>
                         <div class="comment-composer">
                             <div class="comment-composer-input-area">
@@ -448,7 +450,7 @@
                                         <% } %>
                                     </div>
                                 </header>
-                                <div class="comment-text comment-markdown"><%- typeof comment.formatted_content === 'string' ? comment.formatted_content : comment.content %></div>
+                                <div class="comment-text comment-markdown"><% if (typeof comment.formatted_content === 'string') { %><%- comment.formatted_content %><% } else { %><%= comment.content %><% } %></div>
                             </div>
                         </article>
                     <% }); %>
@@ -466,8 +468,17 @@
 
 
     <%# Quick Reauthentication Modal (triggered on HTTP 401 while commenting) %>
-    <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-labelledby="reauthModalTitle">
+    <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reauthModalTitle">
         <div class="reauth-modal-card">
+            <button
+                type="button"
+                id="reauthCloseBtn"
+                class="modal-close-btn"
+                aria-label="Fechar janela de login"
+                title="Fechar"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
             <h3 id="reauthModalTitle" class="reauth-modal-title">Sua sessão expirou</h3>
             <p class="reauth-modal-info">Efetue o login novamente para enviar seu comentário sem perdê-lo.</p>
             <form id="reauthModalForm" novalidate>
@@ -515,6 +526,7 @@
         class="confirm-modal"
         role="dialog"
         aria-modal="true"
+        aria-hidden="true"
         aria-labelledby="deleteCommentModalTitle"
         aria-describedby="deleteCommentModalDesc"
     >
