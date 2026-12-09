@@ -7,8 +7,7 @@
  *****************************************************************************/
 
 const databasePool = require('../config/database');
-
-const MAX_COMMENTS_LIMIT = 100;
+const { clampLimit } = require('../utils/pagination');
 
 /**
  * Inserts a new comment associated with a published article and verified user.
@@ -39,7 +38,7 @@ async function createComment(articleId, userId, commentContent) {
  * @returns {Promise<object[]>} Comment records with author display names.
  */
 async function getComments(articleId, limit = 20) {
-    const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 20, 1), MAX_COMMENTS_LIMIT);
+    const safeLimit = clampLimit(limit, 20);
     const query = `
     SELECT
       c.id,

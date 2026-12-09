@@ -1,0 +1,173 @@
+<%# ==========================================================================
+  PARTIAL: Article Comments Section
+  Renders the comment composer (or auth/verification prompts), per-article
+  limit notice, and the list of rendered article comments with edit/delete actions.
+  ========================================================================== -%>
+<%
+    const isCommentLimitReached = typeof commentLimitReached !== 'undefined' && commentLimitReached === true;
+    const maxCommentsLimit = typeof maxCommentsPerArticle !== 'undefined' ? maxCommentsPerArticle : 3;
+    const safeComments = (typeof comments !== 'undefined' && Array.isArray(comments)) ? comments : [];
+%>
+        <section class="comments-section" id="comments">
+            <h2 class="comments-section-title">Comentários</h2>
+            <% if (safeUser && safeUser.isVerified === true) { %>
+                <form id="commentForm" class="comment-form" data-limit-reached="<%= isCommentLimitReached ? 'true' : 'false' %>" data-max-comments="<%= maxCommentsLimit %>" novalidate>
+                    <% if (!isCommentLimitReached) { %>
+                        <div class="comment-composer">
+                            <div class="comment-composer-input-area">
+                                <label for="commentTextArea" class="sr-only">Escreva seu comentário</label>
+                                <textarea
+                                    id="commentTextArea"
+                                    class="comment-textarea"
+                                    name="content"
+                                    rows="4"
+                                    maxlength="2000"
+                                    placeholder="O que você achou deste artigo?"
+                                    aria-describedby="commentMarkdownHint"
+                                    required
+                                ></textarea>
+                            </div>
+
+                            <div class="comment-composer-toolbar">
+                                <div class="comment-composer-tools">
+                                    <div class="emoji-picker-wrapper">
+                                        <button
+                                            type="button"
+                                            id="emojiPickerBtn"
+                                            class="comment-tool-btn"
+                                            aria-label="Inserir emoji"
+                                            title="Inserir emoji"
+                                            aria-expanded="false"
+                                            aria-controls="emojiPickerPopover"
+                                        >
+                                            <%- include('icon', { name: 'smiley', size: 20 }) %>
+                                        </button>
+                                        <div
+                                            id="emojiPickerPopover"
+                                            class="emoji-popover hidden"
+                                            role="dialog"
+                                            aria-label="Selecionar emoji"
+                                            aria-hidden="true"
+                                        ></div>
+                                    </div>
+
+                                    <p id="commentMarkdownHint" class="comment-markdown-hint">
+                                        <span class="comment-markdown-hint-label">Markdown:</span>
+                                        <span>*<em>itálico</em>* ou _<em>itálico</em>_</span>
+                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                        <span>**<strong>negrito</strong>**</span>
+                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                        <span>~~<s>tachado</s>~~</span>
+                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                        <code>`código`</code>
+                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                        <span>&gt; citação</span>
+                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
+                                        <span>- lista</span>
+                                    </p>
+                                </div>
+
+                                <div class="comment-submit-btn-wrapper">
+                                    <button type="submit" id="commentSubmitBtn" class="comment-submit-btn">
+                                        <%- include('icon', { name: 'send', size: 18 }) %>
+                                        Comentar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+
+                    <div class="comment-feedback-slot">
+                        <p
+                            id="commentFeedbackMessage"
+                            class="comment-feedback-message <%= isCommentLimitReached ? 'comment-feedback-warning' : 'error-message' %>"
+                            role="<%= isCommentLimitReached ? 'status' : 'alert' %>"
+                            aria-live="polite"
+                        ><%= isCommentLimitReached ? `⚠️ Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.` : '' %></p>
+                    </div>
+                </form>
+            <% } else if (safeUser && safeUser.isVerified === false) { %>
+                <div class="auth-prompt">
+                    <p>Você precisa <a href="/informacoes-para-verificar-conta">verificar a sua conta</a> para deixar um comentário.</p>
+                </div>
+            <% } else { %>
+                <div class="auth-prompt">
+                    <p>
+                        Você precisa
+                        <a href="<%= loginRedirectHref %>">fazer login</a>
+                        para deixar um comentário.
+                    </p>
+                </div>
+            <% } %>
+
+            <div class="comments-list">
+                <% if (safeComments.length > 0) { %>
+                    <% safeComments.forEach((comment) => { %>
+                        <article
+                            class="comment-item"
+                            data-comment-id="<%= comment.id %>"
+                            data-raw-content="<%= comment.content %>"
+                        >
+                            <img
+                                class="comment-avatar"
+                                src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>"
+                                alt="Avatar do usuário <%= comment.author_name || comment.user_name %>"
+                            >
+                            <div class="comment-body">
+                                <header class="comment-header">
+                                    <div class="comment-author-meta">
+                                        <span class="comment-author"><%= comment.user_name %></span>
+                                        <time
+                                            class="comment-date"
+                                            datetime="<%= comment.created_at_iso || '' %>"
+                                            title="<%= comment.created_at_full || '' %>"
+                                        ><%= comment.created_at_formatted || comment.created_at %></time>
+                                        <% if (comment.is_edited) { %>
+                                            <span class="comment-edited-wrapper">
+                                                <button
+                                                    type="button"
+                                                    class="comment-edited-badge"
+                                                    aria-expanded="false"
+                                                    aria-describedby="editedTooltip-<%= comment.id %>"
+                                                >Editado</button>
+                                                <span
+                                                    id="editedTooltip-<%= comment.id %>"
+                                                    class="comment-edited-tooltip"
+                                                    role="tooltip"
+                                                    data-edited-iso="<%= comment.updated_at_iso || '' %>"
+                                                >Editado em <%= comment.updated_at_formatted || '' %></span>
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                    <div class="comment-actions-slot" aria-label="Ações do comentário">
+                                        <% if (comment.can_edit) { %>
+                                            <button
+                                                type="button"
+                                                class="comment-action-btn comment-edit-btn"
+                                                aria-label="Editar comentário"
+                                                title="Editar comentário"
+                                            >
+                                                <%- include('icon', { name: 'edit', size: 16 }) %>
+                                            </button>
+                                        <% } %>
+                                        <% if (comment.can_delete) { %>
+                                            <button
+                                                type="button"
+                                                class="comment-action-btn comment-delete-btn"
+                                                aria-label="Excluir comentário"
+                                                title="Excluir comentário"
+                                            >
+                                                <%- include('icon', { name: 'trash', size: 16 }) %>
+                                            </button>
+                                        <% } %>
+                                    </div>
+                                </header>
+                                <div class="comment-text comment-markdown"><% if (typeof comment.formatted_content === 'string') { %><%- comment.formatted_content %><% } else { %><%= comment.content %><% } %></div>
+                            </div>
+                        </article>
+                    <% }); %>
+                <% } else { %>
+                    <p class="no-comments">Ainda não existem comentários neste artigo. Seja o primeiro a comentar!</p>
+                <% } %>
+            </div>
+        </section>

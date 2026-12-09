@@ -47,8 +47,9 @@ export function setPageBackgroundInert(shouldLock, { backgroundElements } = {}) 
  * @param {() => Element[]} [config.getBackgroundElements] - Custom landmark resolver for inert locking.
  * @param {() => void} [config.onOpen] - Hook invoked when opening the modal.
  * @param {() => void} [config.onClose] - Hook invoked when closing the modal (e.g., clearing fields).
+ * @param {() => boolean} [config.canClose] - Optional guard returning false to prevent closing (e.g., while an API call is in flight).
  * @param {number} [config.focusDelayMs=0] - Delay before focusing initialFocusEl after CSS transitions start.
- * @returns {{ open: (triggerElement?: Element | null) => void, close: (opts?: { restoreFocus?: boolean }) => void, isOpen: () => boolean }}
+ * @returns {{ open: (triggerElement?: Element | null) => void, close: (opts?: { restoreFocus?: boolean }) => void, isOpen: () => boolean, destroy: () => void }}
  */
 export function createModalController({
     modalEl,
@@ -58,9 +59,11 @@ export function createModalController({
     getBackgroundElements = null,
     onOpen = null,
     onClose = null,
+    canClose = null,
     focusDelayMs = 0
 }) {
     let lastTriggerEl = null;
+    let focusTimerId = null;
 
     // Initialize modal as hidden and inert for keyboard and screen-reader users
     modalEl.setAttribute('aria-hidden', 'true');
@@ -91,10 +94,20 @@ export function createModalController({
         modalEl.setAttribute('aria-hidden', 'false');
         modalEl.inert = false;
 
+        if (focusTimerId !== null) {
+            clearTimeout(focusTimerId);
+            focusTimerId = null;
+        }
+
         const targetFocus = resolveElement(initialFocusEl);
         if (targetFocus) {
             if (focusDelayMs > 0) {
-                setTimeout(() => targetFocus.focus(), focusDelayMs);
+                focusTimerId = setTimeout(() => {
+                    focusTimerId = null;
+                    if (isOpen()) {
+                        targetFocus.focus();
+                    }
+                }, focusDelayMs);
             } else {
                 targetFocus.focus();
             }
@@ -106,9 +119,16 @@ export function createModalController({
      *
      * @param {object} [options] - Closing behavior options.
      * @param {boolean} [options.restoreFocus=false] - Whether to return focus to the trigger.
+     * @param {boolean} [options.force=false] - Bypass `canClose` guard (used internally after completion).
      */
-    const close = ({ restoreFocus = false } = {}) => {
+    const close = ({ restoreFocus = false, force = false } = {}) => {
         if (!isOpen()) return;
+        if (!force && typeof canClose === 'function' && !canClose()) return;
+
+        if (focusTimerId !== null) {
+            clearTimeout(focusTimerId);
+            focusTimerId = null;
+        }
 
         if (typeof onClose === 'function') {
             onClose();
@@ -133,18 +153,32 @@ export function createModalController({
     };
 
     // Close on backdrop click
-    modalEl.addEventListener('click', (event) => {
+    const handleBackdropClick = (event) => {
         if (event.target === modalEl) {
             close({ restoreFocus: true });
         }
-    });
+    };
+    modalEl.addEventListener('click', handleBackdropClick);
 
     // Close on Escape key while open
-    document.addEventListener('keydown', (event) => {
+    const handleDocumentKeydown = (event) => {
         if (event.key === 'Escape' && isOpen()) {
             close({ restoreFocus: true });
         }
-    });
+    };
+    document.addEventListener('keydown', handleDocumentKeydown);
 
-    return { open, close, isOpen };
+    /**
+     * Detaches modal event listeners and cancels pending focus timers.
+     */
+    const destroy = () => {
+        if (focusTimerId !== null) {
+            clearTimeout(focusTimerId);
+            focusTimerId = null;
+        }
+        modalEl.removeEventListener('click', handleBackdropClick);
+        document.removeEventListener('keydown', handleDocumentKeydown);
+    };
+
+    return { open, close, isOpen, destroy };
 }

@@ -29,44 +29,12 @@
     margin-bottom: 1.5rem;
 }
 
-/* --- Return to home CTA button --- */
+/* --- Return to home CTA button (extends components.css base) --- */
 .btn-return-home {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
     gap: 0.6rem;
     width: 100%;
     padding: 0.8rem;
-    border: 0;
-    border-radius: 0.4rem;
-    color: var(--text-on-accent);
-    background-color: var(--accent-primary);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
     text-align: center;
-    transition:
-        background-color 0.25s ease,
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
-}
-
-.btn-return-home:hover {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-}
-
-.btn-return-home:active {
-    transform: translateY(0);
-    box-shadow: var(--shadow-sm);
-}
-
-.btn-return-home:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
 }
 
 /* --- Feedback and bottom link spacing --- */

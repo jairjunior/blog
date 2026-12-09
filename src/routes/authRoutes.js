@@ -18,38 +18,28 @@ const {
     verificationEmailLimiter
 } = require('../middlewares/rateLimiters');
 const { createHoneypotGuard } = require('../middlewares/honeypotMiddleware');
+const {
+    REGISTER_SUCCESS_RESPONSE,
+    LOGIN_INVALID_RESPONSE,
+    FORGOT_PASSWORD_RESPONSE
+} = require('../utils/publicResponses');
 
 const registerHoneypot = createHoneypotGuard({
     eventName: 'AUTH_WARN_ANTIBOT_TRIGGERED',
     status: 201,
-    body: {
-        success: true,
-        redirectUrl: '/informacoes-para-verificar-conta',
-        messageEn: 'Registration received. Please check your inbox for confirmation instructions.',
-        messagePt:
-            'Solicitação recebida! Verifique sua caixa de entrada (e spam) para concluir a ativação.'
-    }
+    body: REGISTER_SUCCESS_RESPONSE
 });
 
 const loginHoneypot = createHoneypotGuard({
     eventName: 'AUTH_WARN_ANTIBOT_TRIGGERED',
     status: 401,
-    body: {
-        success: false,
-        messageEn: 'Invalid email or password.',
-        messagePt: 'E-mail e/ou senha inválidos.'
-    }
+    body: LOGIN_INVALID_RESPONSE
 });
 
 const forgotPasswordHoneypot = createHoneypotGuard({
     eventName: 'AUTH_WARN_ANTIBOT_TRIGGERED',
     status: 200,
-    body: {
-        success: true,
-        messageEn: 'If the email is registered, a link to reset your password has been sent.',
-        messagePt:
-            'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
-    }
+    body: FORGOT_PASSWORD_RESPONSE
 });
 
 router.post('/register', registerLimiter, registerHoneypot, authController.register);

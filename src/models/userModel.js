@@ -10,14 +10,13 @@
  *****************************************************************************/
 
 const databasePool = require('../config/database');
+const { clampLimit, clampOffset } = require('../utils/pagination');
 
 const PUBLIC_USER_COLUMNS =
     'id, email, first_name, last_name, avatar_url, role, is_verified, created_at, modified_at';
 
 const AUTH_USER_COLUMNS =
     'id, email, first_name, last_name, password, avatar_url, role, is_verified';
-
-const MAX_USERS_PAGE_LIMIT = 100;
 
 /**
  * Inserts a new user record into the `users` table.
@@ -83,8 +82,8 @@ async function getPublicUserById(userId) {
  * @returns {Promise<object[]>} Array of safe user records.
  */
 async function getAllUsers(limit = 50, offset = 0) {
-    const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 50, 1), MAX_USERS_PAGE_LIMIT);
-    const safeOffset = Math.max(Number.parseInt(offset, 10) || 0, 0);
+    const safeLimit = clampLimit(limit, 50);
+    const safeOffset = clampOffset(offset);
     const query = `SELECT ${PUBLIC_USER_COLUMNS} FROM users ORDER BY id ASC LIMIT ? OFFSET ?`;
     const [rows] = await databasePool.query(query, [safeLimit, safeOffset]);
     return rows;

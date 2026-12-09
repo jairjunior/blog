@@ -5,19 +5,15 @@
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import { isStrongPassword } from './core/validators.js';
 import {
     setButtonLoading,
     restoreButton,
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
+import { bindInputReset, validatePasswordPair } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 import { startRedirectCountdown } from './ui/countdown.js';
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const resetPasswordForm = document.getElementById('resetPasswordForm');
@@ -26,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmPasswordInput = document.getElementById('confirmPasswordInput');
     const feedbackMessage = document.getElementById('feedbackMessage');
     const submitBtn = document.getElementById('submitBtn');
-    const togglePasswordButtons = document.querySelectorAll('button.btn-toggle-password');
     const countdownWrapper = document.getElementById('countdownWrapper');
     const countdownNumber = document.getElementById('countdownNumber');
 
@@ -41,18 +36,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    const togglePasswordButtons = resetPasswordForm.querySelectorAll('button.btn-toggle-password');
     const resetToken = resetTokenInput.value.trim();
     const passwordInputs = [passwordInput, confirmPasswordInput];
     let isSubmitting = false;
 
-    // Clear feedback and custom validity when editing password fields
-    passwordInputs.forEach((inputElement) => {
-        inputElement.addEventListener('input', () => {
-            inputElement.setCustomValidity('');
-            clearFeedbackState(feedbackMessage);
-        });
-    });
-
+    bindInputReset(passwordInputs, feedbackMessage);
     initPasswordVisibilityToggles(resetPasswordForm);
 
     resetPasswordForm.addEventListener('submit', async (event) => {
@@ -75,24 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const password = passwordInput.value;
-        const confirmPassword = confirmPasswordInput.value;
-
-        if (password !== confirmPassword) {
-            setFeedbackState(feedbackMessage, 'error', 'As senhas informadas não correspondem.');
-            confirmPasswordInput.focus();
-            return;
-        }
-
-        if (!isStrongPassword(password)) {
-            setFeedbackState(
-                feedbackMessage,
-                'error',
-                'A senha informada não atende aos requisitos mínimos estabelecidos.'
-            );
-            passwordInput.focus();
-            return;
-        }
+        if (!validatePasswordPair(passwordInput, confirmPasswordInput, feedbackMessage)) return;
 
         const originalBtnHtml = setButtonLoading(submitBtn, 'Salvando Nova Senha...');
         isSubmitting = true;
@@ -101,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const responseData = await postJsonSafe(
                 '/api/auth/reset-password',
-                { resetToken, password },
+                { resetToken, password: passwordInput.value },
                 { defaultErrorMessage: 'Não foi possível alterar a senha.' }
             );
 
@@ -123,8 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         } catch (error) {
             console.error('Error resetting password:', error);
-            const friendlyMessage = getFriendlyErrorMessage(error);
-            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
+            setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));
         } finally {
             isSubmitting = false;
             if (!requestSucceeded) {
@@ -133,10 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
-
-/* ==========================================================================
- * Post-Reset Field Locking
- * ========================================================================== */
 
 /**
  * Clears sensitive password values from inputs, disables them, and removes

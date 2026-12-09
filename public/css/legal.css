@@ -30,12 +30,12 @@
     background-color: var(--accent-soft);
     border: 1px solid var(--border-subtle);
     padding: 0.25rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     margin-bottom: 0.85rem;
 }
 
 .legal-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: clamp(1.75rem, 2.2vw + 1rem, 2.35rem);
     font-weight: 800;
     line-height: 1.2;
@@ -68,7 +68,7 @@
 }
 
 .legal-card h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-primary);
@@ -131,16 +131,6 @@
 .legal-callout p {
     color: var(--text-primary);
     margin-bottom: 0;
-}
-
-.legal-code {
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-primary);
-    padding: 0.15rem 0.4rem;
-    border-radius: 4px;
-    font-size: 0.88em;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* ==========================================================================

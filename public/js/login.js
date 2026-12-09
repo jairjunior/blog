@@ -5,18 +5,15 @@
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import { isValidEmail, isSafeInternalRedirect } from './core/validators.js';
+import { isSafeInternalRedirect } from './core/validators.js';
 import {
     setButtonLoading,
     restoreButton,
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
+import { bindInputReset, validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
@@ -30,14 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isSubmitting = false;
 
-    // Clear error banners and custom validity messages as the user edits inputs
-    [emailInput, passwordInput].forEach((inputElement) => {
-        inputElement.addEventListener('input', () => {
-            inputElement.setCustomValidity('');
-            clearFeedbackState(feedbackMessage);
-        });
-    });
-
+    bindInputReset([emailInput, passwordInput], feedbackMessage);
     initPasswordVisibilityToggles(loginForm);
 
     loginForm.addEventListener('submit', async (event) => {
@@ -45,48 +35,39 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isSubmitting) return;
 
         clearFeedbackState(feedbackMessage);
-
-        const email = emailInput.value.trim();
-        emailInput.value = email;
+        emailInput.value = emailInput.value.trim();
 
         if (!loginForm.checkValidity()) {
             loginForm.reportValidity();
             return;
         }
 
-        if (!isValidEmail(email)) {
-            emailInput.setCustomValidity(
-                'Por favor, insira um e-mail válido (ex: nome@dominio.com).'
-            );
-            emailInput.reportValidity();
-            return;
-        }
+        if (!validateEmailField(emailInput)) return;
 
-        const password = passwordInput.value;
-        const redirectTo = redirectToInput ? redirectToInput.value : '/';
-        const companyFax = loginForm.elements.companyFax ? loginForm.elements.companyFax.value : '';
+        const payload = {
+            email: emailInput.value,
+            password: passwordInput.value,
+            redirectTo: redirectToInput ? redirectToInput.value : '/',
+            companyFax: getHoneypotValue(loginForm)
+        };
 
         const originalBtnHtml = setButtonLoading(submitBtn, 'Realizando Login...');
         isSubmitting = true;
         let requestSucceeded = false;
 
         try {
-            const responseData = await postJsonSafe(
-                '/api/auth/login',
-                { email, password, redirectTo, companyFax },
-                { defaultErrorMessage: 'E-mail e/ou senha inválidos.' }
-            );
+            const responseData = await postJsonSafe('/api/auth/login', payload, {
+                defaultErrorMessage: 'E-mail e/ou senha inválidos.'
+            });
 
             requestSucceeded = true;
             // Zero-Trust check on client before navigating (CWE-601)
-            const targetUrl = isSafeInternalRedirect(responseData.redirectUrl)
+            window.location.href = isSafeInternalRedirect(responseData.redirectUrl)
                 ? responseData.redirectUrl
                 : '/';
-            window.location.href = targetUrl;
         } catch (error) {
             console.error('Error during login:', error);
-            const friendlyMessage = getFriendlyErrorMessage(error);
-            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
+            setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));
         } finally {
             isSubmitting = false;
             if (!requestSucceeded) {

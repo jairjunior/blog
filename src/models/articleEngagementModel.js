@@ -25,15 +25,7 @@ const REACTION_TYPES = Object.freeze([
  * @returns {Record<string, number>} Map with every reaction type set to `0`.
  */
 function createEmptyReactionCounts() {
-    return {
-        like: 0,
-        dislike: 0,
-        love: 0,
-        rocket: 0,
-        insightful: 0,
-        fire: 0,
-        mindblown: 0
-    };
+    return Object.fromEntries(REACTION_TYPES.map((type) => [type, 0]));
 }
 
 /**

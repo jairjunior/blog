@@ -1,0 +1,40 @@
+<%# ==========================================================================
+  PARTIAL: Article 7-Reaction Bar
+  Renders the highlighted reaction summary and interactive reaction pill bar
+  at the bottom of an article.
+  ========================================================================== -%>
+                <section class="article-reactions-card" aria-labelledby="articleReactionsTitle">
+                    <div class="article-reactions-header">
+                        <h2 id="articleReactionsTitle" class="article-reactions-title">O que você achou deste artigo?</h2>
+                        <p class="article-reactions-subtitle">
+                            Escolha uma reação para avaliar o conteúdo deste artigo
+                            (<span id="articleTotalReactions"><%= safeEngagement.totalReactions || 0 %></span>
+                            <span id="articleTotalReactionsLabel"><%= (safeEngagement.totalReactions || 0) === 1 ? 'reação' : 'reações' %></span>)
+                        </p>
+                    </div>
+
+                    <div class="article-reactions-grid" id="articleReactionsBar" role="group" aria-label="Reações ao artigo">
+                        <% safeReactionCatalog.forEach((item) => { %>
+                            <%
+                                const isActive = safeEngagement.userReaction === item.type;
+                                const count = (safeEngagement.counts && typeof safeEngagement.counts[item.type] === 'number')
+                                    ? safeEngagement.counts[item.type]
+                                    : 0;
+                            %>
+                            <button
+                                type="button"
+                                class="reaction-pill<%= isActive ? ' is-active' : '' %>"
+                                data-reaction-type="<%= item.type %>"
+                                aria-pressed="<%= isActive ? 'true' : 'false' %>"
+                                aria-label="<%= item.label %> (<%= count %>)"
+                                title="<%= item.label %>"
+                            >
+                                <span class="reaction-emoji" aria-hidden="true"><%= item.emoji %></span>
+                                <span class="reaction-label"><%= item.label %></span>
+                                <span class="reaction-count" data-count-for="<%= item.type %>"><%= count %></span>
+                            </button>
+                        <% }); %>
+                    </div>
+
+                    <p id="articleReactionsFeedback" class="article-inline-feedback" role="status" aria-live="polite"></p>
+                </section>

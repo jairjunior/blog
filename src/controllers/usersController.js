@@ -2,26 +2,23 @@
  * @fileoverview Users API HTTP Controller (`/api/users`)
  *
  * Thin HTTP adapter delegating user listing, profile retrieval, and profile
- * updates to `userService`:
- * - Relies on route-level RBAC & anti-IDOR guards (`requireAuth`, `requireRole`,
- *   `requireSelfOrAdmin`) using `res.locals.currentUser` and `req.validatedParamId`
- * - Uses strict public projections (zero `password` exposure, CWE-200)
- * - Validates profile updates via `updateUserSchema` (Zod allowlist, CWE-915)
- * - Renews `authToken` when a user updates their own profile (reflecting
- *   `isVerified: false` immediately if email changed)
+ * updates to `userService` using centralized HTTP response helpers.
  *****************************************************************************/
 
 const userService = require('../services/userService');
 const { setAuthCookie } = require('../utils/authUtils');
-const { updateUserSchema, maskEmail } = require('../utils/validators');
-const { printConsoleError, printSecurityAudit } = require('../utils/logger');
+const { maskEmail } = require('../utils/validators');
+const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
+const { printSecurityAudit } = require('../utils/logger');
+
+const USER_NOT_FOUND = Object.freeze({
+    messageEn: 'User not found.',
+    messagePt: 'Usuário não encontrado.'
+});
 
 /**
  * Handles `GET /api/users` (admin only).
  * Returns a paginated list of users without password hashes.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
 async function getAllUsers(req, res) {
     try {
@@ -30,114 +27,63 @@ async function getAllUsers(req, res) {
             offset: req.query.offset
         });
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'Users retrieved successfully.',
             messagePt: 'Usuários listados com sucesso.',
             data: users
         });
     } catch (error) {
-        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'DB_ERROR_CONNECTION_OR_QUERY', error);
     }
 }
 
 /**
  * Handles `GET /api/users/profile`.
  * Returns the authenticated user's own safe profile record.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
 async function getProfile(req, res) {
     try {
-        const userId = res.locals.currentUser.id;
-        const user = await userService.getUserProfile(userId);
-
+        const user = await userService.getUserProfile(res.locals.currentUser.id);
         if (!user) {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'User not found.',
-                messagePt: 'Usuário não encontrado.'
-            });
+            return sendError(res, 404, USER_NOT_FOUND);
         }
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'User profile retrieved successfully.',
             messagePt: 'Perfil carregado com sucesso.',
             data: user
         });
     } catch (error) {
-        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'DB_ERROR_CONNECTION_OR_QUERY', error);
     }
 }
 
 /**
  * Handles `GET /api/users/:id` (self or admin via `requireSelfOrAdmin`).
- * Returns the requested user's safe profile record.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
 async function getUserById(req, res) {
     try {
         const user = await userService.getUserProfile(req.validatedParamId);
-
         if (!user) {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'User not found.',
-                messagePt: 'Usuário não encontrado.'
-            });
+            return sendError(res, 404, USER_NOT_FOUND);
         }
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'User retrieved successfully.',
             messagePt: 'Usuário encontrado com sucesso.',
             data: user
         });
     } catch (error) {
-        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'DB_ERROR_CONNECTION_OR_QUERY', error);
     }
 }
 
 /**
  * Handles `PUT /api/users/:id` (self or admin via `requireSelfOrAdmin`).
- * Validates allowlisted fields via Zod, updates profile via `userService`,
- * handles duplicate email conflicts (`409`), and refreshes the session cookie
- * when the authenticated user edits their own account.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
 async function updateUser(req, res) {
-    const parsed = updateUserSchema.safeParse(req.body);
-    if (!parsed.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Please provide valid profile information.',
-            messagePt: 'Por favor, informe dados de perfil válidos.'
-        });
-    }
-
     const targetUserId = req.validatedParamId;
-    const { first_name: firstName, last_name: lastName, email } = parsed.data;
+    const { first_name: firstName, last_name: lastName, email } = req.validatedBody;
 
     try {
         const result = await userService.updateUserProfile(targetUserId, {
@@ -147,11 +93,7 @@ async function updateUser(req, res) {
         });
 
         if (result.status === 'not_found') {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'User not found.',
-                messagePt: 'Usuário não encontrado.'
-            });
+            return sendError(res, 404, USER_NOT_FOUND);
         }
 
         // Refresh auth cookie if the authenticated user updated their own profile
@@ -165,8 +107,7 @@ async function updateUser(req, res) {
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             emailChanged: result.emailChanged,
             messageEn: result.emailChanged
                 ? 'User updated successfully. Please verify your new email address.'
@@ -178,19 +119,13 @@ async function updateUser(req, res) {
         });
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
-            return res.status(409).json({
-                success: false,
+            return sendError(res, 409, {
                 messageEn: 'This email address is already in use.',
                 messagePt: 'Este endereço de e-mail já está em uso.'
             });
         }
 
-        printConsoleError('DB_ERROR_CONNECTION_OR_QUERY', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro interno do servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'DB_ERROR_CONNECTION_OR_QUERY', error);
     }
 }
 

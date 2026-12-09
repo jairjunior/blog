@@ -9,7 +9,7 @@
                             <% } %>
                             <div class="article-info">
                                 <span class="article-date">
-                                    <%= new Date(article.published_at).toLocaleDateString('pt-BR') %>
+                                    <%= article.published_at ? new Date(article.published_at).toLocaleDateString('pt-BR') : '' %>
                                 </span>
                                 <h3><a href="/artigos/<%= article.category_slug %>/<%= article.slug %>"><%= article.title %></a></h3>
                                 <p class="article-summary"><%= article.summary || 'Leia o artigo completo...' %></p>

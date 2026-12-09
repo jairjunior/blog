@@ -1,0 +1,101 @@
+<%# ==========================================================================
+  PARTIAL: Header Primary Navigation Bar & Mobile Drawer
+  Renders primary navigation links, mobile articles category accordion,
+  mobile guest Sign Up / Login CTAs, and the mobile drawer search input.
+  ========================================================================== -%>
+                <nav id="mainNavBar" class="main-navbar" aria-label="Navegação principal">
+                    <ul class="main-navbar-list">
+                        <%# Articles Toggle (mobile: accordion submenu | desktop: toggles categoryDock) %>
+                        <li class="main-navbar-item main-navbar-articles-item">
+                            <button
+                                type="button"
+                                id="articlesToggleButton"
+                                class="main-navbar-toggle"
+                                aria-expanded="false"
+                                aria-controls="categoryNavbar"
+                            >
+                                <%- include('icon', { name: 'book', className: 'main-navbar-item-icon' }) %>
+                                <span>Artigos</span>
+                                <%- include('icon', { name: 'chevron-down', className: 'main-navbar-button-chevron', size: 20, strokeWidth: '2.2' }) %>
+                            </button>
+
+                            <%# Category accordion submenu (visible only inside mobile drawer) %>
+                            <ul id="mobileArticlesSubmenu" class="mobile-articles-submenu" aria-label="Categorias de artigos" hidden>
+                                <li>
+                                    <a href="/artigos" class="mobile-submenu-link">Todos os artigos</a>
+                                </li>
+                                <% headerCategories.forEach((cat) => { %>
+                                    <li>
+                                        <a href="/artigos/<%= cat.slug %>" class="mobile-submenu-link"><%= cat.name %></a>
+                                    </li>
+                                <% }) %>
+                            </ul>
+                        </li>
+
+                        <li class="main-navbar-item">
+                            <a
+                                href="/sobre"
+                                class="main-navbar-link"
+                                <% if (safeCurrentPath === '/sobre') { %>aria-current="page"<% } %>
+                            >
+                                <%- include('icon', { name: 'info', className: 'main-navbar-item-icon' }) %>
+                                <span>Sobre</span>
+                            </a>
+                        </li>
+
+                        <li class="main-navbar-item">
+                            <a
+                                href="/contato"
+                                class="main-navbar-link"
+                                <% if (safeCurrentPath === '/contato') { %>aria-current="page"<% } %>
+                            >
+                                <%- include('icon', { name: 'mail', className: 'main-navbar-item-icon' }) %>
+                                <span>Contato</span>
+                            </a>
+                        </li>
+
+                        <%# Placeholder Newsletter link (dedicated route planned for Phase 4.4) %>
+                        <li class="main-navbar-item">
+                            <a href="#" class="main-navbar-link">
+                                <%- include('icon', { name: 'rss', className: 'main-navbar-item-icon' }) %>
+                                <span>Newsletter</span>
+                            </a>
+                        </li>
+
+                        <%# Mobile drawer Sign Up and Login actions (guests only) %>
+                        <% if (!safeUser) { %>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-signup" href="/cadastrar" title="Criar Conta">
+                                    <%- include('icon', { name: 'user-plus', className: 'btn-icon' }) %>
+                                    <span>Criar Conta</span>
+                                </a>
+                            </li>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-login" href="<%= loginRedirectUrl %>" title="Entrar">
+                                    <%- include('icon', { name: 'log-in', className: 'btn-icon' }) %>
+                                    <span>Entrar</span>
+                                </a>
+                            </li>
+                        <% } %>
+
+                        <%# Mobile drawer search bar (mobile only) %>
+                        <li class="mobile-menu-item search-menu-item">
+                            <span class="search-menu-hint">ou então:</span>
+                            <form action="/artigos/busca" method="GET" class="search-menu-form" id="menuSearchForm" role="search">
+                                <label for="menuSearchInput" class="sr-only">Pesquisar artigos no site</label>
+                                <div class="search-menu-wrapper">
+                                    <input
+                                        type="search"
+                                        name="q"
+                                        id="menuSearchInput"
+                                        class="search-menu-input"
+                                        maxlength="120"
+                                        placeholder="Pesquise aqui"
+                                        autocomplete="off"
+                                        required
+                                    >
+                                </div>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>

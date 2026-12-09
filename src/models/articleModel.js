@@ -9,23 +9,13 @@
  *****************************************************************************/
 
 const databasePool = require('../config/database');
+const { clampLimit } = require('../utils/pagination');
 
-const MAX_ARTICLES_LIMIT = 100;
-
-/**
- * Clamps a requested result limit into a safe positive integer range (`1–100`).
- *
- * @param {number} rawLimit - Requested row limit.
- * @param {number} defaultLimit - Fallback limit when input is invalid.
- * @returns {number} Safe bounded integer limit.
- */
-function clampLimit(rawLimit, defaultLimit) {
-    const parsed = Number.parseInt(rawLimit, 10);
-    if (!Number.isFinite(parsed) || parsed < 1) {
-        return defaultLimit;
-    }
-    return Math.min(parsed, MAX_ARTICLES_LIMIT);
-}
+const ARTICLE_SUMMARY_COLUMNS = `
+      a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
+      c.name AS category_name, c.slug AS category_slug,
+      CONCAT(u.first_name, ' ', u.last_name) AS author_name
+`;
 
 /**
  * Retrieves the most recent published articles across all categories.
@@ -36,10 +26,7 @@ function clampLimit(rawLimit, defaultLimit) {
 async function getLatestArticles(numberOfArticles = 18) {
     const safeLimit = clampLimit(numberOfArticles, 18);
     const query = `
-    SELECT
-      a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
-      c.name AS category_name, c.slug AS category_slug,
-      CONCAT(u.first_name, ' ', u.last_name) AS author_name
+    SELECT ${ARTICLE_SUMMARY_COLUMNS}
     FROM articles a
     INNER JOIN categories c ON a.category_id = c.id
     INNER JOIN users u ON a.author_id = u.id
@@ -62,10 +49,7 @@ async function getLatestArticles(numberOfArticles = 18) {
 async function getArticlesByCategory(categorySlug, limit = 50) {
     const safeLimit = clampLimit(limit, 50);
     const query = `
-    SELECT
-      a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
-      c.name AS category_name, c.slug AS category_slug,
-      CONCAT(u.first_name, ' ', u.last_name) AS author_name
+    SELECT ${ARTICLE_SUMMARY_COLUMNS}
     FROM articles a
     INNER JOIN categories c ON a.category_id = c.id
     INNER JOIN users u ON a.author_id = u.id

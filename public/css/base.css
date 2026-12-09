@@ -1,5 +1,6 @@
 /**
- * @file Base application styles: reset, typography, utilities, and spinner.
+ * @file Base application styles: reset, typography, focus-visible ring,
+ * reduced-motion safeguard, accessibility utilities, and loading spinner.
  * Load immediately after tokens.css on every page of the site.
  */
 
@@ -16,17 +17,18 @@
 }
 
 body {
-    font-family:
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        'Segoe UI',
-        Roboto,
-        Helvetica,
-        Arial,
-        sans-serif;
+    font-family: var(--font-sans);
     background-color: var(--surface-page);
     color: var(--text-primary);
+}
+
+/* ==========================================================================
+ * Global Keyboard Focus Ring (Zero-Specificity Baseline via :where)
+ * ========================================================================== */
+
+:where(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
 }
 
 /* ==========================================================================
@@ -88,5 +90,20 @@ body.drawer-open {
     }
     to {
         transform: rotate(360deg);
+    }
+}
+
+/* ==========================================================================
+ * Global Reduced Motion Safeguard (WCAG 2.2)
+ * ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

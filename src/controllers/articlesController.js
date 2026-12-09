@@ -10,8 +10,9 @@
  *****************************************************************************/
 
 const articleEngagementService = require('../services/articleEngagementService');
-const { slugSchema, articleReactionSchema } = require('../utils/validators');
-const { printConsoleError, printSecurityAudit } = require('../utils/logger');
+const { ARTICLE_NOT_FOUND_JSON } = require('../middlewares/validateMiddleware');
+const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
+const { printSecurityAudit } = require('../utils/logger');
 
 /**
  * Handles `POST /api/articles`.
@@ -20,9 +21,8 @@ const { printConsoleError, printSecurityAudit } = require('../utils/logger');
  * @param {import('express').Request} _req - Express request object.
  * @param {import('express').Response} res - Express response object.
  */
-async function createArticle(_req, res) {
-    return res.status(501).json({
-        success: false,
+function createArticle(_req, res) {
+    return sendError(res, 501, {
         messageEn: 'Article publishing API is not implemented yet.',
         messagePt: 'A API de publicação de artigos ainda não foi implementada.'
     });
@@ -36,59 +36,36 @@ async function createArticle(_req, res) {
  * @param {import('express').Response} res - Express response object.
  */
 async function toggleReaction(req, res) {
-    const parsedCategory = slugSchema.safeParse(req.params.categorySlug);
-    const parsedArticle = slugSchema.safeParse(req.params.articleSlug);
-    if (!parsedCategory.success || !parsedArticle.success) {
-        return res.status(404).json({
-            success: false,
-            messageEn: 'Article not found.',
-            messagePt: 'Artigo não encontrado.'
-        });
-    }
-
-    const parsedBody = articleReactionSchema.safeParse(req.body);
-    if (!parsedBody.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Invalid reaction type.',
-            messagePt: 'Tipo de reação inválido.'
-        });
-    }
+    const { categorySlug, articleSlug } = req.validatedSlugs;
+    const { reactionType } = req.validatedBody;
 
     try {
         const userId = res.locals.currentUser.id;
         const result = await articleEngagementService.toggleArticleReaction({
-            categorySlug: parsedCategory.data,
-            articleSlug: parsedArticle.data,
+            categorySlug,
+            articleSlug,
             userId,
-            reactionType: parsedBody.data.reactionType
+            reactionType
         });
 
         if (result.status === 'article_not_found') {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'Article not found.',
-                messagePt: 'Artigo não encontrado.'
-            });
+            return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
         }
 
         printSecurityAudit(
             'ARTICLES_AUDIT_REACTION_UPDATED',
-            `User ID: [${userId}] ${result.action} reaction [${parsedBody.data.reactionType}] on article ID: [${result.articleId}]`,
+            `User ID: [${userId}] ${result.action} reaction [${reactionType}] on article ID: [${result.articleId}]`,
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             action: result.action,
             userReaction: result.userReaction,
             counts: result.counts,
             totalReactions: result.totalReactions
         });
     } catch (error) {
-        printConsoleError('ARTICLES_ERROR_REACTION', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'ARTICLES_ERROR_REACTION', error, {
             messageEn: 'Internal server error. Contact the administrator.',
             messagePt: 'Erro interno do servidor. Tente novamente em instantes.'
         });
@@ -103,31 +80,19 @@ async function toggleReaction(req, res) {
  */
 function createSaveArticleHandler(saved) {
     return async function handleSaveArticle(req, res) {
-        const parsedCategory = slugSchema.safeParse(req.params.categorySlug);
-        const parsedArticle = slugSchema.safeParse(req.params.articleSlug);
-        if (!parsedCategory.success || !parsedArticle.success) {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'Article not found.',
-                messagePt: 'Artigo não encontrado.'
-            });
-        }
+        const { categorySlug, articleSlug } = req.validatedSlugs;
 
         try {
             const userId = res.locals.currentUser.id;
             const result = await articleEngagementService.setArticleSavedState({
-                categorySlug: parsedCategory.data,
-                articleSlug: parsedArticle.data,
+                categorySlug,
+                articleSlug,
                 userId,
                 saved
             });
 
             if (result.status === 'article_not_found') {
-                return res.status(404).json({
-                    success: false,
-                    messageEn: 'Article not found.',
-                    messagePt: 'Artigo não encontrado.'
-                });
+                return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
             }
 
             printSecurityAudit(
@@ -136,8 +101,7 @@ function createSaveArticleHandler(saved) {
                 req
             );
 
-            return res.status(200).json({
-                success: true,
+            return sendSuccess(res, 200, {
                 saved: result.saved,
                 messageEn: saved
                     ? 'Article saved to your list.'
@@ -145,9 +109,7 @@ function createSaveArticleHandler(saved) {
                 messagePt: saved ? 'Artigo salvo na sua lista.' : 'Artigo removido dos seus salvos.'
             });
         } catch (error) {
-            printConsoleError('ARTICLES_ERROR_SAVE', error, req);
-            return res.status(500).json({
-                success: false,
+            return sendServerError(req, res, 'ARTICLES_ERROR_SAVE', error, {
                 messageEn: 'Internal server error. Contact the administrator.',
                 messagePt: 'Erro interno do servidor. Tente novamente em instantes.'
             });

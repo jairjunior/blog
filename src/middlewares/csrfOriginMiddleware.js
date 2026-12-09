@@ -11,6 +11,7 @@
 
 const env = require('../config/env');
 const { printConsoleWarning } = require('../utils/logger');
+const { isApiRequest, sendError } = require('../utils/httpResponses');
 
 const SAFE_HTTP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const ALLOWED_ORIGINS = new Set([env.appOrigin, ...env.corsOrigins]);
@@ -91,10 +92,8 @@ function csrfOriginMiddleware(req, res, next) {
             req
         );
 
-        const isApi = (req.originalUrl || req.url || '').startsWith('/api/');
-        if (isApi) {
-            return res.status(403).json({
-                success: false,
+        if (isApiRequest(req)) {
+            return sendError(res, 403, {
                 messageEn: 'Forbidden: invalid request origin.',
                 messagePt: 'Acesso negado: origem da requisição não autorizada.'
             });

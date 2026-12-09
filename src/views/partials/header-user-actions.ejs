@@ -1,0 +1,136 @@
+<%# ==========================================================================
+  PARTIAL: Header Top Bar Action Controls
+  Renders search triggers, authenticated user avatar + profile dropdown
+  (with POST logout), guest Sign Up / Login buttons, and the hamburger toggle.
+  ========================================================================== -%>
+                <div class="top-menu-button-wrapper">
+
+                    <% if (safeUser) { %>
+                        <%# Search Trigger Button (authenticated) %>
+                        <button
+                            type="button"
+                            id="topSearchBtnLoggedUser"
+                            class="top-search-btn"
+                            title="Pesquisar em todo o site"
+                            aria-label="Pesquisar em todo o site"
+                            aria-expanded="false"
+                            aria-controls="searchModal"
+                            data-drawer-inert-target
+                        >
+                            <%- include('icon', { name: 'search', className: 'top-search-btn-icon', strokeWidth: '2.2' }) %>
+                        </button>
+
+                        <%# User Avatar & Profile Dropdown Menu %>
+                        <div id="userMenuContainer" class="user-profile-menu">
+                            <button
+                                type="button"
+                                id="profileToggleBtn"
+                                class="profile-toggle-btn"
+                                title="Menu do usuário"
+                                aria-label="Menu do usuário"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="profileDropdown"
+                                data-drawer-inert-target
+                            >
+                                <% if (safeUser.avatarUrl) { %>
+                                    <img src="/img/profiles/<%= safeUser.avatarUrl %>" alt="Foto de perfil de <%= safeUser.firstName %>" class="profile-avatar">
+                                <% } else { %>
+                                    <div class="profile-avatar-fallback" aria-hidden="true">
+                                        <%= safeUser.firstName ? safeUser.firstName.charAt(0).toUpperCase() : 'U' %>
+                                    </div>
+                                <% } %>
+                            </button>
+
+                            <%# Profile Dropdown (account items target planned Phase 4.4 reader routes) %>
+                            <div id="profileDropdown" class="profile-dropdown" role="menu" aria-label="Opções da conta">
+                                <div class="dropdown-header">
+                                    <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
+                                    <span class="dropdown-header-email"><%= safeUser.email %></span>
+                                </div>
+                                <div class="dropdown-divider" role="separator"></div>
+                                <a href="/conta/informacoes" class="dropdown-item" role="menuitem">
+                                    <%- include('icon', { name: 'user', className: 'dropdown-icon' }) %>
+                                    <span>Informações da conta</span>
+                                </a>
+                                <a href="/conta/artigos-salvos" class="dropdown-item" role="menuitem">
+                                    <%- include('icon', { name: 'bookmark', className: 'dropdown-icon' }) %>
+                                    <span>Artigos salvos</span>
+                                </a>
+                                <a href="/conta/comentarios" class="dropdown-item" role="menuitem">
+                                    <%- include('icon', { name: 'message-square', className: 'dropdown-icon' }) %>
+                                    <span>Meus comentários</span>
+                                </a>
+                                <div class="dropdown-divider" role="separator"></div>
+                                <form action="/api/auth/logout" method="POST" class="dropdown-logout-form" role="none">
+                                    <button type="submit" class="dropdown-item logout-item" role="menuitem">
+                                        <%- include('icon', { name: 'log-out', className: 'dropdown-icon' }) %>
+                                        <span>Sair</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                    <% } else { %>
+                        <%# Search Trigger Button (hidden < 420px via .top-search-btn-guest) %>
+                        <button
+                            type="button"
+                            id="topSearchBtnNoUser"
+                            class="top-search-btn top-search-btn-guest"
+                            title="Pesquisar em todo o site"
+                            aria-label="Pesquisar em todo o site"
+                            aria-expanded="false"
+                            aria-controls="searchModal"
+                            data-drawer-inert-target
+                        >
+                            <%- include('icon', { name: 'search', className: 'top-search-btn-icon', strokeWidth: '2.2' }) %>
+                        </button>
+
+                        <%# Sign Up button (title attribute shown only < 1350px via JS) %>
+                        <a
+                            id="topCreateAccountBtn"
+                            class="top-auth-btn top-signup-btn"
+                            href="/cadastrar"
+                            title="Criar conta gratuitamente"
+                            data-compact-title="Criar conta gratuitamente"
+                            aria-label="Criar conta gratuitamente"
+                            data-drawer-inert-target
+                        >
+                            <%- include('icon', { name: 'user-plus', className: 'top-auth-btn-icon top-signup-btn-icon' }) %>
+                            <span>Criar Conta</span>
+                        </a>
+
+                        <%# Login button (title attribute shown only < 1350px via JS) %>
+                        <a
+                            id="topLoginBtn"
+                            class="top-auth-btn top-login-btn"
+                            href="<%= loginRedirectUrl %>"
+                            title="Entrar"
+                            data-compact-title="Entrar"
+                            aria-label="Entrar"
+                            data-drawer-inert-target
+                        >
+                            <%- include('icon', { name: 'log-in', className: 'top-auth-btn-icon top-login-btn-icon' }) %>
+                            <span>Entrar</span>
+                        </a>
+                    <% } %>
+
+                    <%# Spacer slot preventing horizontal layout shift when burger switches to position: fixed %>
+                    <div class="burger-button-slot">
+                        <%# Hamburger button (< 1032px only; excluded from inert targets so it can close the drawer) %>
+                        <button
+                            type="button"
+                            id="burgerButton"
+                            class="btn-hamburger"
+                            aria-label="Abrir menu principal"
+                            aria-expanded="false"
+                            aria-controls="mainNavBar"
+                            title="Abrir menu principal"
+                        >
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                            <span class="hamburger-bar" aria-hidden="true"></span>
+                        </button>
+                    </div>
+
+                </div>

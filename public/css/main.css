@@ -45,7 +45,6 @@ h3 {
 main,
 .site-footer {
     transition: filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: filter;
 }
 
 main.is-blurred,
@@ -124,7 +123,7 @@ main.is-blurred,
 .article-card {
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     box-shadow: var(--shadow-sm);
     transition:

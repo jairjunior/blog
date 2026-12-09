@@ -9,25 +9,20 @@
     <%- include('partials/head-base', {
         pageTitle: 'Termos de Uso | outOfBounds',
         metaDescription: 'Termos de uso da plataforma outOfBounds: direitos autorais de artigos e trechos de código, regras de convivência nos comentários e responsabilidades.',
-        stylesheets: ['/css/main.css', '/css/header.css', '/css/legal.css']
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/search-modal.css', '/css/legal.css']
     }) %>
 </head>
 <body>
-    <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
-
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/termos', user: safeUser }) %>
+    <%- include('partials/header') %>
 
     <main class="legal-container">
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item"><a href="/">Início</a></li>
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item active" aria-current="page">Termos de Uso</li>
-            </ol>
-        </nav>
+        <%- include('partials/breadcrumb', {
+            items: [
+                { label: 'Início', href: '/' },
+                { label: 'Termos de Uso' }
+            ]
+        }) %>
 
         <header class="legal-header">
             <span class="legal-badge">Diretrizes da Plataforma</span>

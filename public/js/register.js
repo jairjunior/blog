@@ -5,18 +5,20 @@
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import { isValidEmail, isStrongPassword, isSafeInternalRedirect } from './core/validators.js';
+import { isSafeInternalRedirect } from './core/validators.js';
 import {
     setButtonLoading,
     restoreButton,
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
+import {
+    bindInputReset,
+    validateEmailField,
+    validatePasswordPair,
+    getHoneypotValue
+} from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
@@ -42,22 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let isSubmitting = false;
-    const formInputs = [
-        firstNameInput,
-        lastNameInput,
-        emailInput,
-        passwordInput,
-        confirmPasswordInput
-    ];
 
-    // Clear feedback and custom validity messages on input
-    formInputs.forEach((inputElement) => {
-        inputElement.addEventListener('input', () => {
-            inputElement.setCustomValidity('');
-            clearFeedbackState(feedbackMessage);
-        });
-    });
-
+    bindInputReset(
+        [firstNameInput, lastNameInput, emailInput, passwordInput, confirmPasswordInput],
+        feedbackMessage
+    );
     initPasswordVisibilityToggles(registerForm);
 
     registerForm.addEventListener('submit', async (event) => {
@@ -66,70 +57,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
         clearFeedbackState(feedbackMessage);
 
-        const firstName = firstNameInput.value.trim();
-        const lastName = lastNameInput.value.trim();
-        const email = emailInput.value.trim();
-        firstNameInput.value = firstName;
-        lastNameInput.value = lastName;
-        emailInput.value = email;
+        firstNameInput.value = firstNameInput.value.trim();
+        lastNameInput.value = lastNameInput.value.trim();
+        emailInput.value = emailInput.value.trim();
 
         if (!registerForm.checkValidity()) {
             registerForm.reportValidity();
             return;
         }
 
-        if (!isValidEmail(email)) {
-            emailInput.setCustomValidity(
-                'Por favor, insira um e-mail no formato válido (ex: nome@dominio.com).'
-            );
-            emailInput.reportValidity();
-            return;
-        }
+        if (!validateEmailField(emailInput)) return;
+        if (!validatePasswordPair(passwordInput, confirmPasswordInput, feedbackMessage)) return;
 
-        const password = passwordInput.value;
-        const confirmPassword = confirmPasswordInput.value;
-
-        if (password !== confirmPassword) {
-            setFeedbackState(feedbackMessage, 'error', 'As senhas informadas não correspondem.');
-            confirmPasswordInput.focus();
-            return;
-        }
-
-        if (!isStrongPassword(password)) {
-            setFeedbackState(
-                feedbackMessage,
-                'error',
-                'A senha informada não atende aos requisitos mínimos de complexidade.'
-            );
-            passwordInput.focus();
-            return;
-        }
-
-        const companyFax = registerForm.elements.companyFax
-            ? registerForm.elements.companyFax.value
-            : '';
+        const payload = {
+            firstName: firstNameInput.value,
+            lastName: lastNameInput.value,
+            email: emailInput.value,
+            password: passwordInput.value,
+            companyFax: getHoneypotValue(registerForm)
+        };
 
         const originalBtnHtml = setButtonLoading(submitBtn, 'Cadastrando...');
         isSubmitting = true;
         let requestSucceeded = false;
 
         try {
-            const responseData = await postJsonSafe(
-                '/api/auth/register',
-                { firstName, lastName, email, password, companyFax },
-                { defaultErrorMessage: 'Não foi possível concluir o cadastro.' }
-            );
+            const responseData = await postJsonSafe('/api/auth/register', payload, {
+                defaultErrorMessage: 'Não foi possível concluir o cadastro.'
+            });
 
             requestSucceeded = true;
             // Zero-Trust validation before redirecting (CWE-601)
-            const targetUrl = isSafeInternalRedirect(responseData.redirectUrl)
+            window.location.href = isSafeInternalRedirect(responseData.redirectUrl)
                 ? responseData.redirectUrl
                 : '/informacoes-para-verificar-conta';
-            window.location.href = targetUrl;
         } catch (error) {
             console.error('Error registering user:', error);
-            const friendlyMessage = getFriendlyErrorMessage(error);
-            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
+            setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));
         } finally {
             isSubmitting = false;
             if (!requestSucceeded) {

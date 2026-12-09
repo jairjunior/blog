@@ -30,19 +30,10 @@ const authMiddleware = require('./src/middlewares/authMiddleware');
 const routeContextMiddleware = require('./src/middlewares/routeContextMiddleware');
 const routes = require('./src/routes');
 const { printConsoleError, printInfo } = require('./src/utils/logger');
+const { isApiRequest, sendError } = require('./src/utils/httpResponses');
 
 const BODY_PAYLOAD_LIMIT = '16kb';
 const SHUTDOWN_FORCE_TIMEOUT_MS = 10_000;
-
-/**
- * Determines whether an incoming request targets a JSON API endpoint.
- *
- * @param {import('express').Request} req - Express request object.
- * @returns {boolean} True when the request targets `/api/*`.
- */
-function isApiRequest(req) {
-    return (req.originalUrl || req.url || '').startsWith('/api/');
-}
 
 /**
  * Builds and configures the Express application instance without listening on
@@ -169,10 +160,7 @@ function createApp() {
                             messagePt: 'Erro interno do servidor. Tente novamente mais tarde.'
                         };
 
-            return res.status(statusCode).json({
-                success: false,
-                ...messages
-            });
+            return sendError(res, statusCode, messages);
         }
 
         return res.status(statusCode).render('error', { statusCode });

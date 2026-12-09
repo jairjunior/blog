@@ -1,0 +1,20 @@
+<%# ==========================================================================
+  PARTIAL: Header Email Verification Warning Banner
+  Displayed at the top of the header for authenticated users whose account
+  email has not yet been verified.
+  ========================================================================== -%>
+<% if (safeUser && safeUser.isVerified === false) { %>
+    <div class="banner-email-verification" role="status" data-drawer-inert-target>
+        <div class="container banner-email-verification-content">
+            <p class="banner-email-verification-text">
+                <%- include('icon', { name: 'alert-circle', className: 'banner-email-verification-icon' }) %>
+                <span>
+                    Sua conta ainda não foi ativada. Verifique o e-mail enviado para <strong><%= safeUser.email %></strong> para curtir artigos, comentar e acessar todos os recursos.
+                </span>
+            </p>
+            <a href="/informacoes-para-verificar-conta" class="btn-banner-email-verification">
+                Ativar conta / Reenviar e-mail
+            </a>
+        </div>
+    </div>
+<% } %>

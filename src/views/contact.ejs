@@ -8,31 +8,21 @@
     <%- include('partials/head-base', {
         pageTitle: 'Contato | outOfBounds',
         metaDescription: 'Entre em contato com Jair Junior, criador do outOfBounds, para envio de propostas profissionais, dúvidas técnicas, sugestões de pautas ou feedback sobre o site outOfBounds.',
-        stylesheets: ['/css/main.css', '/css/header.css', '/css/contact.css']
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/search-modal.css', '/css/contact.css']
     }) %>
 </head>
 <body>
 
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/contato', user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/header') %>
 
     <main class="contact-container">
-
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item">
-                    <a href="/">Início</a>
-                </li>
-
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-
-                <li class="breadcrumb-item active" aria-current="page">
-                    Contato
-                </li>
-            </ol>
-        </nav>
+        <%- include('partials/breadcrumb', {
+            items: [
+                { label: 'Início', href: '/' },
+                { label: 'Contato' }
+            ]
+        }) %>
 
         <%# Page Intro Header %>
         <header class="contact-header">
@@ -106,22 +96,7 @@
                 </div>
 
                 <button type="submit" id="contactSubmitBtn" class="contact-submit-btn">
-                    <svg 
-                        xmlns="http://www.w3.org/2000/svg" 
-                        viewBox="0 0 24 24" 
-                        width="20" 
-                        height="20" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        stroke-width="2" 
-                        stroke-linecap="round" 
-                        stroke-linejoin="round" 
-                        aria-hidden="true"
-                        focusable="false"
-                    >
-                        <rect width="20" height="16" x="2" y="4" rx="2"></rect>
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                    </svg>
+                    <%- include('partials/icon', { name: 'mail', size: 20 }) %>
                     Enviar Mensagem
                 </button>
 

@@ -9,31 +9,21 @@
     <%- include('partials/head-base', {
         pageTitle: 'Sobre | outOfBounds',
         metaDescription: 'Apresentação do site e do seu autor, Jair Junior. Descreve a origem, trajetória, objetivos, temas abordados e canais de comunicação. Site sobre Engenharia de Software, Clean Code e Desenvolvimento Fullstack por Jair Junior (JJ). Tutoriais práticos, arquitetura web e padrões da indústria.',
-        stylesheets: ['/css/main.css', '/css/header.css', '/css/about.css']
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/search-modal.css', '/css/about.css']
     }) %>
 </head>
 <body>
 
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/sobre', user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/header') %>
 
     <main class="about-container">
-
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item">
-                    <a href="/">Início</a>
-                </li>
-
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-
-                <li class="breadcrumb-item active" aria-current="page">
-                    Sobre o Site
-                </li>
-            </ol>
-        </nav>
+        <%- include('partials/breadcrumb', {
+            items: [
+                { label: 'Início', href: '/' },
+                { label: 'Sobre o Site' }
+            ]
+        }) %>
 
         <%# Page Intro Header %>
         <header class="about-header">

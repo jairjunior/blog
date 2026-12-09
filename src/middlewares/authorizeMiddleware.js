@@ -8,6 +8,22 @@
 
 const { printConsoleWarning } = require('../utils/logger');
 const { positiveIntIdSchema } = require('../utils/validators');
+const { sendError } = require('../utils/httpResponses');
+
+/**
+ * Redirects already-authenticated users away from guest-only SSR views
+ * (`/login`, `/cadastrar`, `/recuperar-senha`).
+ *
+ * @param {import('express').Request} _req - Express request object.
+ * @param {import('express').Response} res - Express response object.
+ * @param {import('express').NextFunction} next - Next middleware callback.
+ */
+function redirectIfAuthenticated(_req, res, next) {
+    if (res.locals.currentUser && !res.locals.tokenFailure) {
+        return res.redirect('/');
+    }
+    return next();
+}
 
 /**
  * Ensures the caller holds a valid authenticated session (`res.locals.currentUser`).
@@ -20,8 +36,7 @@ const { positiveIntIdSchema } = require('../utils/validators');
  */
 function requireAuth(req, res, next) {
     if (res.locals.tokenFailure === true) {
-        return res.status(401).json({
-            success: false,
+        return sendError(res, 401, {
             code: 'TOKEN_EXPIRED',
             messageEn: 'Expired token. Please log in again to continue.',
             messagePt: 'Token expirado. Por favor, realize o login novamente para continuar.'
@@ -34,8 +49,7 @@ function requireAuth(req, res, next) {
             'Unauthenticated access attempt to protected route.',
             req
         );
-        return res.status(401).json({
-            success: false,
+        return sendError(res, 401, {
             messageEn: 'You need to be logged in to perform this action.',
             messagePt: 'Você precisa estar logado para realizar esta ação.'
         });
@@ -64,8 +78,7 @@ function requireVerified(req, res, next) {
             `Unverified user ID [${user.id}] attempted restricted action.`,
             req
         );
-        return res.status(403).json({
-            success: false,
+        return sendError(res, 403, {
             messageEn: 'You need to verify your email address to perform this action.',
             messagePt: 'Você precisa verificar o seu e-mail para realizar esta ação.'
         });
@@ -94,8 +107,7 @@ function requireRole(...allowedRoles) {
                 `Access denied for user ID [${user.id}] with role [${user.role}]. Required: [${allowedRoles.join(', ')}]`,
                 req
             );
-            return res.status(403).json({
-                success: false,
+            return sendError(res, 403, {
                 messageEn: 'Access denied. Insufficient permissions.',
                 messagePt: 'Acesso negado. Você não tem permissão para realizar esta ação.'
             });
@@ -124,8 +136,7 @@ function requireSelfOrAdmin(paramName = 'id') {
 
         const parsedId = positiveIntIdSchema.safeParse(req.params?.[paramName]);
         if (!parsedId.success) {
-            return res.status(400).json({
-                success: false,
+            return sendError(res, 400, {
                 messageEn: 'Invalid user ID parameter.',
                 messagePt: 'Parâmetro de identificador de usuário inválido.'
             });
@@ -138,8 +149,7 @@ function requireSelfOrAdmin(paramName = 'id') {
                 `User ID [${user.id}] with role [${user.role}] attempted unauthorized access to user ID [${targetId}].`,
                 req
             );
-            return res.status(403).json({
-                success: false,
+            return sendError(res, 403, {
                 messageEn: 'Access denied. You can only access your own account.',
                 messagePt: 'Acesso negado. Você só pode acessar os dados da sua própria conta.'
             });
@@ -151,6 +161,7 @@ function requireSelfOrAdmin(paramName = 'id') {
 }
 
 module.exports = {
+    redirectIfAuthenticated,
     requireAuth,
     requireVerified,
     requireRole,

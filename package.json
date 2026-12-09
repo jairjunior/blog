@@ -1,6 +1,6 @@
 {
   "name": "blog-jairjr",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Blog for my personal website www.jairjr.com.br using node.js.",
   "main": "index.js",
   "scripts": {

@@ -2,32 +2,55 @@
  * @fileoverview Server-Side Rendered (EJS) Views Routes
  *
  * Maps public GET pages, article/category views, and authentication/verification
- * flows. Dedicated strictly to SSR GET rendering; all JSON mutations live under `/api/*`.
+ * flows to domain-focused controllers (`publicViewsController`, `authViewsController`).
+ * Dedicated strictly to SSR GET rendering; all JSON mutations live under `/api/*`.
  *****************************************************************************/
 
 const express = require('express');
 const router = express.Router();
-const viewsController = require('../controllers/viewsController');
+const publicViewsController = require('../controllers/publicViewsController');
+const authViewsController = require('../controllers/authViewsController');
+const { redirectIfAuthenticated } = require('../middlewares/authorizeMiddleware');
 const { verifyAccountLinkLimiter } = require('../middlewares/rateLimiters');
+const { validateArticleSlugsParam } = require('../middlewares/validateMiddleware');
 
-// Public and authentication GET views
-router.get('/', viewsController.renderHomePage);
-router.get('/sobre', viewsController.renderAboutPage);
-router.get('/contato', viewsController.renderContactPage);
-router.get('/privacidade', viewsController.renderPrivacyPage);
-router.get('/termos', viewsController.renderTermsPage);
-router.get('/seguranca', viewsController.renderSecurityPage);
-router.get('/.well-known/security.txt', viewsController.renderSecurityTxt);
+const { createStaticPageRenderer } = publicViewsController;
 
-router.get('/cadastrar', viewsController.renderRegisterPage);
-router.get('/login', viewsController.renderLoginPage);
-router.get('/recuperar-senha', viewsController.renderForgotPasswordPage);
-router.get('/alterar-senha', viewsController.renderResetPasswordPage);
-router.get('/informacoes-para-verificar-conta', viewsController.renderAccountVerifyInformationPage);
-router.get('/verificar-conta', verifyAccountLinkLimiter, viewsController.renderAccountVerifyPage);
+// Public editorial, institutional, and compliance GET views
+router.get('/', publicViewsController.renderHomePage);
+router.get('/sobre', createStaticPageRenderer('about'));
+router.get('/contato', createStaticPageRenderer('contact'));
+router.get('/privacidade', createStaticPageRenderer('privacy'));
+router.get('/termos', createStaticPageRenderer('terms'));
+router.get('/seguranca', createStaticPageRenderer('security'));
+router.get('/.well-known/security.txt', publicViewsController.renderSecurityTxt);
 
-router.get('/artigos', viewsController.renderArticlesPage);
-router.get('/artigos/:categorySlug', viewsController.renderCategoryPage);
-router.get('/artigos/:categorySlug/:articleSlug', viewsController.renderArticleBySlugs);
+// Authentication & account lifecycle GET views
+router.get('/cadastrar', redirectIfAuthenticated, authViewsController.renderRegisterPage);
+router.get('/login', redirectIfAuthenticated, authViewsController.renderLoginPage);
+router.get(
+    '/recuperar-senha',
+    redirectIfAuthenticated,
+    authViewsController.renderForgotPasswordPage
+);
+router.get('/alterar-senha', authViewsController.renderResetPasswordPage);
+router.get(
+    '/informacoes-para-verificar-conta',
+    authViewsController.renderAccountVerifyInformationPage
+);
+router.get(
+    '/verificar-conta',
+    verifyAccountLinkLimiter,
+    authViewsController.renderAccountVerifyPage
+);
+
+// Editorial listing & reading views
+router.get('/artigos', publicViewsController.renderArticlesPage);
+router.get('/artigos/:categorySlug', publicViewsController.renderCategoryPage);
+router.get(
+    '/artigos/:categorySlug/:articleSlug',
+    validateArticleSlugsParam({ mode: 'ssr' }),
+    publicViewsController.renderArticleBySlugs
+);
 
 module.exports = router;

@@ -1,16 +1,21 @@
 /******************************************************************************
  * @fileoverview Comments HTTP Controller
  *
- * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`):
- * - Relies on route-level `commentLimiter`, `requireAuth`, and `requireVerified`
- * - Validates slugs (`slugSchema`) and body (`commentSchema`) via Zod
+ * Thin HTTP adapter for comment submission (`POST /api/articles/:categorySlug/:articleSlug/comments`),
+ * author inline editing (`PATCH /api/comments/:id`), and author/admin deletion
+ * (`DELETE /api/comments/:id`):
+ * - Relies on route-level `commentLimiter`, `requireAuth`, `requireVerified`,
+ *   and Zod param/body validation middlewares (`req.validatedSlugs`,
+ *   `req.validatedParamId`, `req.validatedBody`)
  * - Delegates lexical filtering, published-article lookup, progressive cooldown,
- *   per-article cap (`3`), and persistence to `commentService`
+ *   per-article cap (`3`), anti-IDOR/RBAC, and persistence to `commentService`
  * - Emits structured audit, warn, block, and error logs with forensic `req` context
  *****************************************************************************/
 
 const commentService = require('../services/commentService');
-const { slugSchema, positiveIntIdSchema, commentSchema } = require('../utils/validators');
+const { ARTICLE_NOT_FOUND_JSON } = require('../middlewares/validateMiddleware');
+const { formatRemainingDuration } = require('../utils/formatters');
+const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
 const {
     printConsoleError,
     printConsoleWarning,
@@ -18,38 +23,54 @@ const {
     printSecurityAudit
 } = require('../utils/logger');
 
+const LEXICAL_BLOCKED_PAYLOAD = Object.freeze({
+    code: 'LEXICAL_FILTER_BLOCKED',
+    messageEn:
+        'Your comment contains terms that violate our community guidelines. Please revise it and try again.',
+    messagePt:
+        'Seu comentário contém termos não permitidos pelas diretrizes da comunidade. Revise o texto e tente novamente.'
+});
+
+const COMMENT_SERVER_ERROR = Object.freeze({
+    messageEn: 'Internal server error. Contact the administrator.',
+    messagePt: 'Erro no servidor. Entre em contato com o administrador.'
+});
+
 /**
- * Formats a remaining cooldown duration in seconds into clear PT-BR and EN
- * human-readable messages (e.g., `2 minutos`, `4 minutos e 30 segundos`, `45 segundos`).
- *
- * @param {number} totalSeconds - Positive number of seconds remaining.
- * @returns {{ pt: string, en: string }} Localized wait-time phrases.
+ * Logs a lexical blocklist rejection and sends HTTP 400 `LEXICAL_FILTER_BLOCKED`.
  */
-function formatRemainingDuration(totalSeconds) {
-    const safeSeconds = Math.max(1, Math.ceil(totalSeconds));
-    const minutes = Math.floor(safeSeconds / 60);
-    const seconds = safeSeconds % 60;
+function sendLexicalBlocked(req, res, logMessage) {
+    printConsoleWarning('COMMENTS_WARN_BLOCKLIST_REJECTED', logMessage, req);
+    return sendError(res, 400, LEXICAL_BLOCKED_PAYLOAD);
+}
 
-    if (minutes === 0) {
-        return {
-            pt: `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`,
-            en: `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`
-        };
+/**
+ * Handles shared `not_found` (404) and `forbidden` (403 + IDOR warning log)
+ * outcomes for comment edit/delete operations.
+ *
+ * @returns {import('express').Response | null} Response if handled, or null.
+ */
+function handleMissingOrForbidden(req, res, { result, actorId, commentId, verbEn, verbPt }) {
+    if (result.status === 'not_found') {
+        return sendError(res, 404, {
+            messageEn: 'Comment not found.',
+            messagePt: 'Comentário não encontrado.'
+        });
     }
 
-    const minPt = `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
-    const minEn = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
-
-    if (seconds === 0) {
-        return { pt: minPt, en: minEn };
+    if (result.status === 'forbidden') {
+        printConsoleWarning(
+            'USERS_WARN_IDOR_ATTEMPT',
+            `User ID: [${actorId}] attempted to ${verbEn} comment ID: [${commentId}] owned by user ID: [${result.ownerId}]`,
+            req
+        );
+        return sendError(res, 403, {
+            messageEn: `You do not have permission to ${verbEn} this comment.`,
+            messagePt: `Você não tem permissão para ${verbPt} este comentário.`
+        });
     }
 
-    const secPt = `${seconds} ${seconds === 1 ? 'segundo' : 'segundos'}`;
-    const secEn = `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
-    return {
-        pt: `${minPt} e ${secPt}`,
-        en: `${minEn} and ${secEn}`
-    };
+    return null;
 }
 
 /**
@@ -60,29 +81,8 @@ function formatRemainingDuration(totalSeconds) {
  * @param {import('express').Response} res - Express response object.
  */
 async function postComment(req, res) {
-    const parsedCategory = slugSchema.safeParse(req.params.categorySlug);
-    const parsedArticle = slugSchema.safeParse(req.params.articleSlug);
-    if (!parsedCategory.success || !parsedArticle.success) {
-        return res.status(404).json({
-            success: false,
-            messageEn: 'Article not found.',
-            messagePt: 'Artigo não encontrado.'
-        });
-    }
-
-    const parsedBody = commentSchema.safeParse(req.body);
-    if (!parsedBody.success) {
-        const isTooLong = parsedBody.error.issues.some((issue) => issue.code === 'too_big');
-        return res.status(400).json({
-            success: false,
-            messageEn: isTooLong
-                ? 'Comment exceeds the maximum allowed length.'
-                : 'Comments cannot be empty.',
-            messagePt: isTooLong
-                ? 'O comentário excede o limite máximo de caracteres permitido.'
-                : 'Comentários não podem estar vazios.'
-        });
-    }
+    const { categorySlug, articleSlug } = req.validatedSlugs;
+    const { commentContent } = req.validatedBody;
 
     try {
         const currentUser = res.locals.currentUser;
@@ -93,36 +93,24 @@ async function postComment(req, res) {
         const authorEmail = currentUser.email || '';
 
         const result = await commentService.submitComment({
-            categorySlug: parsedCategory.data,
-            articleSlug: parsedArticle.data,
+            categorySlug,
+            articleSlug,
             userId,
             authorName,
             authorEmail,
-            commentContent: parsedBody.data.commentContent
+            commentContent
         });
 
         if (result.status === 'blocked_lexical') {
-            printConsoleWarning(
-                'COMMENTS_WARN_BLOCKLIST_REJECTED',
-                `Comment rejected by lexical filter for user ID: [${userId}] on [${parsedCategory.data}/${parsedArticle.data}]`,
-                req
+            return sendLexicalBlocked(
+                req,
+                res,
+                `Comment rejected by lexical filter for user ID: [${userId}] on [${categorySlug}/${articleSlug}]`
             );
-            return res.status(400).json({
-                success: false,
-                code: 'LEXICAL_FILTER_BLOCKED',
-                messageEn:
-                    'Your comment contains terms that violate our community guidelines. Please revise it and try again.',
-                messagePt:
-                    'Seu comentário contém termos não permitidos pelas diretrizes da comunidade. Revise o texto e tente novamente.'
-            });
         }
 
         if (result.status === 'article_not_found') {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'Article not found.',
-                messagePt: 'Artigo não encontrado.'
-            });
+            return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
         }
 
         if (result.status === 'limit_reached') {
@@ -131,8 +119,7 @@ async function postComment(req, res) {
                 `Per-article comment cap (${result.maxComments}) reached by user ID: [${userId}] on article ID: [${result.articleId}]`,
                 req
             );
-            return res.status(429).json({
-                success: false,
+            return sendError(res, 429, {
                 code: 'COMMENT_LIMIT_REACHED',
                 messageEn: `You have reached the maximum limit of ${result.maxComments} comments on this article.`,
                 messagePt: `Você atingiu o limite máximo de ${result.maxComments} comentários neste artigo.`
@@ -147,8 +134,7 @@ async function postComment(req, res) {
                 req
             );
             res.set('Retry-After', String(result.remainingSeconds));
-            return res.status(429).json({
-                success: false,
+            return sendError(res, 429, {
                 code: 'COMMENT_COOLDOWN',
                 remainingSeconds: result.remainingSeconds,
                 messageEn: `Wait ${wait.en} to comment again on this article.`,
@@ -166,19 +152,13 @@ async function postComment(req, res) {
             req
         );
 
-        return res.status(201).json({
-            success: true,
+        return sendSuccess(res, 201, {
             commentId: result.commentId,
             messageEn: 'Comment successfully added.',
             messagePt: 'Comentário adicionado com sucesso.'
         });
     } catch (error) {
-        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro no servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'COMMENTS_ERROR_CREATE', error, COMMENT_SERVER_ERROR);
     }
 }
 
@@ -191,73 +171,33 @@ async function postComment(req, res) {
  * @param {import('express').Response} res - Express response object.
  */
 async function updateComment(req, res) {
-    const parsedId = positiveIntIdSchema.safeParse(req.params.id);
-    if (!parsedId.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Invalid comment ID.',
-            messagePt: 'ID de comentário inválido.'
-        });
-    }
-
-    const parsedBody = commentSchema.safeParse(req.body);
-    if (!parsedBody.success) {
-        const isTooLong = parsedBody.error.issues.some((issue) => issue.code === 'too_big');
-        return res.status(400).json({
-            success: false,
-            messageEn: isTooLong
-                ? 'Comment exceeds the maximum allowed length.'
-                : 'Comments cannot be empty.',
-            messagePt: isTooLong
-                ? 'O comentário excede o limite máximo de caracteres permitido.'
-                : 'Comentários não podem estar vazios.'
-        });
-    }
+    const commentId = req.validatedParamId;
+    const { commentContent } = req.validatedBody;
 
     try {
         const userId = res.locals.currentUser.id;
         const result = await commentService.editComment({
-            commentId: parsedId.data,
+            commentId,
             userId,
-            commentContent: parsedBody.data.commentContent
+            commentContent
         });
 
         if (result.status === 'blocked_lexical') {
-            printConsoleWarning(
-                'COMMENTS_WARN_BLOCKLIST_REJECTED',
-                `Comment edit rejected by lexical filter for user ID: [${userId}] on comment ID: [${parsedId.data}]`,
-                req
+            return sendLexicalBlocked(
+                req,
+                res,
+                `Comment edit rejected by lexical filter for user ID: [${userId}] on comment ID: [${commentId}]`
             );
-            return res.status(400).json({
-                success: false,
-                code: 'LEXICAL_FILTER_BLOCKED',
-                messageEn:
-                    'Your comment contains terms that violate our community guidelines. Please revise it and try again.',
-                messagePt:
-                    'Seu comentário contém termos não permitidos pelas diretrizes da comunidade. Revise o texto e tente novamente.'
-            });
         }
 
-        if (result.status === 'not_found') {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'Comment not found.',
-                messagePt: 'Comentário não encontrado.'
-            });
-        }
-
-        if (result.status === 'forbidden') {
-            printConsoleWarning(
-                'USERS_WARN_IDOR_ATTEMPT',
-                `User ID: [${userId}] attempted to edit comment ID: [${parsedId.data}] owned by user ID: [${result.ownerId}]`,
-                req
-            );
-            return res.status(403).json({
-                success: false,
-                messageEn: 'You do not have permission to edit this comment.',
-                messagePt: 'Você não tem permissão para editar este comentário.'
-            });
-        }
+        const handled = handleMissingOrForbidden(req, res, {
+            result,
+            actorId: userId,
+            commentId,
+            verbEn: 'edit',
+            verbPt: 'editar'
+        });
+        if (handled) return handled;
 
         printSecurityAudit(
             'COMMENTS_AUDIT_EDITED',
@@ -265,19 +205,13 @@ async function updateComment(req, res) {
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             commentId: result.commentId,
             messageEn: 'Comment updated successfully.',
             messagePt: 'Comentário atualizado com sucesso.'
         });
     } catch (error) {
-        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro no servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'COMMENTS_ERROR_EDIT', error, COMMENT_SERVER_ERROR);
     }
 }
 
@@ -290,43 +224,24 @@ async function updateComment(req, res) {
  * @param {import('express').Response} res - Express response object.
  */
 async function deleteComment(req, res) {
-    const parsedId = positiveIntIdSchema.safeParse(req.params.id);
-    if (!parsedId.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Invalid comment ID.',
-            messagePt: 'ID de comentário inválido.'
-        });
-    }
+    const commentId = req.validatedParamId;
 
     try {
         const currentUser = res.locals.currentUser;
         const result = await commentService.deleteComment({
-            commentId: parsedId.data,
+            commentId,
             userId: currentUser.id,
             userRole: currentUser.role
         });
 
-        if (result.status === 'not_found') {
-            return res.status(404).json({
-                success: false,
-                messageEn: 'Comment not found.',
-                messagePt: 'Comentário não encontrado.'
-            });
-        }
-
-        if (result.status === 'forbidden') {
-            printConsoleWarning(
-                'USERS_WARN_IDOR_ATTEMPT',
-                `User ID: [${currentUser.id}] attempted to delete comment ID: [${parsedId.data}] owned by user ID: [${result.ownerId}]`,
-                req
-            );
-            return res.status(403).json({
-                success: false,
-                messageEn: 'You do not have permission to delete this comment.',
-                messagePt: 'Você não tem permissão para excluir este comentário.'
-            });
-        }
+        const handled = handleMissingOrForbidden(req, res, {
+            result,
+            actorId: currentUser.id,
+            commentId,
+            verbEn: 'delete',
+            verbPt: 'excluir'
+        });
+        if (handled) return handled;
 
         const actorLabel = result.deletedByAdmin ? 'admin' : 'author';
         printSecurityAudit(
@@ -335,19 +250,13 @@ async function deleteComment(req, res) {
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             commentId: result.commentId,
             messageEn: 'Comment deleted successfully.',
             messagePt: 'Comentário excluído com sucesso.'
         });
     } catch (error) {
-        printConsoleError('COMMENTS_ERROR_CREATE', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn: 'Internal server error. Contact the administrator.',
-            messagePt: 'Erro no servidor. Entre em contato com o administrador.'
-        });
+        return sendServerError(req, res, 'COMMENTS_ERROR_DELETE', error, COMMENT_SERVER_ERROR);
     }
 }
 

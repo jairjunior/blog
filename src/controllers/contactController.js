@@ -8,7 +8,9 @@
 
 const { sendContactEmail } = require('../services/emailService');
 const { contactSchema, maskEmail } = require('../utils/validators');
-const { printConsoleError, printSecurityAudit } = require('../utils/logger');
+const { CONTACT_SUCCESS_RESPONSE } = require('../utils/publicResponses');
+const { sendError, sendServerError } = require('../utils/httpResponses');
+const { printSecurityAudit } = require('../utils/logger');
 
 /**
  * Handles `POST /api/contact`.
@@ -23,15 +25,13 @@ async function sendContactMessage(req, res) {
     if (!parsed.success) {
         const firstField = parsed.error.issues[0]?.path?.[0];
         if (firstField === 'email') {
-            return res.status(400).json({
-                success: false,
+            return sendError(res, 400, {
                 messageEn: 'Please provide a valid email address.',
                 messagePt: 'Por favor, informe um endereço de e-mail válido.'
             });
         }
 
-        return res.status(400).json({
-            success: false,
+        return sendError(res, 400, {
             messageEn: 'Please fill in all required fields within the allowed limits.',
             messagePt: 'Por favor, preencha todos os campos obrigatórios corretamente.'
         });
@@ -48,15 +48,9 @@ async function sendContactMessage(req, res) {
             req
         );
 
-        return res.status(200).json({
-            success: true,
-            messageEn: 'Your message has been sent successfully! I will contact you soon.',
-            messagePt: 'Sua mensagem foi enviada com sucesso! Em breve entrarei em contato.'
-        });
+        return res.status(200).json(CONTACT_SUCCESS_RESPONSE);
     } catch (error) {
-        printConsoleError('CONTACT_ERROR_SEND_EMAIL', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'CONTACT_ERROR_SEND_EMAIL', error, {
             messageEn:
                 'An error occurred while trying to send your message. Please try again later.',
             messagePt: 'Ocorreu um erro ao tentar enviar sua mensagem. Tente novamente mais tarde.'

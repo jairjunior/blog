@@ -1,0 +1,275 @@
+/**
+ * @file Global fullscreen search modal (#searchModal) styles.
+ * Builds on the shared modal overlay and circular close button primitives
+ * from components.css. Load alongside header.css on pages with the site header.
+ */
+
+/* ==========================================================================
+ * Search Modal Overlay & Container
+ * ========================================================================== */
+
+.search-modal-overlay {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 15px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.3s ease,
+        visibility 0.3s ease;
+    overflow-y: auto;
+}
+
+.search-modal-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.search-modal-container {
+    width: 100%;
+    max-width: 1100px;
+    background-color: var(--surface-overlay);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 40px 18px 30px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    transform: translateY(-20px);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.search-modal-overlay.is-open .search-modal-container {
+    transform: translateY(0);
+}
+
+.search-close-btn {
+    top: 20px;
+    right: 20px;
+}
+
+.search-modal-title {
+    font-size: clamp(1.1rem, 1vw + 0.9rem, 1.45rem);
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+/* ==========================================================================
+ * Search Form & Input Controls
+ * ========================================================================== */
+
+.search-modal-form {
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+.search-input-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    background-color: var(--surface-subtle);
+    border: 2px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 6px 10px 6px 6px;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.search-input-wrapper:focus-within {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+    background-color: var(--surface-page);
+}
+
+.search-modal-input {
+    width: 100%;
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    outline: none;
+}
+
+.search-modal-input:focus-visible {
+    outline: none;
+}
+
+.search-modal-input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-submit-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.search-submit-btn:hover {
+    background-color: var(--accent-primary-hover);
+}
+
+.search-submit-text {
+    display: none;
+}
+
+.search-submit-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* ==========================================================================
+ * Discovery Grid (Trending Searches, Tags & Categories)
+ * ========================================================================== */
+
+.search-columns-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.search-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.search-col-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-subtle);
+    padding-bottom: 6px;
+}
+
+.search-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.search-pill {
+    background-color: var(--surface-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.15s ease;
+}
+
+.search-pill:hover,
+.search-pill:focus-visible {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
+}
+
+.tag-pill {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    border-color: transparent;
+}
+
+.tag-pill:hover,
+.tag-pill:focus-visible {
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+}
+
+.search-category-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.search-category-link {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    transition:
+        color 0.15s ease,
+        padding-left 0.15s ease;
+    display: inline-block;
+}
+
+.search-category-link:hover,
+.search-category-link:focus-visible {
+    color: var(--accent-primary);
+    padding-left: 6px;
+}
+
+.search-empty-text {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* ==========================================================================
+ * Desktop Breakpoint (>= 950px)
+ * ========================================================================== */
+
+@media (min-width: 950px) {
+    .search-modal-container {
+        padding: 60px 40px 40px;
+    }
+
+    .search-submit-btn {
+        padding: 10px 20px;
+    }
+
+    .search-submit-text {
+        display: inline;
+    }
+
+    .search-columns-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+    }
+
+    .search-column {
+        padding: 0 24px;
+    }
+
+    .search-column:first-child {
+        padding-left: 0;
+    }
+
+    .search-column:last-child {
+        padding-right: 0;
+    }
+
+    .search-column:not(:last-child) {
+        border-right: 1px solid var(--border-subtle);
+    }
+}
