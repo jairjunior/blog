@@ -15,6 +15,7 @@ const articleModel = require('../models/articleModel');
 const commentModel = require('../models/commentModel');
 const emailService = require('./emailService');
 const lexicalFilter = require('../utils/lexicalFilter');
+const { renderSafeCommentMarkdown, formatCommentDatePt } = require('../utils/commentMarkdown');
 
 const MAX_COMMENTS_PER_USER_PER_ARTICLE = 3;
 const FIRST_COOLDOWN_SECONDS = 120; // 2 minutes after 1st comment
@@ -297,6 +298,52 @@ async function deleteComment({ commentId, userId, userRole }) {
     };
 }
 
+/**
+ * Retrieves published comments for an article and hydrates SSR view-model
+ * fields (sanitized Markdown, localized date metadata, `is_edited` badge flag,
+ * and author/admin permission flags with null-owner safety for LGPD records).
+ *
+ * @param {number} articleId - Published article numeric ID.
+ * @param {object | null} [currentUser=null] - Authenticated session user or null.
+ * @returns {Promise<object[]>} Hydrated comment view-model records.
+ */
+async function getArticleCommentsForView(articleId, currentUser = null) {
+    const isVerifiedUser = Boolean(currentUser && currentUser.isVerified === true);
+    const isAdmin = isVerifiedUser && currentUser.role === 'admin';
+    const rawComments = await commentModel.getComments(articleId);
+
+    return rawComments.map((comment) => {
+        const createdInfo = formatCommentDatePt(comment.created_at);
+        const updatedInfo = comment.updated_at ? formatCommentDatePt(comment.updated_at) : null;
+
+        const createdMs = new Date(comment.created_at).getTime();
+        const updatedMs = comment.updated_at ? new Date(comment.updated_at).getTime() : NaN;
+        const isEdited =
+            Number.isFinite(createdMs) &&
+            Number.isFinite(updatedMs) &&
+            updatedMs - createdMs >= 1000;
+
+        const isAuthor =
+            isVerifiedUser &&
+            comment.user_id !== null &&
+            Number(currentUser.id) === Number(comment.user_id);
+
+        return {
+            ...comment,
+            formatted_content: renderSafeCommentMarkdown(comment.content),
+            created_at_formatted: createdInfo.formatted,
+            created_at_full: createdInfo.full,
+            created_at_iso: createdInfo.iso,
+            is_edited: isEdited,
+            updated_at_formatted: isEdited && updatedInfo ? updatedInfo.formatted : '',
+            updated_at_full: isEdited && updatedInfo ? updatedInfo.full : '',
+            updated_at_iso: isEdited && updatedInfo ? updatedInfo.iso : '',
+            can_edit: isAuthor,
+            can_delete: isAuthor || isAdmin
+        };
+    });
+}
+
 module.exports = {
     MAX_COMMENTS_PER_USER_PER_ARTICLE,
     FIRST_COOLDOWN_SECONDS,
@@ -305,6 +352,7 @@ module.exports = {
     buildArticleUrl,
     notifyNewComment,
     checkCommentCooldown,
+    getArticleCommentsForView,
     submitComment,
     editComment,
     deleteComment

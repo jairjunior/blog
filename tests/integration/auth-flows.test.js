@@ -118,8 +118,8 @@ describe('Integration: Authentication, Anti-Enumeration & Account Verification F
                 .send({ email: ['not-a-string'], password: 'abc' });
             assert.equal(resBad.status, 400);
 
-            // Wrong credentials
-            mock.method(authService, 'authenticateUser', async () => ({
+            // Wrong credentials (verify controller passes { email, password } object contract)
+            const badAuthSpy = mock.method(authService, 'authenticateUser', async () => ({
                 authenticated: false,
                 reason: 'email_not_found'
             }));
@@ -128,6 +128,9 @@ describe('Integration: Authentication, Anti-Enumeration & Account Verification F
                 .set('Origin', 'http://localhost:3000')
                 .send({ email: 'nobody@test.local', password: 'WrongPassword1!' });
             assert.equal(res401.status, 401);
+            assert.deepEqual(badAuthSpy.mock.calls[0].arguments, [
+                { email: 'nobody@test.local', password: 'WrongPassword1!' }
+            ]);
             mock.restoreAll();
 
             // Valid credentials + Open Redirect attack in redirectTo

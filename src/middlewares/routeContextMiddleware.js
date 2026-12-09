@@ -17,7 +17,9 @@ function routeContextMiddleware(req, res, next) {
     const currentPath = req.path;
 
     res.locals.currentPath = currentPath;
+    res.locals.currentUrl = req.originalUrl;
     res.locals.isHomePage = currentPath === '/';
+    res.locals.user = res.locals.currentUser || null;
 
     return next();
 }

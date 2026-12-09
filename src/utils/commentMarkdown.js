@@ -15,20 +15,7 @@
  * - Formats comment timestamps into concise PT-BR display strings (`DD/MM/YYYY às HH:mm`)
  *****************************************************************************/
 
-/**
- * Escapes all HTML special characters to neutralize XSS / HTML Injection (CWE-79).
- *
- * @param {unknown} value - Raw text input.
- * @returns {string} HTML-escaped string.
- */
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
+const { escapeHtml } = require('./htmlUtils');
 
 /**
  * Applies inline Markdown transformations (`code`, `bold`, `strikethrough`,

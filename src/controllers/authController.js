@@ -21,45 +21,42 @@ const {
     maskEmail
 } = require('../utils/validators');
 const { printConsoleError, printConsoleWarning, printSecurityAudit } = require('../utils/logger');
+const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
 const {
     REGISTER_SUCCESS_RESPONSE,
     LOGIN_INVALID_RESPONSE,
     FORGOT_PASSWORD_RESPONSE
 } = require('../utils/publicResponses');
 
+const INVALID_PASSWORD_POLICY = Object.freeze({
+    messageEn: 'Password does not meet the minimum complexity or length requirements.',
+    messagePt: 'A senha informada não atende aos requisitos mínimos de complexidade ou tamanho.'
+});
+
+const INVALID_EMAIL_PAYLOAD = Object.freeze({
+    messageEn: 'Please provide a valid email address.',
+    messagePt: 'Por favor, informe um endereço de e-mail válido.'
+});
+
 /**
  * Handles `POST /api/auth/register`.
  * Creates a new reader account and issues a generic response identical to
  * duplicate-email attempts to prevent account enumeration (CWE-204).
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
-exports.register = async (req, res) => {
+async function register(req, res) {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-        const firstIssue = parsed.error.issues[0];
-        const field = firstIssue?.path?.[0];
-
+        const field = parsed.error.issues[0]?.path?.[0];
         if (field === 'email') {
-            return res.status(400).json({
-                success: false,
+            return sendError(res, 400, {
                 messageEn: 'Invalid email format.',
                 messagePt: 'Formato de e-mail inválido.'
             });
         }
-
         if (field === 'password') {
-            return res.status(400).json({
-                success: false,
-                messageEn: 'Password does not meet the minimum complexity or length requirements.',
-                messagePt:
-                    'A senha informada não atende aos requisitos mínimos de complexidade ou tamanho.'
-            });
+            return sendError(res, 400, INVALID_PASSWORD_POLICY);
         }
-
-        return res.status(400).json({
-            success: false,
+        return sendError(res, 400, {
             messageEn: 'Please provide all required information accurately.',
             messagePt: 'Por favor, preencha todas as informações exigidas corretamente.'
         });
@@ -76,7 +73,7 @@ exports.register = async (req, res) => {
         });
 
         let redirectUrl = '/informacoes-para-verificar-conta';
-        if (emailFailed) {
+        if (emailFailed && emailError) {
             printConsoleError('AUTH_ERROR_SEND_VERIFICATION_EMAIL', emailError, req);
             redirectUrl = '/informacoes-para-verificar-conta?error=email_failed';
         }
@@ -105,35 +102,28 @@ exports.register = async (req, res) => {
             );
 
             setVerifyContextCookie(res, { firstName, email });
-
             return res.status(201).json(REGISTER_SUCCESS_RESPONSE);
         }
 
-        printConsoleError('AUTH_ERROR_REGISTER_NEW_USER', error, req);
-        return res.status(500).json({
-            success: false,
-            messageEn:
-                'Internal server error. Please try again later or contact the administrator.',
+        return sendServerError(req, res, 'AUTH_ERROR_REGISTER_NEW_USER', error, {
+            messageEn: 'Internal server error. Contact the administrator.',
             messagePt:
-                'Erro interno do servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
+                'Erro no servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
         });
     }
-};
+}
 
 /**
  * Handles `POST /api/auth/login`.
- * Authenticates credentials in constant time and issues the `HttpOnly` session cookie.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
+ * Authenticates credentials with constant-time dummy hash defense (CWE-208),
+ * issues an `HttpOnly` session cookie, and validates `redirectTo` (CWE-601).
  */
-exports.login = async (req, res) => {
+async function login(req, res) {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Please provide both a valid email and password.',
-            messagePt: 'Por favor, informe um e-mail válido e a sua senha para realizar o login.'
+        return sendError(res, 400, {
+            messageEn: 'Please provide a valid email and password.',
+            messagePt: 'Por favor, informe um e-mail válido e sua senha.'
         });
     }
 
@@ -171,32 +161,26 @@ exports.login = async (req, res) => {
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'Login successful.',
             messagePt: 'Login realizado com sucesso.',
             redirectUrl: safeRedirect
         });
     } catch (error) {
-        printConsoleError('AUTH_ERROR_LOGIN', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'AUTH_ERROR_LOGIN', error, {
             messageEn: 'Internal server error. Contact the administrator.',
             messagePt:
                 'Erro no servidor. Tente novamente mais tarde ou entre em contato com o administrador.'
         });
     }
-};
+}
 
 /**
  * Handles `POST /api/auth/logout`.
  * Clears the session cookie with symmetric attributes and redirects safely to
  * an internal path derived from the trusted `env.appOrigin`.
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
-exports.logout = async (req, res) => {
+function logout(req, res) {
     clearAuthCookie(res);
 
     const userIdentifier = res.locals.currentUser
@@ -207,24 +191,17 @@ exports.logout = async (req, res) => {
 
     const safeLogoutRedirect = authService.getSafeLogoutRedirect(req.get('referer'));
     return res.redirect(safeLogoutRedirect);
-};
+}
 
 /**
  * Handles `POST /api/auth/forgot-password`.
  * Dispatches a 15-minute password recovery email using `env.appUrl` and always
  * returns a uniform HTTP 200 message to prevent email enumeration (CWE-204).
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
-exports.forgotPassword = async (req, res) => {
+async function forgotPassword(req, res) {
     const parsed = forgotPasswordSchema.safeParse(req.body);
     if (!parsed.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Please provide a valid email address.',
-            messagePt: 'Por favor, informe um endereço de e-mail válido.'
-        });
+        return sendError(res, 400, INVALID_EMAIL_PAYLOAD);
     }
 
     const { email } = parsed.data;
@@ -248,39 +225,25 @@ exports.forgotPassword = async (req, res) => {
 
         return res.status(200).json(FORGOT_PASSWORD_RESPONSE);
     } catch (error) {
-        printConsoleError('AUTH_ERROR_FORGOT_PASSWORD', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'AUTH_ERROR_FORGOT_PASSWORD', error, {
             messageEn: 'An internal error occurred while processing the request.',
-            messagePt:
-                'Ocorreu um erro interno ao processar a solicitação.\nTente novamente mais tarde ou entre em contato com o administrador.'
+            messagePt: 'Ocorreu um erro interno ao processar a solicitação. Tente novamente.'
         });
     }
-};
+}
 
 /**
  * Handles `POST /api/auth/reset-password`.
- * Validates the single-use reset token and updates the user's password hash.
- * Uses a single generic HTTP 400 error for all invalid token cases (CWE-204).
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
+ * Validates the single-use password reset token and updates the user's password hash.
  */
-exports.resetPassword = async (req, res) => {
+async function resetPassword(req, res) {
     const parsed = resetPasswordSchema.safeParse(req.body);
     if (!parsed.success) {
         const field = parsed.error.issues[0]?.path?.[0];
         if (field === 'password') {
-            return res.status(400).json({
-                success: false,
-                messageEn: 'Password does not meet the minimum complexity or length requirements.',
-                messagePt:
-                    'A senha informada não atende aos requisitos mínimos de complexidade ou tamanho.'
-            });
+            return sendError(res, 400, INVALID_PASSWORD_POLICY);
         }
-
-        return res.status(400).json({
-            success: false,
+        return sendError(res, 400, {
             messageEn: 'Please provide all required information.',
             messagePt: 'Por favor, informe todas as informações exigidas.'
         });
@@ -302,8 +265,7 @@ exports.resetPassword = async (req, res) => {
                 req
             );
 
-            return res.status(400).json({
-                success: false,
+            return sendError(res, 400, {
                 messageEn: 'Invalid or expired Reset Token. Please request a new password reset.',
                 messagePt:
                     'O link para redefinição de senha é inválido ou já expirou.\nSolicite um novo link.'
@@ -318,39 +280,29 @@ exports.resetPassword = async (req, res) => {
             req
         );
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'Password reset successfully.',
             messagePt:
                 'Senha alterada com sucesso!\nVocê será redirecionado para a página inicial em alguns segundos.'
         });
     } catch (error) {
-        printConsoleError('AUTH_ERROR_RESET_PASSWORD', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'AUTH_ERROR_RESET_PASSWORD', error, {
             messageEn: 'Internal server error. Contact the administrator.',
             messagePt:
                 'Erro no servidor.\nTente novamente mais tarde ou entre em contato com o administrador.'
         });
     }
-};
+}
 
 /**
  * Handles `POST /api/auth/resend-verification-email`.
  * Re-dispatches a verification email only if the account exists and is pending,
  * always returning an identical HTTP 200 payload to prevent enumeration (CWE-204).
- *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  */
-exports.resendVerificationEmail = async (req, res) => {
+async function resendVerificationEmail(req, res) {
     const parsed = resendVerificationSchema.safeParse(req.body);
     if (!parsed.success) {
-        return res.status(400).json({
-            success: false,
-            messageEn: 'Please provide a valid email address.',
-            messagePt: 'Por favor, informe um endereço de e-mail válido.'
-        });
+        return sendError(res, 400, INVALID_EMAIL_PAYLOAD);
     }
 
     const { email } = parsed.data;
@@ -378,19 +330,25 @@ exports.resendVerificationEmail = async (req, res) => {
             );
         }
 
-        return res.status(200).json({
-            success: true,
+        return sendSuccess(res, 200, {
             messageEn: 'If the email is pending activation, a new verification link has been sent.',
             messagePt:
                 'Se o e-mail estiver pendente de ativação, um novo link de confirmação foi enviado. Verifique também sua caixa de spam.'
         });
     } catch (error) {
-        printConsoleError('AUTH_ERROR_RESEND_VERIFICATION_EMAIL', error, req);
-        return res.status(500).json({
-            success: false,
+        return sendServerError(req, res, 'AUTH_ERROR_RESEND_VERIFICATION_EMAIL', error, {
             messageEn: 'Internal server error while resending verification email.',
             messagePt:
                 'Erro no servidor ao reenviar e-mail de confirmação. Tente novamente mais tarde.'
         });
     }
+}
+
+module.exports = {
+    register,
+    login,
+    logout,
+    forgotPassword,
+    resetPassword,
+    resendVerificationEmail
 };
