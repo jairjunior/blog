@@ -1,0 +1,86 @@
+<%# ==========================================================================
+  VIEW: Privacy Policy & LGPD Compliance (/privacidade)
+  Documents personal data minimization, strictly necessary session cookies,
+  user rights under LGPD (Law 13.709/2018), and comment anonymization policy.
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('partials/head-base', {
+        pageTitle: 'Política de Privacidade e LGPD | outOfBounds',
+        metaDescription: 'Conheça como o outOfBounds trata seus dados pessoais em conformidade com a LGPD, com minimização de dados, transparência de cookies e respeito à privacidade.',
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/legal.css']
+    }) %>
+</head>
+<body>
+    <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
+
+    <%# Global Site Header %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/privacidade', user: safeUser }) %>
+
+    <main class="legal-container">
+        <%# Navigation Breadcrumb %>
+        <nav class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item active" aria-current="page">Política de Privacidade</li>
+            </ol>
+        </nav>
+
+        <header class="legal-header">
+            <span class="legal-badge">LGPD &amp; Transparência</span>
+            <h1 class="legal-title">Política de Privacidade</h1>
+            <p class="legal-lead">
+                O <strong>outOfBounds</strong> adota o princípio de <em>Privacy by Design</em> e minimização de dados: coletamos apenas o estritamente necessário para oferecer uma leitura segura, gratuita e transparente, em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
+            </p>
+            <p class="legal-updated">Última atualização: dezembro de 2026</p>
+        </header>
+
+        <section class="legal-card">
+            <h2>1. Quais dados coletamos e para quê</h2>
+            <p>A leitura de artigos públicos no <strong>outOfBounds</strong> não exige cadastro. Caso você opte por interagir com a plataforma, tratamos apenas os dados mínimos de cada fluxo:</p>
+            <ul class="legal-list">
+                <li><strong>Cadastro de conta:</strong> nome, sobrenome, endereço de e-mail e senha armazenada exclusivamente em formato criptográfico irreversível (<code class="legal-code">bcrypt</code>).</li>
+                <li><strong>Interações em artigos:</strong> texto dos comentários publicados, reações selecionadas e lista de artigos salvos vinculados à sua conta verificada.</li>
+                <li><strong>Formulário de contato (<a href="/contato">/contato</a>):</strong> nome, e-mail, assunto e mensagem, usados unicamente para responder à sua solicitação.</li>
+                <li><strong>Segurança e prevenção a abusos:</strong> registros técnicos mínimos (endereço IP, rota acessada, timestamp UTC e <em>User-Agent</em>) para contenção de força bruta, <em>rate limiting</em> e auditoria de incidentes.</li>
+            </ul>
+            <p>Não vendemos, alugamos nem compartilhamos seus dados pessoais com corretores de dados ou redes de rastreamento de terceiros.</p>
+        </section>
+
+        <section class="legal-card">
+            <h2>2. Transparência sobre Cookies</h2>
+            <p>Atualmente, o <strong>outOfBounds</strong> utiliza exclusivamente <strong>cookies estritamente necessários</strong> para o funcionamento técnico da autenticação e da segurança da sessão — sem cookies de publicidade comportamental ou rastreamento entre sites:</p>
+            <ul class="legal-list">
+                <li><code class="legal-code">authToken</code>: cookie <code class="legal-code">HttpOnly</code>, <code class="legal-code">SameSite=Lax</code> e <code class="legal-code">Secure</code> (em HTTPS) que mantém sua sessão autenticada de forma segura por até 2 horas.</li>
+                <li><code class="legal-code">verifyContext</code>: cookie temporário (<code class="legal-code">HttpOnly</code>, <code class="legal-code">SameSite=Strict</code>, duração de 2 minutos) usado apenas para exibir as instruções logo após o cadastro sem expor dados na URL.</li>
+            </ul>
+            <div class="legal-callout">
+                <p><strong>Preferência de tema (Claro/Escuro):</strong> armazenada localmente no seu navegador via <code class="legal-code">localStorage</code>, sem envio ao servidor nem rastreamento.</p>
+            </div>
+        </section>
+
+        <section class="legal-card">
+            <h2>3. Exclusão de Conta e Anonimização de Comentários</h2>
+            <p>Você pode solicitar a exclusão definitiva da sua conta a qualquer momento. Quando uma conta de leitor é excluída:</p>
+            <ul class="legal-list">
+                <li>Seus dados cadastrais (nome, e-mail, hash de senha), reações e lista de artigos salvos são removidos permanentemente.</li>
+                <li>Comentários técnicos já publicados <strong>permanecem visíveis</strong> para preservar a coerência das discussões da comunidade, porém com a sua identidade permanentemente <strong>anonimizada</strong> (exibidos como <em>"Usuário removido"</em>, sem vínculo com sua conta).</li>
+            </ul>
+        </section>
+
+        <section class="legal-card">
+            <h2>4. Direitos do Titular (LGPD — Art. 18)</h2>
+            <p>Você tem o direito de solicitar a confirmação da existência de tratamento, acesso aos seus dados, correção de informações incompletas ou desatualizadas, portabilidade e eliminação da sua conta.</p>
+            <p>Para exercer qualquer direito previsto na LGPD ou esclarecer dúvidas sobre privacidade, entre em contato pelo nosso canal oficial em <a href="/contato">/contato</a>.</p>
+        </section>
+    </main>
+
+    <%# Global Site Footer %>
+    <%- include('partials/footer') %>
+
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

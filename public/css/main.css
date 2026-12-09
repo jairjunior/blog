@@ -249,7 +249,9 @@ main.is-blurred,
 
 .footer-links {
     display: flex;
-    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 20px;
 }
 
 .footer-links a {

@@ -1,0 +1,78 @@
+<%# ==========================================================================
+  VIEW: Terms of Use (/termos)
+  Defines intellectual property guidelines, community conduct for comments,
+  moderation policies, and technical content disclaimers.
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('partials/head-base', {
+        pageTitle: 'Termos de Uso | outOfBounds',
+        metaDescription: 'Termos de uso da plataforma outOfBounds: direitos autorais de artigos e trechos de código, regras de convivência nos comentários e responsabilidades.',
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/legal.css']
+    }) %>
+</head>
+<body>
+    <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
+
+    <%# Global Site Header %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/termos', user: safeUser }) %>
+
+    <main class="legal-container">
+        <%# Navigation Breadcrumb %>
+        <nav class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item active" aria-current="page">Termos de Uso</li>
+            </ol>
+        </nav>
+
+        <header class="legal-header">
+            <span class="legal-badge">Diretrizes da Plataforma</span>
+            <h1 class="legal-title">Termos de Uso</h1>
+            <p class="legal-lead">
+                Ao acessar ou utilizar o <strong>outOfBounds</strong>, você concorda com estes termos, criados para proteger a qualidade editorial, o respeito na comunidade e a transparência técnica da plataforma.
+            </p>
+            <p class="legal-updated">Última atualização: dezembro de 2026</p>
+        </header>
+
+        <section class="legal-card">
+            <h2>1. Propriedade Intelectual e Uso de Código</h2>
+            <p>Todo o conteúdo editorial publicado no <strong>outOfBounds</strong> (artigos, diagramas, ilustrações e identidade visual) é protegido por direitos autorais.</p>
+            <ul class="legal-list">
+                <li><strong>Uso permitido:</strong> você pode compartilhar links para os artigos, citar trechos com atribuição clara e reutilizar exemplos de código técnico em seus estudos e projetos.</li>
+                <li><strong>Uso não permitido:</strong> copiar, republicar integralmente ou comercializar artigos do site sem autorização expressa por escrito do autor.</li>
+            </ul>
+        </section>
+
+        <section class="legal-card">
+            <h2>2. Contas e Regras de Convivência na Comunidade</h2>
+            <p>Para comentar, reagir ou salvar artigos, é necessário possuir uma conta gratuita com endereço de e-mail verificado. Ao participar das discussões, você se compromete a:</p>
+            <ul class="legal-list">
+                <li>Manter respeito técnico e civilidade — são proibidos discurso de ódio, assédio, ataques pessoais, spam, golpes ou divulgação de conteúdo malicioso.</li>
+                <li>Respeitar os mecanismos automáticos de proteção da plataforma (filtro lexical pré-publicação, intervalo progressivo entre comentários e limite máximo de 3 comentários por usuário em cada artigo).</li>
+                <li>Não utilizar automações abusivas, <em>scraping</em> agressivo ou tentativas de burlar limites de requisições e controles de acesso.</li>
+            </ul>
+            <p>A administração reserva-se o direito de remover comentários que violem estas diretrizes e aplicar sanções proporcionais, desde suspensão temporária até o encerramento definitivo da conta.</p>
+        </section>
+
+        <section class="legal-card">
+            <h2>3. Conteúdo Técnico e Isenção de Responsabilidade</h2>
+            <p>Os artigos, arquiteturas e exemplos publicados no <strong>outOfBounds</strong> têm caráter exclusivamente educacional e informativo, sendo fornecidos <em>"como estão"</em> (<em>as-is</em>). Antes de aplicar qualquer configuração, comando ou padrão em ambientes críticos de produção, avalie-os no contexto específico do seu sistema.</p>
+        </section>
+
+        <section class="legal-card">
+            <h2>4. Atualizações e Contato</h2>
+            <p>Estes Termos de Uso podem ser atualizados periodicamente para refletir a evolução da plataforma (como novas funcionalidades ou recursos de comunidade). A data de última atualização permanecerá sempre visível no topo desta página.</p>
+            <p>Dúvidas ou solicitações podem ser enviadas pela página <a href="/contato">/contato</a>. Consulte também nossa <a href="/privacidade">Política de Privacidade</a> e nossa <a href="/seguranca">Política de Segurança</a>.</p>
+        </section>
+    </main>
+
+    <%# Global Site Footer %>
+    <%- include('partials/footer') %>
+
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

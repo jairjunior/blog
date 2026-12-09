@@ -89,6 +89,8 @@ describe('emailService.js — Email Security & Template Delivery', () => {
             assert.equal(mail.to, 'u@test.local');
             assert.equal(mail.html.includes('<em>Ana</em>'), false);
             assert.ok(mail.html.includes('&lt;em&gt;Ana&lt;/em&gt;'));
+            assert.ok(mail.html.includes('#1d5b68'));
+            assert.equal(mail.html.includes('#2563eb'), false);
             assert.ok(mail.html.includes(env.appUrl));
             assert.ok(mail.text.includes(url));
             assert.ok(mail.text.includes('24 horas'));
@@ -135,6 +137,8 @@ describe('emailService.js — Email Security & Template Delivery', () => {
             assert.equal(mail.html.includes('<script>'), false);
             assert.equal(mail.html.includes('<b>Carlos</b>'), false);
             assert.ok(mail.html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
+            assert.ok(mail.html.includes('#1d5b68'));
+            assert.ok(mail.html.includes(`${env.appUrl}/privacidade`));
             assert.ok(mail.html.includes(articleUrl));
             assert.ok(mail.text.includes('#99'));
             assert.ok(mail.text.includes(articleUrl));

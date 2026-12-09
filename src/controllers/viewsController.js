@@ -10,10 +10,12 @@
  * - Validates route slugs and internal `redirectTo` targets (CWE-601)
  *****************************************************************************/
 
+const env = require('../config/env');
 const articleModel = require('../models/articleModel');
 const categoryModel = require('../models/categoryModel');
 const commentModel = require('../models/commentModel');
 const authService = require('../services/authService');
+const articleEngagementService = require('../services/articleEngagementService');
 const commentService = require('../services/commentService');
 const {
     setAuthCookie,
@@ -179,9 +181,23 @@ async function renderArticleBySlugs(req, res) {
                 commentPolicy.allowed === false && commentPolicy.reason === 'limit_reached';
         }
 
+        const engagement = await articleEngagementService.getArticleEngagementState(
+            article.id,
+            isVerifiedUser ? currentUser.id : null
+        );
+
+        const canonicalUrl = `${env.appUrl}/artigos/${encodeURIComponent(article.category_slug)}/${encodeURIComponent(article.slug)}`;
+        const ogImageUrl = article.cover_image
+            ? `${env.appUrl}/img/${encodeURIComponent(article.cover_image)}`
+            : '';
+
         return res.render('article', {
             article,
             comments,
+            engagement,
+            reactionCatalog: articleEngagementService.REACTION_CATALOG,
+            canonicalUrl,
+            ogImageUrl,
             commentLimitReached,
             maxCommentsPerArticle: commentService.MAX_COMMENTS_PER_USER_PER_ARTICLE,
             user: res.locals.currentUser,
@@ -211,6 +227,53 @@ function renderContactPage(req, res) {
         user: res.locals.currentUser,
         currentUrl: req.originalUrl
     });
+}
+
+/**
+ * Renders the Privacy Policy & LGPD page (`GET /privacidade`).
+ */
+function renderPrivacyPage(req, res) {
+    return res.render('privacy', {
+        user: res.locals.currentUser,
+        currentUrl: req.originalUrl
+    });
+}
+
+/**
+ * Renders the Terms of Use page (`GET /termos`).
+ */
+function renderTermsPage(req, res) {
+    return res.render('terms', {
+        user: res.locals.currentUser,
+        currentUrl: req.originalUrl
+    });
+}
+
+/**
+ * Renders the Security Policy & Responsible Disclosure page (`GET /seguranca`).
+ */
+function renderSecurityPage(req, res) {
+    return res.render('security', {
+        user: res.locals.currentUser,
+        currentUrl: req.originalUrl
+    });
+}
+
+/**
+ * Serves the RFC 9116 security disclosure metadata (`GET /.well-known/security.txt`).
+ */
+function renderSecurityTxt(req, res) {
+    const body = [
+        `Contact: ${env.appUrl}/contato`,
+        'Expires: 2027-12-31T23:59:59.000Z',
+        'Preferred-Languages: pt-BR, en',
+        `Canonical: ${env.appUrl}/.well-known/security.txt`,
+        `Policy: ${env.appUrl}/seguranca`
+    ].join('\n');
+
+    res.type('text/plain; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=86400');
+    return res.status(200).send(`${body}\n`);
 }
 
 /**
@@ -432,6 +495,10 @@ module.exports = {
     renderArticleBySlugs,
     renderAboutPage,
     renderContactPage,
+    renderPrivacyPage,
+    renderTermsPage,
+    renderSecurityPage,
+    renderSecurityTxt,
     renderForgotPasswordPage,
     renderResetPasswordPage,
     renderAccountVerifyInformationPage,

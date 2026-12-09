@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-09
+
+### Added
+- Legal and compliance pages (`/privacidade`, `/termos`, and `/seguranca`) styled with semantic design tokens (`public/css/legal.css`) and linked in the global footer (`src/views/partials/footer.ejs`), plus dynamic RFC 9116 metadata at `GET /.well-known/security.txt`.
+- Verified-user article engagement API endpoints: single-reaction toggle/replace (`PUT /api/articles/:categorySlug/:articleSlug/reaction`) across 7 reaction options and idempotent article bookmarking (`PUT` and `DELETE /api/articles/:categorySlug/:articleSlug/save`), backed by `articleEngagementModel.js`, `articleEngagementService.js`, Zod enum validation (`articleReactionSchema`), `articleEngagementLimiter`, and structured audit logging.
+- Article reading page enhancements in `src/views/article.ejs`, `public/css/article.css`, and `public/js/article.js`: dynamic sticky Table of Contents (`IntersectionObserver` scrollspy), top WhatsApp/Email sharing and Save Article button, and a highlighted 7-reaction bar at the end of articles with live counts and accessible feedback.
+- Canonical link, OpenGraph (`og:*`, `article:*`), and Twitter Card SEO metadata support in `src/views/partials/head-base.ejs`.
+- `putJson()` helper in `public/js/core/http.js`.
+- Contact form subject options `Segurança / Vulnerabilidade` and `Privacidade / LGPD` in `src/views/contact.ejs` aligned with `/seguranca` and `/privacidade`.
+- 7 new unit and HTTP integration tests (`tests/unit/articleEngagementService.test.js` and `tests/integration/legal-and-engagement.test.js`), bringing the suite to 120 passing tests across 63 suites.
+
+### Changed
+- Redesigned all 4 transactional and operational email templates in `src/services/emailService.js` (account verification, password reset, contact form, and admin comment notification) around a shared responsive table-based layout in the official Transformative Teal palette (`#1d5b68`) while preserving HTML escaping (CWE-79), header sanitization (CWE-93), and plain-text fallbacks.
+- Improved per-article comment-limit UX in `src/views/article.ejs`, `public/css/article.css`, and `public/js/article.js`: when a user reaches the maximum comment limit (both on SSR load and dynamically via HTTP 429 `COMMENT_LIMIT_REACHED`), the comment composer (`<textarea>` and toolbar) is omitted/removed and `#commentFeedbackMessage` renders centered in the semantic warning theme (`--status-warning-*`).
+- Added responsive wrapping (`flex-wrap: wrap`) to `.footer-links` in `public/css/main.css` for mobile viewports.
+
 ## [1.6.0] - 2026-12-08
 
 ### Added
