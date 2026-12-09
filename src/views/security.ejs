@@ -1,0 +1,80 @@
+<%# ==========================================================================
+  VIEW: Security Policy & Responsible Disclosure (/seguranca)
+  Outlines platform security posture and vulnerability reporting guidelines
+  aligned with RFC 9116 (/.well-known/security.txt).
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('partials/head-base', {
+        pageTitle: 'Política de Segurança | outOfBounds',
+        metaDescription: 'Conheça as práticas de segurança do outOfBounds e como reportar vulnerabilidades de forma responsável (Responsible Disclosure / RFC 9116).',
+        stylesheets: ['/css/main.css', '/css/header.css', '/css/legal.css']
+    }) %>
+</head>
+<body>
+    <% const safeUser = (typeof user !== 'undefined' && user) ? user : null; %>
+
+    <%# Global Site Header %>
+    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/seguranca', user: safeUser }) %>
+
+    <main class="legal-container">
+        <%# Navigation Breadcrumb %>
+        <nav class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb-list">
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                <li class="breadcrumb-item active" aria-current="page">Política de Segurança</li>
+            </ol>
+        </nav>
+
+        <header class="legal-header">
+            <span class="legal-badge">Security by Design &amp; RFC 9116</span>
+            <h1 class="legal-title">Política de Segurança e Divulgação Responsável</h1>
+            <p class="legal-lead">
+                Segurança é um pilar arquitetural do <strong>outOfBounds</strong>. Valorizamos a contribuição da comunidade de cibersegurança e mantemos um canal aberto para relato responsável de vulnerabilidades.
+            </p>
+            <p class="legal-updated">Última atualização: dezembro de 2026</p>
+        </header>
+
+        <section class="legal-card">
+            <h2>1. Nossa Postura de Segurança</h2>
+            <p>A plataforma é construída seguindo boas práticas alinhadas ao <strong>OWASP Top 10</strong> e <strong>OWASP ASVS</strong>, incluindo:</p>
+            <ul class="legal-list">
+                <li>Tráfego protegido via HTTPS/HSTS, política estrita de cabeçalhos (<code class="legal-code">Content-Security-Policy</code> sem scripts inline) e proteção anti-CSRF por verificação de origem.</li>
+                <li>Sessões autenticadas com cookies <code class="legal-code">HttpOnly</code>/<code class="legal-code">SameSite</code>, senhas protegidas com <code class="legal-code">bcrypt</code> e tokens de recuperação de uso único com expiração curta.</li>
+                <li>Validação rigorosa de entradas no servidor (<em>Zero Trust</em>), consultas SQL 100% parametrizadas e controles declarativos de autorização (RBAC e prevenção a IDOR).</li>
+            </ul>
+        </section>
+
+        <section class="legal-card">
+            <h2>2. Como Reportar uma Vulnerabilidade</h2>
+            <p>Se você identificar qualquer falha de segurança ou comportamento inesperado com impacto em confidencialidade, integridade ou disponibilidade, reporte diretamente pelo nosso canal oficial:</p>
+            <ul class="legal-list">
+                <li><strong>Formulário de contato:</strong> <a href="/contato">/contato</a> (utilize o assunto <em>"Segurança / Vulnerabilidade"</em>).</li>
+                <li><strong>Metadados padronizados (RFC 9116):</strong> consulte <a href="/.well-known/security.txt">/.well-known/security.txt</a>.</li>
+            </ul>
+            <p>Para agilizar a análise e correção, inclua uma descrição clara do problema, os passos para reprodução, o impacto estimado e, se possível, uma prova de conceito mínima.</p>
+        </section>
+
+        <section class="legal-card">
+            <h2>3. Boas Práticas de Divulgação Responsável</h2>
+            <p>Pedimos gentilmente que pesquisadores e colaboradores respeitem as seguintes diretrizes durante os testes:</p>
+            <ul class="legal-list">
+                <li>Não execute testes de negação de serviço (DoS/DDoS), varreduras volumétricas automatizadas ou spam contra a plataforma.</li>
+                <li>Não acesse, modifique nem exfiltre dados pertencentes a outros usuários — utilize apenas contas de teste próprias.</li>
+                <li>Conceda um prazo razoável para análise e correção antes de qualquer divulgação pública.</li>
+            </ul>
+            <div class="legal-callout">
+                <p>Nosso compromisso é analisar todo relato de boa-fé com prioridade, manter comunicação transparente durante a correção e creditar o pesquisador (caso deseje) após a mitigação.</p>
+            </div>
+        </section>
+    </main>
+
+    <%# Global Site Footer %>
+    <%- include('partials/footer') %>
+
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

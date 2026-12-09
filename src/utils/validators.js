@@ -255,6 +255,10 @@ const updateUserSchema = z.object({
     email: emailSchema
 });
 
+const articleReactionSchema = z.object({
+    reactionType: z.enum(['like', 'dislike', 'love', 'rocket', 'insightful', 'fire', 'mindblown'])
+});
+
 module.exports = {
     INPUT_LIMITS,
     EMAIL_REGEX,
@@ -275,5 +279,6 @@ module.exports = {
     resendVerificationSchema,
     contactSchema,
     commentSchema,
-    updateUserSchema
+    updateUserSchema,
+    articleReactionSchema
 };

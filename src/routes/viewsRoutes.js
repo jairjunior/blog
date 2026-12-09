@@ -14,6 +14,10 @@ const { verifyAccountLinkLimiter } = require('../middlewares/rateLimiters');
 router.get('/', viewsController.renderHomePage);
 router.get('/sobre', viewsController.renderAboutPage);
 router.get('/contato', viewsController.renderContactPage);
+router.get('/privacidade', viewsController.renderPrivacyPage);
+router.get('/termos', viewsController.renderTermsPage);
+router.get('/seguranca', viewsController.renderSecurityPage);
+router.get('/.well-known/security.txt', viewsController.renderSecurityTxt);
 
 router.get('/cadastrar', viewsController.renderRegisterPage);
 router.get('/login', viewsController.renderLoginPage);

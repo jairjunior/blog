@@ -5,7 +5,7 @@
  * and accessible focus management.
  */
 
-import { postJson, patchJson, deleteJson, getFriendlyErrorMessage } from './core/http.js';
+import { postJson, patchJson, putJson, deleteJson, getFriendlyErrorMessage } from './core/http.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
 import { createModalController } from './ui/modal.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
@@ -294,8 +294,319 @@ function initEditedBadgeTooltips() {
  * Page Initialization
  * ========================================================================== */
 
+/**
+ * Builds a clean, collision-free anchor slug from heading text for the
+ * Table of Contents (`id` attribute).
+ *
+ * @param {string} rawText - Heading text content.
+ * @param {Set<string>} usedIds - Already allocated heading IDs.
+ * @param {number} index - Fallback numeric suffix.
+ * @returns {string} Unique heading anchor ID.
+ */
+function buildUniqueHeadingId(rawText, usedIds, index) {
+    const base =
+        String(rawText || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '-')
+            .slice(0, 60) || `secao-${index + 1}`;
+
+    let candidate = base;
+    let suffix = 2;
+    while (usedIds.has(candidate)) {
+        candidate = `${base}-${suffix}`;
+        suffix += 1;
+    }
+    usedIds.add(candidate);
+    return candidate;
+}
+
+/**
+ * Generates the dynamic Table of Contents from `.article-body h2, h3` headings
+ * and attaches an `IntersectionObserver` scrollspy highlighting the section
+ * currently in view. Stays hidden when the article has fewer than 2 headings.
+ */
+function initArticleToc() {
+    const articleBody = document.querySelector('.article-body');
+    const tocContainer = document.getElementById('articleToc');
+    const tocList = document.getElementById('articleTocList');
+    if (!articleBody || !tocContainer || !tocList) return;
+
+    const headings = Array.from(articleBody.querySelectorAll('h2, h3')).filter(
+        (el) => el.textContent && el.textContent.trim().length > 0
+    );
+
+    if (headings.length < 2) {
+        tocContainer.classList.add('hidden');
+        return;
+    }
+
+    const usedIds = new Set();
+    const linkById = new Map();
+    const fragment = document.createDocumentFragment();
+
+    headings.forEach((heading, index) => {
+        if (!heading.id) {
+            heading.id = buildUniqueHeadingId(heading.textContent, usedIds, index);
+        } else {
+            usedIds.add(heading.id);
+        }
+
+        const item = document.createElement('li');
+        item.className = `article-toc-item article-toc-item--${heading.tagName.toLowerCase()}`;
+
+        const link = document.createElement('a');
+        link.className = 'article-toc-link';
+        link.href = `#${heading.id}`;
+        link.textContent = heading.textContent.trim();
+
+        item.appendChild(link);
+        fragment.appendChild(item);
+        linkById.set(heading.id, link);
+    });
+
+    tocList.textContent = '';
+    tocList.appendChild(fragment);
+    tocContainer.classList.remove('hidden');
+
+    // Collapse TOC by default on narrow viewports so reading starts immediately
+    const tocDetails = tocContainer.querySelector('.article-toc-details');
+    if (tocDetails && window.matchMedia('(max-width: 1179px)').matches) {
+        tocDetails.open = false;
+    }
+
+    const setActiveHeading = (activeId) => {
+        linkById.forEach((linkEl, id) => {
+            const isMatch = id === activeId;
+            linkEl.classList.toggle('is-active', isMatch);
+            if (isMatch) {
+                linkEl.setAttribute('aria-current', 'location');
+            } else {
+                linkEl.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    setActiveHeading(headings[0].id);
+
+    if (typeof window.IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                if (visible.length > 0) {
+                    setActiveHeading(visible[0].target.id);
+                }
+            },
+            { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+        );
+
+        headings.forEach((heading) => observer.observe(heading));
+    }
+}
+
+/**
+ * Renders a safe inline prompt with an internal navigation link when a guest
+ * or unverified user attempts to save or react to an article (zero `innerHTML`).
+ *
+ * @param {HTMLElement} targetEl - Feedback paragraph element.
+ * @param {string} authState - `'guest'` or `'unverified'`.
+ * @param {string} loginUrl - Safe relative login URL with `redirectTo`.
+ * @param {string} actionLabel - PT-BR verb phrase (e.g., `'salvar artigos'`).
+ */
+function renderAuthActionPrompt(targetEl, authState, loginUrl, actionLabel) {
+    targetEl.textContent = '';
+    targetEl.classList.remove('is-success');
+    targetEl.classList.add('is-error');
+
+    const link = document.createElement('a');
+    if (authState === 'unverified') {
+        link.href = '/informacoes-para-verificar-conta';
+        link.textContent = 'verifique seu e-mail';
+        targetEl.append('Confirme sua conta (', link, `) para ${actionLabel}.`);
+    } else {
+        link.href = loginUrl || '/login';
+        link.textContent = 'Faça login';
+        targetEl.append(link, ` para ${actionLabel}.`);
+    }
+}
+
+/**
+ * Initializes the top Save Article bookmark button (`PUT` / `DELETE /api/articles/:cat/:slug/save`).
+ */
+function initArticleSaveButton() {
+    const articleEl = document.querySelector('.single-article');
+    const saveBtn = document.getElementById('saveArticleBtn');
+    const feedbackEl = document.getElementById('articleSaveFeedback');
+    if (!articleEl || !saveBtn || !feedbackEl) return;
+
+    const categorySlug = articleEl.dataset.categorySlug;
+    const articleSlug = articleEl.dataset.articleSlug;
+    const authState = articleEl.dataset.authState || 'guest';
+    const loginUrl = articleEl.dataset.loginUrl || '/login';
+
+    let isSubmitting = false;
+
+    saveBtn.addEventListener('click', async () => {
+        if (isSubmitting) return;
+
+        if (authState !== 'verified') {
+            renderAuthActionPrompt(feedbackEl, authState, loginUrl, 'salvar este artigo');
+            return;
+        }
+
+        const currentlySaved = saveBtn.dataset.saved === 'true';
+        const endpoint = `/api/articles/${encodeURIComponent(categorySlug)}/${encodeURIComponent(articleSlug)}/save`;
+
+        isSubmitting = true;
+        saveBtn.disabled = true;
+        feedbackEl.textContent = '';
+        feedbackEl.classList.remove('is-error', 'is-success');
+
+        try {
+            const { ok, data } = currentlySaved
+                ? await deleteJson(endpoint)
+                : await putJson(endpoint);
+
+            if (!ok) {
+                feedbackEl.classList.add('is-error');
+                feedbackEl.textContent =
+                    data.messagePt || 'Não foi possível atualizar seus artigos salvos.';
+                return;
+            }
+
+            const nextSaved = Boolean(data.saved);
+            saveBtn.dataset.saved = nextSaved ? 'true' : 'false';
+            saveBtn.setAttribute('aria-pressed', nextSaved ? 'true' : 'false');
+            saveBtn.setAttribute(
+                'aria-label',
+                nextSaved ? 'Remover artigo dos salvos' : 'Salvar artigo para ler depois'
+            );
+            saveBtn.title = nextSaved ? 'Artigo salvo' : 'Salvar artigo';
+            saveBtn.classList.toggle('is-saved', nextSaved);
+
+            const svg = saveBtn.querySelector('svg');
+            if (svg) svg.setAttribute('fill', nextSaved ? 'currentColor' : 'none');
+
+            const labelEl = saveBtn.querySelector('.article-save-label');
+            if (labelEl) labelEl.textContent = nextSaved ? 'Salvo' : 'Salvar';
+
+            feedbackEl.classList.add('is-success');
+            feedbackEl.textContent = nextSaved
+                ? 'Artigo salvo na sua lista.'
+                : 'Artigo removido dos seus salvos.';
+        } catch (error) {
+            feedbackEl.classList.add('is-error');
+            feedbackEl.textContent = getFriendlyErrorMessage(
+                error,
+                'Erro de conexão ao salvar o artigo. Tente novamente.'
+            );
+        } finally {
+            isSubmitting = false;
+            saveBtn.disabled = false;
+        }
+    });
+}
+
+/**
+ * Initializes the highlighted 7-reaction bar at the bottom of the article
+ * (`PUT /api/articles/:cat/:slug/reaction`).
+ */
+function initArticleReactions() {
+    const articleEl = document.querySelector('.single-article');
+    const reactionsBar = document.getElementById('articleReactionsBar');
+    const feedbackEl = document.getElementById('articleReactionsFeedback');
+    const totalEl = document.getElementById('articleTotalReactions');
+    const totalLabelEl = document.getElementById('articleTotalReactionsLabel');
+    if (!articleEl || !reactionsBar || !feedbackEl) return;
+
+    const categorySlug = articleEl.dataset.categorySlug;
+    const articleSlug = articleEl.dataset.articleSlug;
+    const authState = articleEl.dataset.authState || 'guest';
+    const loginUrl = articleEl.dataset.loginUrl || '/login';
+
+    const reactionButtons = Array.from(reactionsBar.querySelectorAll('.reaction-pill'));
+    let isSubmitting = false;
+
+    reactionsBar.addEventListener('click', async (event) => {
+        const btn = event.target.closest('.reaction-pill');
+        if (!btn || isSubmitting) return;
+
+        if (authState !== 'verified') {
+            renderAuthActionPrompt(feedbackEl, authState, loginUrl, 'reagir a este artigo');
+            return;
+        }
+
+        const reactionType = btn.dataset.reactionType;
+        if (!reactionType) return;
+
+        const endpoint = `/api/articles/${encodeURIComponent(categorySlug)}/${encodeURIComponent(articleSlug)}/reaction`;
+        isSubmitting = true;
+        reactionButtons.forEach((b) => {
+            b.disabled = true;
+        });
+        feedbackEl.textContent = '';
+        feedbackEl.classList.remove('is-error', 'is-success');
+
+        try {
+            const { ok, data } = await putJson(endpoint, { reactionType });
+            if (!ok) {
+                feedbackEl.classList.add('is-error');
+                feedbackEl.textContent = data.messagePt || 'Não foi possível registrar sua reação.';
+                return;
+            }
+
+            const counts = data.counts || {};
+            const activeType = data.userReaction || null;
+
+            reactionButtons.forEach((pill) => {
+                const type = pill.dataset.reactionType;
+                const nextCount = typeof counts[type] === 'number' ? counts[type] : 0;
+                const isActive = type === activeType;
+
+                pill.classList.toggle('is-active', isActive);
+                pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+                const countEl = pill.querySelector('.reaction-count');
+                if (countEl) countEl.textContent = String(nextCount);
+
+                const labelText = pill.querySelector('.reaction-label')?.textContent || type;
+                pill.setAttribute('aria-label', `${labelText} (${nextCount})`);
+            });
+
+            const total = typeof data.totalReactions === 'number' ? data.totalReactions : 0;
+            if (totalEl) totalEl.textContent = String(total);
+            if (totalLabelEl) totalLabelEl.textContent = total === 1 ? 'reação' : 'reações';
+
+            feedbackEl.classList.add('is-success');
+            feedbackEl.textContent =
+                data.action === 'removed'
+                    ? 'Sua reação foi removida.'
+                    : 'Reação registrada! Obrigado pelo feedback.';
+        } catch (error) {
+            feedbackEl.classList.add('is-error');
+            feedbackEl.textContent = getFriendlyErrorMessage(
+                error,
+                'Erro de conexão ao registrar reação. Tente novamente.'
+            );
+        } finally {
+            isSubmitting = false;
+            reactionButtons.forEach((b) => {
+                b.disabled = false;
+            });
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     formatLocalCommentDates();
+    initArticleToc();
+    initArticleSaveButton();
+    initArticleReactions();
     initEditedBadgeTooltips();
 
     const commentForm = document.getElementById('commentForm');
@@ -400,6 +711,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1000);
     };
 
+    /**
+     * Immediately removes the comment composer from the DOM when the user
+     * reaches the per-article comment limit and styles the persistent notice
+     * in the centered warning theme.
+     *
+     * @param {string} [messageText] - PT-BR warning message to display.
+     */
+    const applyCommentLimitReachedUI = (
+        messageText = 'Você atingiu o limite máximo de 3 comentários neste artigo.'
+    ) => {
+        isCommentLimitReached = true;
+        if (commentForm) {
+            commentForm.dataset.limitReached = 'true';
+            const composerEl = commentForm.querySelector('.comment-composer');
+            if (composerEl) composerEl.remove();
+        }
+        if (commentFeedbackMessage) {
+            commentFeedbackMessage.classList.remove('fade-out', 'error-message');
+            commentFeedbackMessage.classList.add('comment-feedback-warning');
+            commentFeedbackMessage.setAttribute('role', 'status');
+            commentFeedbackMessage.textContent = `⚠️ ${messageText}`;
+        }
+    };
+
     /* ======================================================================
      * Primary Comment Form Submission
      * ====================================================================== */
@@ -454,11 +789,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         startCommentCountdown(Number(data.remainingSeconds));
                     } else if (data.code === 'COMMENT_LIMIT_REACHED') {
                         keepButtonLocked = true;
-                        isCommentLimitReached = true;
-                        commentSubmitBtn.disabled = true;
-                        commentTextArea.disabled = true;
-                        if (emojiPickerBtn) emojiPickerBtn.disabled = true;
-                        commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Você atingiu o limite máximo de 3 comentários neste artigo.'}`;
+                        applyCommentLimitReachedUI(
+                            data.messagePt ||
+                                'Você atingiu o limite máximo de 3 comentários neste artigo.'
+                        );
                     } else {
                         commentFeedbackMessage.textContent = `⚠️ ${data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'}`;
                     }
@@ -526,6 +860,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     savedCommentDraft = '';
                     reauthModalController?.close();
                     location.reload();
+                } else if (
+                    retryResult.status === 429 &&
+                    retryResult.data.code === 'COMMENT_LIMIT_REACHED'
+                ) {
+                    applyCommentLimitReachedUI(
+                        retryResult.data.messagePt ||
+                            'Você atingiu o limite máximo de 3 comentários neste artigo.'
+                    );
+                    reauthModalController?.close();
                 } else {
                     if (commentFeedbackMessage) {
                         commentFeedbackMessage.textContent = `⚠️ ${retryResult.data.messagePt || 'Login realizado, mas houve erro ao postar o comentário.'}`;

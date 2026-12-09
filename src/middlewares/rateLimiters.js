@@ -258,6 +258,22 @@ const commentLimiter = createRateLimiter({
     }
 });
 
+/**
+ * Article engagement (reactions & bookmarks) anti-flood guard: max 60 requests
+ * per IP every 15 minutes.
+ */
+const articleEngagementLimiter = createRateLimiter({
+    windowMs: 15 * MINUTE_MS,
+    limit: 60,
+    event: 'ARTICLES_BLOCK_ENGAGEMENT_RATE_LIMIT',
+    message: {
+        success: false,
+        messageEn: 'Too many interaction requests. Please wait a moment before trying again.',
+        messagePt:
+            'Muitas interações em pouco tempo. Aguarde um instante antes de tentar novamente.'
+    }
+});
+
 module.exports = {
     createRateLimiter,
     getSafeEmailFromBody,
@@ -270,5 +286,6 @@ module.exports = {
     verificationEmailLimiter,
     verifyAccountLinkLimiter,
     contactLimiter,
-    commentLimiter
+    commentLimiter,
+    articleEngagementLimiter
 };

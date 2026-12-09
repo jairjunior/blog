@@ -101,6 +101,20 @@ export async function patchJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIME
 }
 
 /**
+ * Sends a JSON PUT request with an AbortController timeout without throwing on
+ * HTTP error status codes.
+ *
+ * @param {string} url - Relative API endpoint or URL.
+ * @param {Record<string, unknown>} [payload] - Optional JSON payload.
+ * @param {object} [options] - Optional request settings.
+ * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function putJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'PUT', payload, timeoutMs });
+}
+
+/**
  * Sends a JSON DELETE request with an AbortController timeout without throwing
  * on HTTP error status codes.
  *
