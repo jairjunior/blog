@@ -14,6 +14,8 @@ const request = require('supertest');
 
 const { createApp } = require('../../app');
 const databasePool = require('../../src/config/database');
+const articleModel = require('../../src/models/articleModel');
+const categoryModel = require('../../src/models/categoryModel');
 
 const app = createApp();
 
@@ -68,6 +70,26 @@ describe('Integration: HTTP Edge Pipeline, Helmet, CSRF & Error Contracts', () =
             assert.match(res.headers['content-type'], /text\/html/);
             assert.ok(res.text.includes('HTTP 404'));
             assert.equal(res.text.includes('<!--'), false);
+        });
+
+        it('renders custom SSR 404 pages for invalid/missing categories and articles without mutating frozen payloads', async (t) => {
+            t.mock.method(categoryModel, 'getCategoryBySlug', async () => null);
+            t.mock.method(articleModel, 'getArticleBySlugs', async () => null);
+
+            const invalidArticleSlugRes = await request(app).get('/artigos/INVALID_CAT/bad_slug!');
+            assert.equal(invalidArticleSlugRes.status, 404);
+            assert.match(invalidArticleSlugRes.headers['content-type'], /text\/html/);
+            assert.ok(invalidArticleSlugRes.text.includes('404: Artigo Perdido no Espaço!'));
+
+            const missingArticleRes = await request(app).get(
+                '/artigos/inteligencia-artificial/artigo-inexistente'
+            );
+            assert.equal(missingArticleRes.status, 404);
+            assert.ok(missingArticleRes.text.includes('404: Artigo Perdido no Espaço!'));
+
+            const missingCategoryRes = await request(app).get('/artigos/categoria-inexistente');
+            assert.equal(missingCategoryRes.status, 404);
+            assert.ok(missingCategoryRes.text.includes('404: Categoria Fora de Órbita!'));
         });
 
         it('maps malformed JSON bodies to HTTP 400 JSON instead of HTTP 500', async () => {

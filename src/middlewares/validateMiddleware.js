@@ -35,7 +35,7 @@ function validateArticleSlugsParam({ mode = 'json' } = {}) {
 
         if (!parsedCategory.success || !parsedArticle.success) {
             if (mode === 'ssr') {
-                return res.status(404).render('error', ARTICLE_NOT_FOUND_SSR);
+                return res.status(404).render('error', { ...ARTICLE_NOT_FOUND_SSR });
             }
             return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
         }

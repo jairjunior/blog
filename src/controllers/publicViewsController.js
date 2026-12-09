@@ -79,14 +79,14 @@ async function renderArticlesPage(req, res) {
 async function renderCategoryPage(req, res) {
     const parsedSlug = slugSchema.safeParse(req.params.categorySlug);
     if (!parsedSlug.success) {
-        return res.status(404).render('error', CATEGORY_NOT_FOUND_SSR);
+        return res.status(404).render('error', { ...CATEGORY_NOT_FOUND_SSR });
     }
 
     try {
         const categorySlug = parsedSlug.data;
         const category = await categoryModel.getCategoryBySlug(categorySlug);
         if (!category) {
-            return res.status(404).render('error', CATEGORY_NOT_FOUND_SSR);
+            return res.status(404).render('error', { ...CATEGORY_NOT_FOUND_SSR });
         }
 
         const articles = await articleModel.getArticlesByCategory(categorySlug);
@@ -112,7 +112,7 @@ async function renderArticleBySlugs(req, res) {
     try {
         const article = await articleModel.getArticleBySlugs(categorySlug, articleSlug);
         if (!article) {
-            return res.status(404).render('error', ARTICLE_NOT_FOUND_SSR);
+            return res.status(404).render('error', { ...ARTICLE_NOT_FOUND_SSR });
         }
 
         const currentUser = res.locals.currentUser;
