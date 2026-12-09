@@ -5,17 +5,13 @@
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import { isValidEmail } from './core/validators.js';
 import {
     setButtonLoading,
     restoreButton,
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
+import { bindInputReset, validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const forgotForm = document.getElementById('forgotForm');
@@ -27,39 +23,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let isSubmitting = false;
 
-    // Clear custom validity and status banner when editing email
-    emailInput.addEventListener('input', () => {
-        emailInput.setCustomValidity('');
-        clearFeedbackState(feedbackMessage);
-    });
+    bindInputReset([emailInput], feedbackMessage);
 
     forgotForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (isSubmitting) return;
 
         clearFeedbackState(feedbackMessage);
-
-        const normalizedEmail = emailInput.value.trim();
-        emailInput.value = normalizedEmail;
+        emailInput.value = emailInput.value.trim();
 
         if (!forgotForm.checkValidity()) {
             forgotForm.reportValidity();
             return;
         }
 
-        if (!isValidEmail(normalizedEmail)) {
-            emailInput.setCustomValidity(
-                'Por favor, insira um e-mail válido (ex: nome@dominio.com).'
-            );
-            emailInput.reportValidity();
-            return;
-        }
-
-        emailInput.setCustomValidity('');
-
-        const companyFax = forgotForm.elements.companyFax
-            ? forgotForm.elements.companyFax.value
-            : '';
+        if (!validateEmailField(emailInput)) return;
 
         const originalBtnHtml = setButtonLoading(submitBtn, 'Enviando...');
         isSubmitting = true;
@@ -67,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const responseData = await postJsonSafe(
                 '/api/auth/forgot-password',
-                { email: normalizedEmail, companyFax },
+                { email: emailInput.value, companyFax: getHoneypotValue(forgotForm) },
                 { defaultErrorMessage: 'Não foi possível processar a solicitação.' }
             );
 
@@ -80,8 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             emailInput.value = '';
         } catch (error) {
             console.error('Error requesting password reset:', error);
-            const friendlyMessage = getFriendlyErrorMessage(error);
-            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
+            setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));
         } finally {
             isSubmitting = false;
             restoreButton(submitBtn, originalBtnHtml);

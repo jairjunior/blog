@@ -1,0 +1,15 @@
+<%# ==========================================================================
+  PARTIAL: Reusable SVG Sprite Icon
+  Renders an accessible decorative SVG icon backed by /img/icons.svg#icon-<name>.
+  Supports custom className, explicit dimensions (size or width/height),
+  fill, and strokeWidth while inheriting currentColor.
+  ========================================================================== -%>
+<%
+    const safeClass = (typeof className !== 'undefined' && className) ? className : '';
+    const safeSize = (typeof size !== 'undefined' && size) ? size : null;
+    const safeWidth = (typeof width !== 'undefined' && width) ? width : safeSize;
+    const safeHeight = (typeof height !== 'undefined' && height) ? height : safeSize;
+    const safeFill = (typeof fill !== 'undefined' && fill) ? fill : 'none';
+    const safeStrokeWidth = (typeof strokeWidth !== 'undefined' && strokeWidth) ? strokeWidth : '2';
+-%>
+<svg<% if (safeClass) { %> class="<%= safeClass %>"<% } %><% if (safeWidth) { %> width="<%= safeWidth %>"<% } %><% if (safeHeight) { %> height="<%= safeHeight %>"<% } %> viewBox="0 0 24 24" fill="<%= safeFill %>" stroke="currentColor" stroke-width="<%= safeStrokeWidth %>" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="/img/icons.svg#icon-<%= name %>"></use></svg>

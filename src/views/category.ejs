@@ -18,38 +18,16 @@
 <body>
 
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/artigos', user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/header') %>
 
     <%# Main Content %>
     <main class="container main-content">
-
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item">
-                    <a href="/">Início</a>
-                </li>
-
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-
-                <% if (safeCategoryName === 'Artigos') { %>
-                    <li class="breadcrumb-item active" aria-current="page">
-                        <%= safeCategoryName %>
-                    </li>
-                <% } else { %>
-                    <li class="breadcrumb-item">
-                        <a href="/artigos">Artigos</a>
-                    </li>
-
-                    <li class="breadcrumb-separator" aria-hidden="true">/</li>
-
-                    <li class="breadcrumb-item active" aria-current="page">
-                        <%= safeCategoryName %>
-                    </li>
-                <% } %>
-            </ol>
-        </nav>
+        <%
+            const breadcrumbItems = safeCategoryName === 'Artigos'
+                ? [{ label: 'Início', href: '/' }, { label: safeCategoryName }]
+                : [{ label: 'Início', href: '/' }, { label: 'Artigos', href: '/artigos' }, { label: safeCategoryName }];
+        %>
+        <%- include('partials/breadcrumb', { items: breadcrumbItems }) %>
 
         <%# Category Articles Section %>
         <section class="articles-section">

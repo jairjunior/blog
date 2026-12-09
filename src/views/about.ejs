@@ -15,25 +15,15 @@
 <body>
 
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/sobre', user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/header') %>
 
     <main class="about-container">
-
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item">
-                    <a href="/">Início</a>
-                </li>
-
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-
-                <li class="breadcrumb-item active" aria-current="page">
-                    Sobre o Site
-                </li>
-            </ol>
-        </nav>
+        <%- include('partials/breadcrumb', {
+            items: [
+                { label: 'Início', href: '/' },
+                { label: 'Sobre o Site' }
+            ]
+        }) %>
 
         <%# Page Intro Header %>
         <header class="about-header">

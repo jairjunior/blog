@@ -5,17 +5,11 @@
  */
 
 import { startRedirectCountdown } from './ui/countdown.js';
-import { isSafeInternalRedirect } from './core/validators.js';
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const countdownNumber = document.getElementById('countdownNumber');
     const homeLink = document.getElementById('homeLink');
-    const rawTarget = homeLink ? homeLink.getAttribute('href') : '/';
-    const redirectPath = isSafeInternalRedirect(rawTarget) ? rawTarget : '/';
+    const redirectPath = homeLink ? homeLink.getAttribute('href') || '/' : '/';
 
     launchCelebrationConfetti();
     startRedirectCountdown({

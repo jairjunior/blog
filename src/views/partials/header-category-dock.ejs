@@ -1,0 +1,56 @@
+<%# ==========================================================================
+  PARTIAL: Header Retractable Category Dock
+  Hidden beneath header-top-bar; exposes a sinusoidal mobile pull tab and is
+  toggled by the "Artigos" nav button on desktop viewports.
+  ========================================================================== -%>
+        <div class="category-dock" id="categoryDock" data-drawer-inert-target>
+            <nav class="category-navbar" id="categoryNavbar" aria-label="Categorias do site">
+                <div class="container category-navbar-content" id="categoryNavbarContent">
+                    <ul class="category-navbar-list">
+                        <li class="category-all-item">
+                            <a href="/artigos" class="category-all-link">
+                                <span>Todos os artigos</span>
+                                <%- include('icon', { name: 'arrow-right', className: 'category-all-arrow', size: 16, strokeWidth: '2.2' }) %>
+                            </a>
+                        </li>
+                        <% headerCategories.forEach((cat) => { %>
+                            <li><a href="/artigos/<%= cat.slug %>"><%= cat.name %></a></li>
+                        <% }) %>
+                    </ul>
+                </div>
+
+                <%# Sinusoidal tab attached to bottom edge (mobile < 1032px only) %>
+                <div class="category-tab-wrapper">
+                    <button
+                        type="button"
+                        id="categoryToggleBtn"
+                        class="category-tab-btn"
+                        aria-expanded="false"
+                        aria-controls="categoryNavbar"
+                        aria-label="Abrir menu de categorias"
+                        title="Abrir menu de categorias"
+                    >
+                        <%# Smooth sinusoidal SVG background (uses currentColor to respond automatically to theme tokens) %>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="category-tab-bg"
+                            width="220"
+                            height="40"
+                            viewBox="0 0 220 60"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path
+                                d="M 0 0 L 220 0 C 174 0, 154 50, 110 50 C 66 50, 46 0, 0 0 Z"
+                                fill="currentColor"
+                            />
+                        </svg>
+
+                        <%# Vertical oscillating double chevron (rotates 180deg on open) %>
+                        <span class="category-tab-oscillator" aria-hidden="true">
+                            <%- include('icon', { name: 'chevrons-down', className: 'category-tab-chevron', size: 20, strokeWidth: '3' }) %>
+                        </span>
+                    </button>
+                </div>
+            </nav>
+        </div>

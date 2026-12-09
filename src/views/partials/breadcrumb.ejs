@@ -1,0 +1,21 @@
+<%# ==========================================================================
+  PARTIAL: Accessible Navigation Breadcrumb
+  Renders a standardized trail from an array of `{ label, href? }` items.
+  The final item (or any item without `href`) is marked `aria-current="page"`.
+  ========================================================================== -%>
+<% const trail = (typeof items !== 'undefined' && Array.isArray(items)) ? items : []; %>
+<% if (trail.length > 0) { %>
+        <nav class="breadcrumb" aria-label="breadcrumb">
+            <ol class="breadcrumb-list">
+                <% trail.forEach((item, index) => { %>
+                    <% const isLast = index === trail.length - 1; %>
+                    <li class="breadcrumb-separator" aria-hidden="true">/</li>
+                    <% if (isLast || !item.href) { %>
+                        <li class="breadcrumb-item active" aria-current="page"><%= item.label %></li>
+                    <% } else { %>
+                        <li class="breadcrumb-item"><a href="<%= item.href %>"><%= item.label %></a></li>
+                    <% } %>
+                <% }); %>
+            </ol>
+        </nav>
+<% } %>

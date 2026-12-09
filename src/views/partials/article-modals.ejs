@@ -1,0 +1,79 @@
+<%# ==========================================================================
+  PARTIAL: Article Page Modals (Reauthentication & Comment Deletion)
+  Renders #reauthModal (triggered on HTTP 401 while commenting) and
+  #deleteCommentModal (accessible confirmation dialog for comment deletion).
+  ========================================================================== -%>
+    <%# Quick Reauthentication Modal (triggered on HTTP 401 while commenting) %>
+    <div id="reauthModal" class="reauth-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reauthModalTitle">
+        <div class="reauth-modal-card">
+            <button
+                type="button"
+                id="reauthCloseBtn"
+                class="modal-close-btn"
+                aria-label="Fechar janela de login"
+                title="Fechar"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <h3 id="reauthModalTitle" class="reauth-modal-title">Sua sessão expirou</h3>
+            <p class="reauth-modal-info">Efetue o login novamente para enviar seu comentário sem perdê-lo.</p>
+            <form id="reauthModalForm" novalidate>
+                <label for="modalEmail" class="sr-only">E-mail:</label>
+                <input type="email" id="modalEmail" class="reauth-modal-input" name="email" autocomplete="email" maxlength="254" placeholder="seu.email@exemplo.com" required>
+
+                <label for="modalPassword" class="sr-only">Senha:</label>
+                <div class="password-wrapper reauth-password-wrapper">
+                    <input type="password" id="modalPassword" class="reauth-modal-input" name="password" autocomplete="current-password" maxlength="128" placeholder="Senha" required>
+                    <button
+                        type="button"
+                        class="btn-toggle-password"
+                        aria-label="Visualizar senha"
+                        title="Visualizar senha"
+                        aria-pressed="false"
+                    >
+                        <%- include('icon', { name: 'eye-off', size: 20, fill: 'currentColor' }) %>
+                    </button>
+                </div>
+
+                <p id="modalLoginFeedbackMessage" class="error-message" role="alert"></p>
+
+                <button type="submit" class="reauth-modal-btn">Efetuar Login e Postar Comentário</button>
+            </form>
+        </div>
+    </div>
+
+    <%# Accessible Comment Deletion Confirmation Modal %>
+    <div
+        id="deleteCommentModal"
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="deleteCommentModalTitle"
+        aria-describedby="deleteCommentModalDesc"
+    >
+        <div class="confirm-modal-card">
+            <button
+                type="button"
+                id="deleteCommentCloseBtn"
+                class="modal-close-btn"
+                aria-label="Fechar janela de confirmação"
+                title="Fechar"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <h3 id="deleteCommentModalTitle" class="confirm-modal-title">Excluir comentário</h3>
+            <p id="deleteCommentModalDesc" class="confirm-modal-desc">
+                Tem certeza de que deseja excluir este comentário? Essa ação é permanente e não poderá ser desfeita.
+            </p>
+            <p id="deleteCommentFeedback" class="error-message confirm-modal-feedback" role="alert"></p>
+            <div class="confirm-modal-actions">
+                <button type="button" id="deleteCommentCancelBtn" class="btn-modal-cancel">
+                    Cancelar
+                </button>
+                <button type="button" id="deleteCommentConfirmBtn" class="btn-modal-danger">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>

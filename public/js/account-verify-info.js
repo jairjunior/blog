@@ -1,10 +1,11 @@
 /**
  * @fileoverview Account verification instructions and resend controller.
  * Manages verification email resend requests and applies a progressive cooldown
- * timer to prevent accidental double clicks and SMTP quota abuse.
+ * timer using the shared `createCountdown` utility.
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
+import { createCountdown } from './ui/countdown.js';
 import {
     setButtonLoading,
     restoreButton,
@@ -12,16 +13,8 @@ import {
     clearFeedbackState
 } from './ui/feedback.js';
 
-/* ==========================================================================
- * Configuration Constants
- * ========================================================================== */
-
 // Progressive cooldown backoff (in seconds) after each resend attempt
 const COOLDOWN_STEPS_SECONDS = [120, 180, 300];
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const resendBtn = document.getElementById('resendBtn');
@@ -37,14 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let resendAttempts = 0;
     let isSubmitting = false;
-    let activeCooldownTimer = null;
+    let activeCooldown = null;
 
-    /**
-     * Renders the resend button label with a styled numeric badge while keeping
-     * spaces around the number for screen readers.
-     *
-     * @param {number} seconds - Remaining cooldown seconds.
-     */
     const renderCooldownText = (seconds) => {
         const prefix = document.createTextNode('Aguarde ');
         const badge = document.createElement('span');
@@ -53,31 +40,19 @@ document.addEventListener('DOMContentLoaded', () => {
         resendBtn.replaceChildren(prefix, badge, suffix);
     };
 
-    /**
-     * Starts or resets the countdown timer that disables the resend button.
-     *
-     * @param {number} seconds - Cooldown duration in seconds.
-     */
     const startCooldown = (seconds) => {
-        if (activeCooldownTimer) {
-            clearInterval(activeCooldownTimer);
-        }
-
-        let remaining = seconds;
+        activeCooldown?.stop();
         resendBtn.disabled = true;
-        renderCooldownText(remaining);
 
-        activeCooldownTimer = setInterval(() => {
-            remaining -= 1;
-            if (remaining > 0) {
-                renderCooldownText(remaining);
-            } else {
-                clearInterval(activeCooldownTimer);
-                activeCooldownTimer = null;
+        activeCooldown = createCountdown({
+            initialSeconds: seconds,
+            onTick: renderCooldownText,
+            onComplete: () => {
+                activeCooldown = null;
                 resendBtn.disabled = false;
                 resendBtn.textContent = 'Reenviar e-mail de confirmação';
             }
-        }, 1000);
+        });
     };
 
     // Start an initial 60s cooldown only on the first visit after successful signup
@@ -126,8 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
             startCooldown(nextCooldown);
         } catch (error) {
             console.error('Error resending verification email:', error);
-            const friendlyMessage = getFriendlyErrorMessage(error);
-            setFeedbackState(feedbackMessage, 'error', friendlyMessage);
+            setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));
         } finally {
             isSubmitting = false;
             if (!resendSucceeded) {

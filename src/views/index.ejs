@@ -14,20 +14,11 @@
 <body>
 
     <%# Global Site Header %>
-    <%- include('partials/header', { currentUrl: typeof currentUrl !== 'undefined' ? currentUrl : '/', user: typeof user !== 'undefined' ? user : null }) %>
+    <%- include('partials/header') %>
 
     <%# Main Content %>
     <main class="container main-content">
-
-        <%# Navigation Breadcrumb %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
-            <ol class="breadcrumb-list">
-                <li class="breadcrumb-separator" aria-hidden="true">/</li>
-                <li class="breadcrumb-item active" aria-current="page">
-                    Início
-                </li>
-            </ol>
-        </nav>
+        <%- include('partials/breadcrumb', { items: [{ label: 'Início' }] }) %>
 
         <%# Latest Articles Section %>
         <section class="articles-section">

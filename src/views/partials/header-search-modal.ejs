@@ -1,0 +1,83 @@
+<%# ==========================================================================
+  PARTIAL: Global Search Modal (#searchModal)
+  Rendered outside <header> to prevent stacking-context clipping. Displays
+  the search input and a three-column discovery grid (trending, tags, categories).
+  ========================================================================== -%>
+    <div
+        class="search-modal-overlay"
+        id="searchModal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="searchModalTitle"
+        aria-hidden="true"
+    >
+        <div class="search-modal-container">
+            <button
+                type="button"
+                class="search-close-btn"
+                id="searchCloseBtn"
+                aria-label="Fechar janela de busca"
+                title="Fechar busca"
+            >&times;</button>
+
+            <h2 id="searchModalTitle" class="search-modal-title">Pesquisar em todo o site:</h2>
+            <form action="/artigos/busca" method="GET" class="search-modal-form" id="searchModalForm" role="search">
+                <label for="searchModalInput" class="sr-only">Digite o que deseja buscar no site</label>
+                <div class="search-input-wrapper">
+                    <input
+                        type="search"
+                        name="q"
+                        id="searchModalInput"
+                        class="search-modal-input"
+                        maxlength="120"
+                        placeholder="Digite um tema, tecnologia ou palavra-chave..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="search-submit-btn" aria-label="Realizar pesquisa">
+                        <span class="search-submit-text">Buscar</span>
+                        <%- include('icon', { name: 'search', className: 'search-submit-icon', strokeWidth: '2.5' }) %>
+                    </button>
+                </div>
+            </form>
+
+            <div class="search-columns-grid">
+                <div class="search-column">
+                    <h3 class="search-col-title">Mais Buscados</h3>
+                    <div class="search-pill-list">
+                        <% if (locals.trendingSearches && trendingSearches.length > 0) { %>
+                            <% trendingSearches.forEach((term) => { %>
+                                <a href="/artigos/busca?q=<%= encodeURIComponent(term) %>" class="search-pill"><%= term %></a>
+                            <% }) %>
+                        <% } else { %>
+                            <span class="search-empty-text">Nenhuma busca popular no momento.</span>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="search-column">
+                    <h3 class="search-col-title">Tags Populares</h3>
+                    <div class="search-pill-list">
+                        <% if (locals.popularTags && popularTags.length > 0) { %>
+                            <% popularTags.forEach((tag) => { %>
+                                <a href="/artigos/tag/<%= tag.slug %>" class="search-pill tag-pill">#<%= tag.name %></a>
+                            <% }) %>
+                        <% } else { %>
+                            <span class="search-empty-text">Em breve novas tags.</span>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="search-column">
+                    <h3 class="search-col-title">Categorias</h3>
+                    <ul class="search-category-list">
+                        <% headerCategories.forEach((cat) => { %>
+                            <li>
+                                <a href="/artigos/<%= cat.slug %>" class="search-category-link"><%= cat.name %></a>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>

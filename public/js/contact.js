@@ -5,20 +5,12 @@
  */
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
-import { isValidEmail } from './core/validators.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
+import { validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
 import { createModalController } from './ui/modal.js';
-
-/* ==========================================================================
- * Configuration Constants
- * ========================================================================== */
 
 // Extended timeout to accommodate outbound SMTP relay latency
 const CONTACT_TIMEOUT_MS = 20000;
-
-/* ==========================================================================
- * Page Initialization
- * ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactForm');
@@ -68,42 +60,23 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         if (isSubmitting) return;
 
-        const cleanName = nameInput.value.trim();
-        const cleanEmail = emailInput.value.trim();
-        const cleanSubject = subjectSelect.value.trim();
-        const cleanMessage = messageInput.value.trim();
-
-        nameInput.value = cleanName;
-        emailInput.value = cleanEmail;
-        messageInput.value = cleanMessage;
+        nameInput.value = nameInput.value.trim();
+        emailInput.value = emailInput.value.trim();
+        messageInput.value = messageInput.value.trim();
 
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
 
-        if (!isValidEmail(cleanEmail)) {
-            emailInput.setCustomValidity(
-                'Por favor, insira um e-mail válido no formato nome@dominio.com.'
-            );
-            emailInput.reportValidity();
-            return;
-        }
-
-        if (!cleanMessage) {
-            messageInput.setCustomValidity('Por favor, escreva uma mensagem antes de enviar.');
-            messageInput.reportValidity();
-            return;
-        }
-
-        const companyFax = form.elements.companyFax ? form.elements.companyFax.value : '';
+        if (!validateEmailField(emailInput)) return;
 
         const formData = {
-            name: cleanName,
-            email: cleanEmail,
-            subject: cleanSubject,
-            message: cleanMessage,
-            companyFax
+            name: nameInput.value,
+            email: emailInput.value,
+            subject: subjectSelect.value.trim(),
+            message: messageInput.value,
+            companyFax: getHoneypotValue(form)
         };
 
         const originalBtnHtml = setButtonLoading(submitButton, 'Enviando...');
@@ -124,21 +97,20 @@ document.addEventListener('DOMContentLoaded', () => {
             form.reset();
         } catch (error) {
             console.error('Error sending contact message:', error);
-            const friendlyMessage = getFriendlyErrorMessage(
-                error,
-                'Erro de conexão com o servidor. Tente novamente mais tarde.'
+            showFeedbackModal(
+                modalController,
+                getFriendlyErrorMessage(
+                    error,
+                    'Erro de conexão com o servidor. Tente novamente mais tarde.'
+                ),
+                false
             );
-            showFeedbackModal(modalController, friendlyMessage, false);
         } finally {
             isSubmitting = false;
             restoreButton(submitButton, originalBtnHtml);
         }
     });
 });
-
-/* ==========================================================================
- * Feedback Modal Rendering
- * ========================================================================== */
 
 /**
  * Updates the contact feedback modal icon, title, color modifiers, and message
