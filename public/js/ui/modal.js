@@ -134,22 +134,32 @@ export function createModalController({
             onClose();
         }
 
-        modalEl.classList.remove(openClass);
-        modalEl.setAttribute('aria-hidden', 'true');
-        modalEl.inert = true;
-
+        // Unlock background landmarks first so focus can move cleanly outside the modal
+        // before applying `inert` / `aria-hidden="true"` (prevents Chrome WAI-ARIA warning).
         setPageBackgroundInert(false, {
             backgroundElements:
                 typeof getBackgroundElements === 'function' ? getBackgroundElements() : undefined
         });
 
         if (restoreFocus) {
-            const targetReturnFocus = lastTriggerEl || resolveElement(returnFocusEl);
-            if (targetReturnFocus) {
+            const targetReturnFocus = resolveElement(returnFocusEl) || lastTriggerEl;
+            if (targetReturnFocus && typeof targetReturnFocus.focus === 'function') {
                 targetReturnFocus.focus();
             }
             lastTriggerEl = null;
         }
+
+        // Guarantee no descendant inside `modalEl` retains focus before hiding from AT
+        if (
+            document.activeElement instanceof HTMLElement &&
+            modalEl.contains(document.activeElement)
+        ) {
+            document.activeElement.blur();
+        }
+
+        modalEl.classList.remove(openClass);
+        modalEl.inert = true;
+        modalEl.setAttribute('aria-hidden', 'true');
     };
 
     // Close on backdrop click

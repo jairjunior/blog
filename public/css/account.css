@@ -183,6 +183,17 @@
     gap: 0.65rem;
 }
 
+/* Forward keyboard focus ring from the visually-hidden file input onto its visible label button */
+#avatarFileInput:focus-visible + label {
+    outline: var(--focus-ring-width) solid var(--accent-primary);
+    outline-offset: var(--focus-ring-offset);
+}
+
+#avatarFileInput:disabled + label {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
 .avatar-presets-block {
     margin-top: 0.25rem;
 }

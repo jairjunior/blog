@@ -39,7 +39,7 @@
 
     <%- include('partials/header') %>
 
-    <main class="container main-content account-page">
+    <main id="main-content" class="container main-content account-page">
         <%- include('partials/breadcrumb', {
             items: [
                 { label: 'Início', href: '/' },
@@ -163,7 +163,7 @@
                                         type="button"
                                         class="avatar-preset-btn<%= preset.isSelected ? ' is-selected' : '' %><%= preset.isLocked ? ' is-locked' : '' %>"
                                         data-preset-filename="<%= preset.filename %>"
-                                        <% if (preset.isLocked) { %>data-locked="true" disabled aria-disabled="true"<% } %>
+                                        <% if (preset.isLocked) { %>data-locked="true" disabled<% } %>
                                         aria-pressed="<%= preset.isSelected ? 'true' : 'false' %>"
                                         aria-label="<%= presetAriaLabel %>"
                                         title="<%= presetTitle %>"
@@ -505,7 +505,7 @@
                         Seus dados pessoais, avatar, salvos e reações foram removidos permanentemente e seus comentários publicados foram anonimizados conforme a LGPD.
                     </p>
                     <div id="deleteRedirectWrapper" class="countdown-wrapper">
-                        <p>Você será redirecionado para a página inicial em <span id="deleteCountdownNumber">4</span> segundos...</p>
+                        <p>Você será redirecionado para a página inicial em <span id="deleteCountdownNumber">4</span> segundos…</p>
                     </div>
                     <a href="/" class="btn-return-home account-delete-home-link">
                         <%- include('partials/icon', { name: 'home', size: 18 }) %>

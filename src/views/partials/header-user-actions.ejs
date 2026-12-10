@@ -37,7 +37,6 @@
                                 class="profile-toggle-btn"
                                 title="Menu do usuário"
                                 aria-label="Menu do usuário"
-                                aria-haspopup="menu"
                                 aria-expanded="false"
                                 aria-controls="profileDropdown"
                                 data-drawer-inert-target
@@ -51,13 +50,13 @@
                                 <% } %>
                             </button>
 
-                            <div id="profileDropdown" class="profile-dropdown" role="menu" aria-label="Opções da conta">
+                            <div id="profileDropdown" class="profile-dropdown" aria-label="Opções da conta">
                                 <div class="dropdown-header">
                                     <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
                                     <span class="dropdown-header-email"><%= safeUser.email %></span>
                                 </div>
-                                <div class="dropdown-divider" role="separator"></div>
-                                <a href="/conta/informacoes" class="dropdown-item" role="menuitem">
+                                <div class="dropdown-divider" aria-hidden="true"></div>
+                                <a href="/conta/informacoes" class="dropdown-item">
                                     <%- include('icon', { name: 'user', className: 'dropdown-icon' }) %>
                                     <span>Informações da conta</span>
                                 </a>
@@ -65,9 +64,8 @@
                                 <button
                                     type="button"
                                     class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
-                                    role="menuitem"
                                     data-account-drawer="saved"
-                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar seus artigos salvos"<% } %>
+                                    <% if (!isVerifiedUser) { %>disabled title="Confirme seu e-mail para acessar seus artigos salvos"<% } %>
                                 >
                                     <%- include('icon', { name: 'bookmark', className: 'dropdown-icon' }) %>
                                     <span>Artigos salvos</span>
@@ -76,9 +74,8 @@
                                 <button
                                     type="button"
                                     class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
-                                    role="menuitem"
                                     data-account-drawer="reactions"
-                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar suas reações"<% } %>
+                                    <% if (!isVerifiedUser) { %>disabled title="Confirme seu e-mail para acessar suas reações"<% } %>
                                 >
                                     <%- include('icon', { name: 'heart', className: 'dropdown-icon' }) %>
                                     <span>Minhas reações</span>
@@ -87,9 +84,8 @@
                                 <button
                                     type="button"
                                     class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
-                                    role="menuitem"
                                     data-account-drawer="comments"
-                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar seus comentários"<% } %>
+                                    <% if (!isVerifiedUser) { %>disabled title="Confirme seu e-mail para acessar seus comentários"<% } %>
                                 >
                                     <%- include('icon', { name: 'message-square', className: 'dropdown-icon' }) %>
                                     <span>Meus comentários</span>
@@ -101,9 +97,9 @@
                                     </p>
                                 <% } %>
 
-                                <div class="dropdown-divider" role="separator"></div>
-                                <form action="/api/auth/logout" method="POST" class="dropdown-logout-form" role="none">
-                                    <button type="submit" class="dropdown-item logout-item" role="menuitem">
+                                <div class="dropdown-divider" aria-hidden="true"></div>
+                                <form action="/api/auth/logout" method="POST" class="dropdown-logout-form">
+                                    <button type="submit" class="dropdown-item logout-item">
                                         <%- include('icon', { name: 'log-out', className: 'dropdown-icon' }) %>
                                         <span>Sair</span>
                                     </button>

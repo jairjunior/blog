@@ -89,7 +89,7 @@ describe('Integration: Reader Account Area (/conta/*), /api/account/* & /media/a
             assert.equal(unverifiedRes.status, 200);
             assert.ok(unverifiedRes.text.includes('Leitor(a)'));
             assert.ok(unverifiedRes.text.includes('Minhas reações'));
-            assert.ok(unverifiedRes.text.includes('disabled aria-disabled="true"'));
+            assert.ok(unverifiedRes.text.includes('disabled title="Confirme seu e-mail'));
             assert.ok(unverifiedRes.text.includes('id="deleteAccountModal"'));
 
             const adminRes = await request(app)

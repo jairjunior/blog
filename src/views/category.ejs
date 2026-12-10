@@ -21,7 +21,7 @@
     <%- include('partials/header') %>
 
     <%# Main Content %>
-    <main class="container main-content">
+    <main id="main-content" class="container main-content">
         <%
             const breadcrumbItems = safeCategoryName === 'Artigos'
                 ? [{ label: 'Início', href: '/' }, { label: safeCategoryName }]
@@ -31,7 +31,7 @@
 
         <%# Category Articles Section %>
         <section class="articles-section">
-            <h2><%= safeCategoryName === 'Artigos' ? 'Últimos Artigos' : safeCategoryName %></h2>
+            <h1><%= safeCategoryName === 'Artigos' ? 'Últimos Artigos' : safeCategoryName %></h1>
 
             <div class="articles-grid">
                 <% if (typeof articles !== 'undefined' && Array.isArray(articles) && articles.length > 0) { %>

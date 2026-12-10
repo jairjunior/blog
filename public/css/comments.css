@@ -30,7 +30,7 @@
 
 .comment-composer,
 .comment-edit-form {
-    border: 1px solid var(--border-default);
+    border: 1px solid var(--border-control);
     background-color: var(--surface-elevated);
     transition:
         border-color 0.2s ease,

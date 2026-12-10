@@ -18,7 +18,7 @@
 
     <main class="auth-main">
         <div class="auth-card card-hover-effect">
-            <h2 class="auth-title">Entrar</h2>
+            <h1 class="auth-title">Entrar</h1>
             <form id="loginForm" novalidate>
                 <input id="redirectTo" name="redirectTo" type="hidden" value="<%= typeof redirectTo !== 'undefined' && redirectTo ? redirectTo : '/' %>">
 
@@ -45,7 +45,7 @@
                     toggleId: 'togglePassword'
                 }) %>
 
-                <p id="feedbackMessage" class="feedback-message"></p>
+                <p id="feedbackMessage" class="feedback-message" role="status" aria-live="polite"></p>
 
                 <button type="submit" id="submitBtn" class="btn-submit">
                     <%- include('partials/icon', { name: 'log-in', size: 20, strokeWidth: '2.1' }) %>

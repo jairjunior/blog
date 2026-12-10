@@ -22,6 +22,7 @@
         opacity 0.3s ease,
         visibility 0.3s ease;
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .search-modal-overlay.is-open {
@@ -218,14 +219,14 @@
     font-size: 0.95rem;
     transition:
         color 0.15s ease,
-        padding-left 0.15s ease;
+        transform 0.15s ease;
     display: inline-block;
 }
 
 .search-category-link:hover,
 .search-category-link:focus-visible {
     color: var(--accent-primary);
-    padding-left: 6px;
+    transform: translateX(6px);
 }
 
 .search-empty-text {
