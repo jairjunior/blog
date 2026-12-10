@@ -26,6 +26,7 @@
             '/css/main.css',
             '/css/header.css',
             '/css/search-modal.css',
+            '/css/account-drawer.css',
             '/css/article.css',
             '/css/comments.css'
         ]
@@ -150,7 +151,21 @@
             <h2 class="author-section-title">Sobre o autor</h2>
             <div class="author-box">
                 <div class="author-avatar-wrapper">
-                    <img class="author-avatar" src="/img/profiles/<%= article.author_avatar %>" alt="Foto de perfil do autor <%= article.author_name %>">
+                    <%
+                        const authorAvatarSrc = (typeof resolveAvatarUrl === 'function')
+                            ? resolveAvatarUrl(article.author_avatar)
+                            : (article.author_avatar ? `/img/profiles/${article.author_avatar}` : null);
+                        const authorDisplayName = (typeof article.author_name === 'string' && article.author_name.trim())
+                            ? article.author_name.trim()
+                            : 'Autor';
+                    %>
+                    <% if (authorAvatarSrc) { %>
+                        <img class="author-avatar" src="<%= authorAvatarSrc %>" alt="Foto de perfil do autor <%= authorDisplayName %>">
+                    <% } else { %>
+                        <div class="author-avatar author-avatar-fallback" aria-hidden="true">
+                            <%= authorDisplayName.charAt(0).toUpperCase() %>
+                        </div>
+                    <% } %>
                 </div>
                 <div class="author-info">
                     <h3 class="author-name"><%= article.author_name %></h3>

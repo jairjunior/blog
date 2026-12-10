@@ -103,16 +103,36 @@
             <div class="comments-list">
                 <% if (safeComments.length > 0) { %>
                     <% safeComments.forEach((comment) => { %>
+                        <%
+                            const commentAvatarSrc = (typeof resolveAvatarUrl === 'function')
+                                ? resolveAvatarUrl(comment.avatar)
+                                : (comment.avatar ? `/img/profiles/${comment.avatar}` : null);
+                            const isRemovedCommentAuthor = comment.user_id === null;
+                            const commentAuthorName = (typeof comment.user_name === 'string' && comment.user_name.trim())
+                                ? comment.user_name.trim()
+                                : 'Usuário';
+                            const commentAvatarInitial = commentAuthorName.charAt(0).toUpperCase();
+                        %>
                         <article
                             class="comment-item"
                             data-comment-id="<%= comment.id %>"
                             data-raw-content="<%= comment.content %>"
                         >
-                            <img
-                                class="comment-avatar"
-                                src="/img/profiles/<%= comment.avatar || 'default-avatar.jpeg' %>"
-                                alt="Avatar do usuário <%= comment.author_name || comment.user_name %>"
-                            >
+                            <% if (commentAvatarSrc) { %>
+                                <img
+                                    class="comment-avatar"
+                                    src="<%= commentAvatarSrc %>"
+                                    alt="Avatar do usuário <%= commentAuthorName %>"
+                                >
+                            <% } else if (isRemovedCommentAuthor) { %>
+                                <div class="comment-avatar comment-avatar-fallback comment-avatar-removed" aria-hidden="true">
+                                    <%- include('icon', { name: 'user', size: 20 }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="comment-avatar comment-avatar-fallback" aria-hidden="true">
+                                    <%= commentAvatarInitial %>
+                                </div>
+                            <% } %>
                             <div class="comment-body">
                                 <header class="comment-header">
                                     <div class="comment-author-meta">

@@ -274,6 +274,38 @@ const articleEngagementLimiter = createRateLimiter({
     }
 });
 
+/**
+ * Reader account profile and avatar mutations: max 20 requests per IP every 15 minutes.
+ */
+const accountMutationLimiter = createRateLimiter({
+    windowMs: 15 * MINUTE_MS,
+    limit: 20,
+    event: 'ACCOUNT_BLOCK_RATE_LIMIT',
+    message: {
+        success: false,
+        messageEn: 'Too many account update attempts. Please wait a few minutes.',
+        messagePt: 'Muitas alterações de conta em pouco tempo. Aguarde alguns minutos.'
+    }
+});
+
+/**
+ * Sensitive account security actions (password change & account deletion):
+ * max 5 failed attempts per IP every 15 minutes (mitigates currentPassword brute force).
+ */
+const accountSecurityLimiter = createRateLimiter({
+    windowMs: 15 * MINUTE_MS,
+    limit: 5,
+    skipSuccessfulRequests: true,
+    event: 'ACCOUNT_BLOCK_SECURITY_RATE_LIMIT',
+    message: {
+        success: false,
+        messageEn:
+            'Too many failed security verification attempts. Please wait 15 minutes before trying again.',
+        messagePt:
+            'Muitas tentativas incorretas de confirmação de segurança. Aguarde 15 minutos antes de tentar novamente.'
+    }
+});
+
 module.exports = {
     createRateLimiter,
     getSafeEmailFromBody,
@@ -287,5 +319,7 @@ module.exports = {
     verifyAccountLinkLimiter,
     contactLimiter,
     commentLimiter,
-    articleEngagementLimiter
+    articleEngagementLimiter,
+    accountMutationLimiter,
+    accountSecurityLimiter
 };

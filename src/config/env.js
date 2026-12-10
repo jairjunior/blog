@@ -95,7 +95,8 @@ const envSchema = z
         LOG_LEVEL: z.enum(['error', 'warn', 'info', 'debug']).default('info'),
         LOG_FORMAT: z.enum(['pretty', 'json']).optional(),
 
-        COMMENT_BLOCKLIST_PATH: optionalTrimmedString
+        COMMENT_BLOCKLIST_PATH: optionalTrimmedString,
+        AVATARS_DIR: optionalTrimmedString
     })
     .superRefine((data, ctx) => {
         const isProd = data.NODE_ENV === 'production';
@@ -215,6 +216,9 @@ function loadEnvConfig(rawEnv = process.env) {
         }),
         comments: Object.freeze({
             blocklistPath: data.COMMENT_BLOCKLIST_PATH || 'config/comment-blocklist.txt'
+        }),
+        storage: Object.freeze({
+            avatarsDir: data.AVATARS_DIR || 'storage/avatars'
         })
     });
 }

@@ -1,0 +1,122 @@
+<%# ==========================================================================
+  PARTIAL: Left Slide-Over Reader Activity Drawer (#accountActivityDrawer)
+  Rendered outside <header> for verified authenticated users. Displays
+  paginated Saved Articles, My Reactions (with positive/all/emoji filters),
+  and My Comments (with inline delete confirmation) in a scrollable left drawer.
+  ========================================================================== -%>
+<% if (safeUser && safeUser.isVerified === true) { %>
+    <div
+        id="accountActivityDrawer"
+        class="account-drawer-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="accountDrawerTitle"
+    >
+        <aside class="account-drawer-panel">
+            <header class="account-drawer-header">
+                <div class="account-drawer-title-row">
+                    <h2 id="accountDrawerTitle" class="account-drawer-title">Artigos salvos</h2>
+                    <button
+                        type="button"
+                        id="accountDrawerCloseBtn"
+                        class="modal-close-btn account-drawer-close-btn"
+                        aria-label="Fechar painel de atividade"
+                        title="Fechar"
+                    >
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="account-drawer-tabs" role="tablist" aria-label="Atividades da conta">
+                    <button
+                        type="button"
+                        class="account-drawer-tab is-active"
+                        role="tab"
+                        aria-selected="true"
+                        data-drawer-tab="saved"
+                    >
+                        <%- include('icon', { name: 'bookmark', size: 15 }) %>
+                        <span>Salvos</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="account-drawer-tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-drawer-tab="reactions"
+                    >
+                        <%- include('icon', { name: 'heart', size: 15 }) %>
+                        <span>Reações</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="account-drawer-tab"
+                        role="tab"
+                        aria-selected="false"
+                        data-drawer-tab="comments"
+                    >
+                        <%- include('icon', { name: 'message-square', size: 15 }) %>
+                        <span>Comentários</span>
+                    </button>
+                </div>
+
+                <div
+                    id="accountDrawerReactionFilters"
+                    class="account-drawer-filters hidden"
+                    role="group"
+                    aria-label="Filtrar artigos por reação"
+                >
+                    <button type="button" class="drawer-filter-pill is-active" data-reaction-filter="positive" aria-pressed="true">Positivas</button>
+                    <button type="button" class="drawer-filter-pill" data-reaction-filter="all" aria-pressed="false" title="Incluir também artigos com Não curti">Todas</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="like" aria-pressed="false" aria-label="Filtrar por Curti" title="Curti">👍</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="love" aria-pressed="false" aria-label="Filtrar por Amei" title="Amei">❤️</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="rocket" aria-pressed="false" aria-label="Filtrar por Incrível" title="Incrível">🚀</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="insightful" aria-pressed="false" aria-label="Filtrar por Esclarecedor" title="Esclarecedor">💡</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="fire" aria-pressed="false" aria-label="Filtrar por Em alta" title="Em alta">🔥</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="mindblown" aria-pressed="false" aria-label="Filtrar por Surpreendente" title="Surpreendente">🤯</button>
+                    <button type="button" class="drawer-filter-pill drawer-filter-emoji" data-reaction-filter="dislike" aria-pressed="false" aria-label="Filtrar por Não curti" title="Não curti">👎</button>
+                </div>
+
+                <div class="account-drawer-toolbar">
+                    <span id="accountDrawerTotalLabel" class="account-drawer-total">0 itens</span>
+                    <label class="account-drawer-limit-label" for="accountDrawerLimitSelect">
+                        <span>Por página:</span>
+                        <select id="accountDrawerLimitSelect" class="account-drawer-limit-select">
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                        </select>
+                    </label>
+                </div>
+            </header>
+
+            <div id="accountDrawerBody" class="account-drawer-body" tabindex="-1">
+                <p id="accountDrawerStatus" class="account-drawer-status hidden" role="status" aria-live="polite"></p>
+                <div id="accountDrawerList" class="account-drawer-list"></div>
+            </div>
+
+            <footer id="accountDrawerFooter" class="account-drawer-footer">
+                <button
+                    type="button"
+                    id="accountDrawerPrevBtn"
+                    class="drawer-page-btn"
+                    disabled
+                >
+                    <%- include('icon', { name: 'chevron-left', size: 16 }) %>
+                    <span>Anterior</span>
+                </button>
+                <span id="accountDrawerPageInfo" class="drawer-page-info">Página 1 de 1</span>
+                <button
+                    type="button"
+                    id="accountDrawerNextBtn"
+                    class="drawer-page-btn"
+                    disabled
+                >
+                    <span>Próxima</span>
+                    <%- include('icon', { name: 'chevron-right', size: 16 }) %>
+                </button>
+            </footer>
+        </aside>
+    </div>
+<% } %>

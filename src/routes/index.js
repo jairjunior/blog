@@ -10,6 +10,7 @@ const router = express.Router();
 
 // JSON API routes
 router.use('/api/auth', require('./authRoutes'));
+router.use('/api/account', require('./accountRoutes'));
 router.use('/api/users', require('./usersRoutes'));
 router.use('/api/articles', require('./articlesRoutes'));
 router.use('/api/comments', require('./commentsRoutes'));

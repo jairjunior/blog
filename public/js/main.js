@@ -2,12 +2,13 @@
  * @fileoverview Global site header entry point.
  * Coordinates responsive navigation controls rendered by `partials/header.ejs`:
  * mobile drawer, article accordion, category dock, auth button tooltips,
- * profile dropdown, and the global search modal.
+ * profile dropdown, global search modal, and left reader activity drawer.
  */
 
 import { initHeaderNavigation } from './header/navigation.js';
 import { initSearchModal } from './header/search-modal.js';
 import { initProfileDropdown } from './header/profile-dropdown.js';
+import { initAccountDrawer } from './header/account-drawer.js';
 import { initAuthButtonsTooltip, highlightActiveCategory } from './header/nav-utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -20,8 +21,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const profileController = initProfileDropdown();
     let navController = { closeAll: () => {} };
+    let accountDrawerController = { isOpen: () => false, close: () => {} };
 
     const searchModalController = initSearchModal({
+        onBeforeOpen: () => {
+            profileController.close();
+            navController.closeAll();
+            accountDrawerController.close();
+        }
+    });
+
+    accountDrawerController = initAccountDrawer({
         onBeforeOpen: () => {
             profileController.close();
             navController.closeAll();
@@ -29,8 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     navController = initHeaderNavigation(desktopMediaQuery, {
-        isSearchModalOpen: () => searchModalController.isOpen(),
-        onBeforeOpenDrawer: () => profileController.close()
+        isSearchModalOpen: () => searchModalController.isOpen() || accountDrawerController.isOpen(),
+        onBeforeOpenDrawer: () => {
+            profileController.close();
+            accountDrawerController.close();
+        }
     });
 
     initAuthButtonsTooltip(expandedAuthBtnMediaQuery);

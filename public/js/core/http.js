@@ -43,7 +43,9 @@ export async function requestJson(
             signal: controller.signal
         };
 
-        if (payload !== undefined) {
+        if (payload instanceof FormData) {
+            fetchOptions.body = payload;
+        } else if (payload !== undefined) {
             headers['Content-Type'] = 'application/json';
             fetchOptions.body = JSON.stringify(payload);
         }
@@ -115,16 +117,44 @@ export async function putJson(url, payload, { timeoutMs = DEFAULT_REQUEST_TIMEOU
 }
 
 /**
- * Sends a JSON DELETE request with an AbortController timeout without throwing
- * on HTTP error status codes.
+ * Sends a JSON GET request with an AbortController timeout without throwing on
+ * HTTP error status codes.
  *
  * @param {string} url - Relative API endpoint or URL.
  * @param {object} [options] - Optional request settings.
  * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
  * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
  */
-export async function deleteJson(url, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
-    return requestJson(url, { method: 'DELETE', timeoutMs });
+export async function getJson(url, { timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'GET', timeoutMs });
+}
+
+/**
+ * Sends a multipart/form-data POST request (e.g., avatar image upload) with an
+ * AbortController timeout without manually overriding the multipart boundary header.
+ *
+ * @param {string} url - Relative API endpoint.
+ * @param {FormData} formData - Multipart payload.
+ * @param {object} [options] - Optional request settings.
+ * @param {number} [options.timeoutMs=20000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function postFormData(url, formData, { timeoutMs = 20000 } = {}) {
+    return requestJson(url, { method: 'POST', payload: formData, timeoutMs });
+}
+
+/**
+ * Sends a JSON DELETE request (optionally carrying a JSON body payload) with an
+ * AbortController timeout without throwing on HTTP error status codes.
+ *
+ * @param {string} url - Relative API endpoint or URL.
+ * @param {object} [options] - Optional request settings.
+ * @param {Record<string, unknown>} [options.payload] - Optional JSON body payload.
+ * @param {number} [options.timeoutMs=15000] - Timeout threshold in milliseconds.
+ * @returns {Promise<{ ok: boolean, status: number, data: Record<string, any> }>}
+ */
+export async function deleteJson(url, { payload, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS } = {}) {
+    return requestJson(url, { method: 'DELETE', payload, timeoutMs });
 }
 
 /**

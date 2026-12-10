@@ -1,0 +1,522 @@
+<%# ==========================================================================
+  VIEW: Reader Account Settings Page (/conta/informacoes)
+  Provides self-service avatar management (secure custom upload + built-in
+  presets + remove), personal profile & password-gated email editing, password
+  change, and the highlighted Danger Zone for LGPD account deletion.
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('partials/head-base', {
+        pageTitle: 'Informações da Conta | outOfBounds',
+        metaDescription: 'Gerencie sua foto de perfil, dados pessoais, senha e privacidade da sua conta no outOfBounds.',
+        noIndex: true,
+        stylesheets: [
+            '/css/main.css',
+            '/css/header.css',
+            '/css/search-modal.css',
+            '/css/account-drawer.css',
+            '/css/account.css'
+        ]
+    }) %>
+</head>
+<body>
+    <%
+        const profile = account.user;
+        const userInitial = profile.first_name ? profile.first_name.charAt(0).toUpperCase() : 'U';
+        const memberSinceLabel = profile.created_at
+            ? new Date(profile.created_at).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+            : '';
+        const roleLabels = {
+            admin: 'Administrador(a)',
+            editor: 'Editor(a)',
+            author: 'Autor(a)',
+            subscriber: 'Assinante',
+            reader: 'Leitor(a)'
+        };
+        const roleLabel = roleLabels[profile.role] || 'Leitor(a)';
+    %>
+
+    <%- include('partials/header') %>
+
+    <main class="container main-content account-page">
+        <%- include('partials/breadcrumb', {
+            items: [
+                { label: 'Início', href: '/' },
+                { label: 'Informações da conta' }
+            ]
+        }) %>
+
+        <header class="account-page-header">
+            <div class="account-header-text">
+                <h1 class="account-page-title">Informações da conta</h1>
+                <p class="account-page-subtitle">
+                    Gerencie seu avatar, dados pessoais, credenciais de acesso e privacidade (LGPD).
+                </p>
+            </div>
+            <div class="account-header-badges">
+                <span class="account-role-pill"><%= roleLabel %></span>
+                <% if (profile.is_verified) { %>
+                    <span class="account-status-pill account-status-verified">
+                        <%- include('partials/icon', { name: 'check', size: 14, strokeWidth: '2.5' }) %>
+                        <span>E-mail verificado</span>
+                    </span>
+                <% } else { %>
+                    <a href="/informacoes-para-verificar-conta" class="account-status-pill account-status-unverified">
+                        <%- include('partials/icon', { name: 'alert-circle', size: 14 }) %>
+                        <span>Confirmar e-mail</span>
+                    </a>
+                <% } %>
+                <% if (memberSinceLabel) { %>
+                    <span class="account-member-since">Membro desde <%= memberSinceLabel %></span>
+                <% } %>
+            </div>
+        </header>
+
+        <div class="account-sections-stack">
+
+            <%# Section 1: Avatar Upload & Preset Gallery %>
+            <section class="account-card" aria-labelledby="accountAvatarHeading">
+                <div class="account-card-header">
+                    <h2 id="accountAvatarHeading" class="account-card-title">
+                        <%- include('partials/icon', { name: 'user', size: 20 }) %>
+                        <span>Foto de perfil e avatares</span>
+                    </h2>
+                    <p class="account-card-desc">
+                        Envie uma foto própria ou escolha um dos avatares padrão do outOfBounds.
+                    </p>
+                </div>
+
+                <div class="avatar-manager">
+                    <div class="avatar-preview-column">
+                        <div
+                            id="accountAvatarPreview"
+                            class="account-avatar-preview"
+                            data-initial="<%= userInitial %>"
+                            data-current-url="<%= account.avatarResolvedUrl || '' %>"
+                        >
+                            <% if (account.avatarResolvedUrl) { %>
+                                <img
+                                    src="<%= account.avatarResolvedUrl %>"
+                                    alt="Foto de perfil atual de <%= profile.first_name %>"
+                                    class="account-avatar-img"
+                                >
+                            <% } else { %>
+                                <div class="account-avatar-fallback" aria-hidden="true"><%= userInitial %></div>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="avatar-controls-column">
+                        <div class="avatar-upload-actions">
+                            <input
+                                type="file"
+                                id="avatarFileInput"
+                                class="sr-only"
+                                accept="image/jpeg,image/png,image/webp"
+                            >
+                            <label for="avatarFileInput" class="account-btn account-btn-secondary">
+                                <%- include('partials/icon', { name: 'upload', size: 16 }) %>
+                                <span>Escolher foto</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="avatarSaveUploadBtn"
+                                class="account-btn account-btn-primary hidden"
+                            >
+                                Salvar foto selecionada
+                            </button>
+                            <button
+                                type="button"
+                                id="avatarCancelUploadBtn"
+                                class="account-btn account-btn-ghost hidden"
+                            >
+                                Cancelar
+                            </button>
+                            <button
+                                type="button"
+                                id="avatarRemoveBtn"
+                                class="account-btn account-btn-danger-outline<%= account.avatarResolvedUrl ? '' : ' hidden' %>"
+                            >
+                                <%- include('partials/icon', { name: 'trash', size: 16 }) %>
+                                <span>Remover foto</span>
+                            </button>
+                        </div>
+
+                        <p class="account-field-hint">
+                            Formatos aceitos: <strong>JPEG, PNG ou WebP</strong> (máximo 2 MB). A imagem é otimizada automaticamente para 256×256 WebP e todos os metadados EXIF/GPS são removidos por privacidade.
+                        </p>
+
+                        <div class="avatar-presets-block">
+                            <p class="avatar-presets-label">Ou escolha um avatar padrão:</p>
+                            <div class="avatar-presets-grid" id="avatarPresetsGrid" role="group" aria-label="Avatares pré-definidos">
+                                <% account.presetAvatars.forEach((preset) => { %>
+                                    <%
+                                        const presetTitle = preset.isLocked
+                                            ? `${preset.label} — Confirme seu e-mail para desbloquear`
+                                            : preset.label;
+                                        const presetAriaLabel = preset.isLocked
+                                            ? `Avatar ${preset.label} (bloqueado — confirme seu e-mail para desbloquear)`
+                                            : `Selecionar avatar ${preset.label}`;
+                                    %>
+                                    <button
+                                        type="button"
+                                        class="avatar-preset-btn<%= preset.isSelected ? ' is-selected' : '' %><%= preset.isLocked ? ' is-locked' : '' %>"
+                                        data-preset-filename="<%= preset.filename %>"
+                                        <% if (preset.isLocked) { %>data-locked="true" disabled aria-disabled="true"<% } %>
+                                        aria-pressed="<%= preset.isSelected ? 'true' : 'false' %>"
+                                        aria-label="<%= presetAriaLabel %>"
+                                        title="<%= presetTitle %>"
+                                    >
+                                        <img src="<%= preset.url %>" alt="<%= preset.label %>" loading="lazy">
+                                        <% if (preset.isLocked) { %>
+                                            <span class="avatar-preset-lock-badge" aria-hidden="true">
+                                                <%- include('partials/icon', { name: 'lock', size: 11, strokeWidth: '2.5' }) %>
+                                            </span>
+                                        <% } %>
+                                    </button>
+                                <% }) %>
+                            </div>
+                            <% if (!profile.is_verified) { %>
+                                <p class="avatar-presets-lock-hint">
+                                    Avatares com cadeado são exclusivos para contas verificadas.
+                                    <a href="/informacoes-para-verificar-conta">Confirmar meu e-mail</a>
+                                </p>
+                            <% } %>
+                        </div>
+
+                        <p id="avatarFeedback" class="account-feedback" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+            </section>
+
+            <%# Section 2: Personal Info & Email Change %>
+            <section class="account-card" aria-labelledby="accountProfileHeading">
+                <div class="account-card-header">
+                    <h2 id="accountProfileHeading" class="account-card-title">
+                        <%- include('partials/icon', { name: 'edit', size: 20 }) %>
+                        <span>Dados pessoais e e-mail</span>
+                    </h2>
+                    <p class="account-card-desc">
+                        Nome e sobrenome podem ser atualizados livremente. Alterar o e-mail exige sua senha atual e uma nova verificação de conta.
+                    </p>
+                </div>
+
+                <form
+                    id="accountProfileForm"
+                    class="account-form"
+                    data-original-email="<%= profile.email %>"
+                    novalidate
+                >
+                    <div class="account-form-row">
+                        <div class="account-form-group">
+                            <label for="accountFirstName" class="account-form-label">
+                                Nome <span class="required-asterisk" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="accountFirstName"
+                                name="firstName"
+                                class="form-input"
+                                value="<%= profile.first_name %>"
+                                minlength="2"
+                                maxlength="100"
+                                autocomplete="given-name"
+                                required
+                            >
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="accountLastName" class="account-form-label">
+                                Sobrenome <span class="required-asterisk" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="accountLastName"
+                                name="lastName"
+                                class="form-input"
+                                value="<%= profile.last_name %>"
+                                minlength="2"
+                                maxlength="100"
+                                autocomplete="family-name"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="account-form-group">
+                        <label for="accountEmail" class="account-form-label">
+                            E-mail <span class="required-asterisk" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            type="email"
+                            id="accountEmail"
+                            name="email"
+                            class="form-input"
+                            value="<%= profile.email %>"
+                            maxlength="254"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div id="emailChangePasswordBox" class="email-change-security-box hidden" aria-hidden="true">
+                        <p class="email-change-warning">
+                            <%- include('partials/icon', { name: 'alert-circle', size: 16 }) %>
+                            <span>Ao alterar seu e-mail, sua conta precisará ser confirmada novamente no novo endereço. Informe sua senha atual para autorizar:</span>
+                        </p>
+                        <div class="account-form-group">
+                            <label for="profileCurrentPassword" class="account-form-label">
+                                Senha atual <span class="required-asterisk" aria-hidden="true">*</span>
+                            </label>
+                            <div class="password-wrapper">
+                                <input
+                                    type="password"
+                                    id="profileCurrentPassword"
+                                    name="currentPassword"
+                                    class="form-input"
+                                    autocomplete="current-password"
+                                    maxlength="128"
+                                    placeholder="Digite sua senha atual"
+                                >
+                                <button
+                                    type="button"
+                                    class="btn-toggle-password"
+                                    aria-label="Visualizar senha"
+                                    title="Visualizar senha"
+                                    aria-pressed="false"
+                                >
+                                    <%- include('partials/icon', { name: 'eye-off', size: 20, fill: 'currentColor' }) %>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="profileFeedback" class="account-feedback" role="status" aria-live="polite"></p>
+
+                    <div class="account-form-actions">
+                        <button type="submit" id="profileSubmitBtn" class="btn-submit account-submit-btn">
+                            Salvar alterações
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <%# Section 3: Change Password %>
+            <section class="account-card" aria-labelledby="accountPasswordHeading">
+                <div class="account-card-header">
+                    <h2 id="accountPasswordHeading" class="account-card-title">
+                        <%- include('partials/icon', { name: 'lock', size: 20 }) %>
+                        <span>Alterar senha</span>
+                    </h2>
+                    <p class="account-card-desc">
+                        Para sua segurança, confirme sua senha atual antes de definir uma nova senha forte.
+                    </p>
+                </div>
+
+                <form id="accountPasswordForm" class="account-form" novalidate>
+                    <%- include('partials/password-field', {
+                        id: 'currentPasswordInput',
+                        name: 'currentPassword',
+                        label: 'Senha atual',
+                        autocomplete: 'current-password',
+                        placeholder: 'Digite sua senha atual',
+                        ariaRequired: true
+                    }) %>
+
+                    <div class="account-form-row">
+                        <%- include('partials/password-field', {
+                            id: 'newPasswordInput',
+                            name: 'newPassword',
+                            label: 'Nova senha',
+                            autocomplete: 'new-password',
+                            minlength: 8,
+                            placeholder: 'Mínimo 8 caracteres',
+                            describedBy: 'accountPasswordHint',
+                            ariaRequired: true
+                        }) %>
+
+                        <%- include('partials/password-field', {
+                            id: 'confirmNewPasswordInput',
+                            name: 'confirmPassword',
+                            label: 'Confirmar nova senha',
+                            autocomplete: 'new-password',
+                            minlength: 8,
+                            placeholder: 'Repita a nova senha',
+                            ariaRequired: true
+                        }) %>
+                    </div>
+
+                    <p id="accountPasswordHint" class="account-field-hint">
+                        A nova senha deve ter no mínimo 8 caracteres, contendo letra maiúscula, minúscula, número e caractere especial (ex: @, #, $, !).
+                    </p>
+
+                    <p id="passwordFeedback" class="account-feedback" role="status" aria-live="polite"></p>
+
+                    <div class="account-form-actions">
+                        <button type="submit" id="passwordSubmitBtn" class="btn-submit account-submit-btn">
+                            Atualizar senha
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <%# Section 4: Danger Zone (LGPD Account Deletion) %>
+            <section class="account-card account-danger-card" aria-labelledby="accountDangerHeading">
+                <div class="account-card-header">
+                    <h2 id="accountDangerHeading" class="account-card-title account-danger-title">
+                        <%- include('partials/icon', { name: 'alert-triangle', size: 20 }) %>
+                        <span>Zona de Perigo</span>
+                    </h2>
+                    <p class="account-card-desc">
+                        Exclusão permanente da conta em conformidade com a Lei Geral de Proteção de Dados (LGPD).
+                    </p>
+                </div>
+
+                <% if (!account.canSelfDelete) { %>
+                    <div class="danger-protected-notice" role="note">
+                        <p>
+                            <strong>Conta protegida (<%= account.isAdmin ? 'Administrador(a)' : 'Autor(a) editorial' %>):</strong>
+                            para preservar a integridade do acervo de artigos publicados e a administração da plataforma, esta conta não pode ser excluída diretamente por esta página.
+                        </p>
+                        <p>
+                            Caso precise solicitar a desativação ou remoção desta conta, entre em contato com o administrador através do
+                            <a href="/contato">formulário de Contato</a>.
+                        </p>
+                    </div>
+                <% } else { %>
+                    <div class="danger-action-row">
+                        <div class="danger-action-copy">
+                            <h3>Excluir minha conta permanentemente</h3>
+                            <p>
+                                Seus dados pessoais, foto enviada, artigos salvos e reações serão removidos de forma irreversível. Comentários já publicados permanecem visíveis de forma anonimizada (<strong>Usuário removido</strong>).
+                            </p>
+                        </div>
+                        <button type="button" id="openDeleteAccountModalBtn" class="account-btn account-btn-danger">
+                            <%- include('partials/icon', { name: 'trash', size: 16 }) %>
+                            <span>Excluir minha conta</span>
+                        </button>
+                    </div>
+                <% } %>
+            </section>
+
+        </div>
+    </main>
+
+    <%- include('partials/footer') %>
+
+    <% if (account.canSelfDelete) { %>
+        <div
+            id="deleteAccountModal"
+            class="confirm-modal account-delete-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-hidden="true"
+            aria-labelledby="deleteAccountModalTitle"
+            aria-describedby="deleteAccountModalDesc"
+        >
+            <div class="account-delete-modal-card">
+                <button
+                    type="button"
+                    id="deleteAccountCloseBtn"
+                    class="modal-close-btn"
+                    aria-label="Fechar janela de exclusão de conta"
+                    title="Fechar"
+                >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+                <div id="deleteAccountFormState">
+                    <h3 id="deleteAccountModalTitle" class="account-delete-modal-title">
+                        Confirmar exclusão permanente da conta
+                    </h3>
+                    <p id="deleteAccountModalDesc" class="account-delete-modal-lead">
+                        Antes de prosseguir, leia atentamente tudo o que será executado pelo sistema de forma imediata e irreversível:
+                    </p>
+
+                    <ul class="account-delete-consequences">
+                        <li>Seu cadastro (nome, sobrenome, e-mail e senha criptografada) será <strong>apagado permanentemente</strong> do banco de dados;</li>
+                        <li>Sua foto de perfil enviada ao servidor, sua lista de <strong>artigos salvos</strong> e todas as suas <strong>reações</strong> serão excluídos definitivamente;</li>
+                        <li>Seus <strong>comentários já publicados</strong> permanecerão visíveis nos artigos para preservar o contexto das discussões, mas terão sua identidade <strong>anonimizada</strong> como <em>"Usuário removido"</em> (LGPD);</li>
+                        <li>Sua sessão será encerrada imediatamente e não será possível desfazer esta operação.</li>
+                    </ul>
+
+                    <form id="deleteAccountForm" class="account-form" novalidate>
+                        <div class="account-form-group">
+                            <label for="deleteAccountPassword" class="account-form-label">
+                                Senha atual <span class="required-asterisk" aria-hidden="true">*</span>
+                            </label>
+                            <div class="password-wrapper">
+                                <input
+                                    type="password"
+                                    id="deleteAccountPassword"
+                                    name="currentPassword"
+                                    class="form-input"
+                                    autocomplete="current-password"
+                                    maxlength="128"
+                                    placeholder="Digite sua senha atual"
+                                    required
+                                >
+                                <button
+                                    type="button"
+                                    class="btn-toggle-password"
+                                    aria-label="Visualizar senha"
+                                    title="Visualizar senha"
+                                    aria-pressed="false"
+                                >
+                                    <%- include('partials/icon', { name: 'eye-off', size: 20, fill: 'currentColor' }) %>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="account-form-group">
+                            <label for="deleteAccountConfirmPhrase" class="account-form-label">
+                                Para confirmar, digite <code class="inline-code">OUT OF BOUNDS</code> exatamente abaixo:
+                                <span class="required-asterisk" aria-hidden="true">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="deleteAccountConfirmPhrase"
+                                name="confirmationText"
+                                class="form-input"
+                                autocomplete="off"
+                                maxlength="32"
+                                placeholder="OUT OF BOUNDS"
+                                required
+                            >
+                        </div>
+
+                        <p id="deleteAccountFeedback" class="account-feedback" role="alert" aria-live="assertive"></p>
+
+                        <div class="account-delete-modal-actions">
+                            <button type="button" id="deleteAccountCancelBtn" class="account-btn account-btn-secondary">
+                                Cancelar
+                            </button>
+                            <button type="submit" id="deleteAccountConfirmBtn" class="account-btn account-btn-danger" disabled>
+                                Excluir conta permanentemente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="deleteAccountSuccessState" class="account-delete-success hidden" aria-hidden="true">
+                    <h3 class="account-delete-success-title">Conta excluída com sucesso</h3>
+                    <p class="account-delete-success-text">
+                        Seus dados pessoais, avatar, salvos e reações foram removidos permanentemente e seus comentários publicados foram anonimizados conforme a LGPD.
+                    </p>
+                    <div id="deleteRedirectWrapper" class="countdown-wrapper">
+                        <p>Você será redirecionado para a página inicial em <span id="deleteCountdownNumber">4</span> segundos...</p>
+                    </div>
+                    <a href="/" class="btn-return-home account-delete-home-link">
+                        <%- include('partials/icon', { name: 'home', size: 18 }) %>
+                        <span>Ir para a Página Inicial Agora</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/account.js"></script>
+</body>
+</html>

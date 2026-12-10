@@ -17,7 +17,8 @@ const {
     buildContactEmail,
     buildVerificationEmail,
     buildPasswordResetEmail,
-    buildNewCommentNotificationEmail
+    buildNewCommentNotificationEmail,
+    buildPasswordChangedEmail
 } = require('./emailTemplates');
 
 const SMTP_TIMEOUTS = Object.freeze({
@@ -152,6 +153,25 @@ async function sendNewCommentNotificationEmail(payload) {
     });
 }
 
+/**
+ * Sends a security alert email after a user changes their account password.
+ *
+ * @param {string} email - Recipient email address.
+ * @param {string} userName - User's display name.
+ * @returns {Promise<object>} Nodemailer delivery result.
+ */
+async function sendPasswordChangedEmail(email, userName) {
+    const rendered = buildPasswordChangedEmail({ appUrl: env.appUrl, userName });
+
+    return getTransporter().sendMail({
+        from: { name: 'outOfBounds — Segurança', address: env.email.from },
+        to: sanitizeHeaderValue(email),
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html
+    });
+}
+
 module.exports = {
     escapeHtml,
     sanitizeHeaderValue,
@@ -160,5 +180,6 @@ module.exports = {
     sendContactEmail,
     sendNewUserVerificationEmail,
     sendResetPasswordEmail,
-    sendNewCommentNotificationEmail
+    sendNewCommentNotificationEmail,
+    sendPasswordChangedEmail
 };
