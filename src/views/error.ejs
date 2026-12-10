@@ -115,9 +115,9 @@
                     </svg>
                 </div>
 
-                <h2 id="errorHeading" class="error-title">
+                <h1 id="errorHeading" class="error-title">
                     <%= (typeof errorTitle !== 'undefined' && errorTitle) ? errorTitle : '404: Ponteiro Nulo no Espaço!' %>
-                </h2>
+                </h1>
                 <p class="error-message">
                     <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
                         <%= errorMessage %>
@@ -180,9 +180,9 @@
                     </svg>
                 </div>
 
-                <h2 id="errorHeading" class="error-title">
+                <h1 id="errorHeading" class="error-title">
                     <%= (typeof errorTitle !== 'undefined' && errorTitle) ? errorTitle : statusDefaults.title %>
-                </h2>
+                </h1>
                 <p class="error-message">
                     <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
                         <%= errorMessage %>

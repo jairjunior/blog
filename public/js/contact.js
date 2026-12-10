@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageInput = document.getElementById('message');
     const submitButton = document.getElementById('contactSubmitBtn');
     const modal = document.getElementById('contactFeedbackModal');
+    const modalCloseBtn = document.getElementById('contactModalCloseBtn');
     const modalActionBtn = document.getElementById('modalActionBtn');
 
     if (
@@ -44,11 +45,11 @@ document.addEventListener('DOMContentLoaded', () => {
         focusDelayMs: 80
     });
 
-    if (modalActionBtn) {
-        modalActionBtn.addEventListener('click', () => {
+    [modalCloseBtn, modalActionBtn].filter(Boolean).forEach((btn) => {
+        btn.addEventListener('click', () => {
             modalController.close({ restoreFocus: true });
         });
-    }
+    });
 
     // Clear custom validity errors as the user edits fields
     [nameInput, emailInput, messageInput].forEach((field) => {

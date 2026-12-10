@@ -27,8 +27,39 @@ body {
  * ========================================================================== */
 
 :where(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid var(--accent-primary);
     outline-offset: var(--focus-ring-offset);
+}
+
+/* ==========================================================================
+ * Skip-to-Content Link (WCAG 2.4.1 Bypass Blocks)
+ * ========================================================================== */
+
+.skip-link {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    z-index: var(--z-modal);
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+}
+
+.skip-link:focus-visible {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    padding: 0.7rem 1.1rem;
 }
 
 /* ==========================================================================

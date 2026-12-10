@@ -17,12 +17,12 @@
     <%- include('partials/header') %>
 
     <%# Main Content %>
-    <main class="container main-content">
+    <main id="main-content" class="container main-content">
         <%- include('partials/breadcrumb', { items: [{ label: 'Início' }] }) %>
 
         <%# Latest Articles Section %>
         <section class="articles-section">
-            <h2>Últimos Artigos</h2>
+            <h1>Últimos Artigos</h1>
 
             <div class="articles-grid">
                 <% if (typeof latestArticles !== 'undefined' && Array.isArray(latestArticles) && latestArticles.length > 0) { %>

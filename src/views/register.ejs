@@ -66,7 +66,7 @@
 
         <%# Card 2: Registration form %>
         <section class="register-card" aria-labelledby="formHeading">
-            <h2 id="formHeading" class="register-form-title">Criar Conta</h2>
+            <h1 id="formHeading" class="register-form-title">Criar Conta</h1>
 
             <form id="registerForm" novalidate>
                 <div class="form-row">
@@ -138,7 +138,7 @@
                     ariaRequired: true
                 }) %>
 
-                <p id="feedbackMessage" class="feedback-message" role="alert" aria-live="assertive"></p>
+                <p id="feedbackMessage" class="feedback-message" role="status" aria-live="polite"></p>
 
                 <button type="submit" id="submitBtn" class="btn-submit">
                     <%- include('partials/icon', { name: 'user-plus' }) %>

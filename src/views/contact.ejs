@@ -16,7 +16,7 @@
     <%# Global Site Header %>
     <%- include('partials/header') %>
 
-    <main class="contact-container">
+    <main id="main-content" class="contact-container">
         <%- include('partials/breadcrumb', {
             items: [
                 { label: 'Início', href: '/' },
@@ -45,6 +45,7 @@
                         type="text" 
                         id="contactName" 
                         name="name" 
+                        autocomplete="name"
                         maxlength="150" 
                         required 
                         placeholder="Nome e sobrenome" 
@@ -58,6 +59,7 @@
                         type="email" 
                         id="contactEmail" 
                         name="email" 
+                        autocomplete="email"
                         maxlength="254"
                         placeholder="seu.email@exemplo.com" 
                         class="contact-form-input" 
@@ -68,7 +70,7 @@
                 <div class="contact-form-group">
                     <label for="subject" class="contact-form-label">Assunto: <span class="required-asterisk" aria-hidden="true">*</span></label>
                     <select id="subject" name="subject" required class="contact-form-input">
-                        <option value="" disabled selected>Selecione o motivo do contato...</option>
+                        <option value="" disabled selected>Selecione o motivo do contato…</option>
                         <option value="Contato profissional">1) Contato profissional</option>
                         <option value="Contato social">2) Contato social</option>
                         <option value="Sugestão de tema para artigo">3) Sugestão de tema para artigo</option>
@@ -90,7 +92,7 @@
                         rows="6" 
                         maxlength="5000"
                         required 
-                        placeholder="Escreva sua mensagem..." 
+                        placeholder="Escreva sua mensagem…" 
                         class="contact-form-input contact-form-textarea"
                     ></textarea>
                 </div>
@@ -108,6 +110,15 @@
     <%# Feedback Modal (Success / Error) %>
     <div id="contactFeedbackModal" class="contact-modal-overlay" aria-hidden="true">
         <div class="contact-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+            <button
+                type="button"
+                id="contactModalCloseBtn"
+                class="modal-close-btn"
+                aria-label="Fechar janela de aviso"
+                title="Fechar"
+            >
+                <span aria-hidden="true">&times;</span>
+            </button>
             <header class="contact-modal-header">
                 <div id="modalIcon" class="contact-modal-icon" aria-hidden="true"></div>
                 <h2 id="modalTitle" class="contact-modal-title"></h2>

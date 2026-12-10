@@ -166,6 +166,10 @@ body {
     font-size: 0.9rem;
 }
 
+.countdown-wrapper span {
+    font-variant-numeric: tabular-nums;
+}
+
 .btn-submit {
     width: 100%;
     margin-top: 1.5rem;

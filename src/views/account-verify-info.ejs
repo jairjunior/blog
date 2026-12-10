@@ -29,9 +29,9 @@
             </div>
 
             <% if (typeof isFirstVisitAfterRegister !== 'undefined' && isFirstVisitAfterRegister) { %>
-                <h2 class="auth-title">Quase lá<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %>!</h2>
+                <h1 class="auth-title">Quase lá<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %>!</h1>
             <% } else { %>
-                <h2 class="auth-title">Confirme seu e-mail<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %></h2>
+                <h1 class="auth-title">Confirme seu e-mail<%= typeof firstName !== 'undefined' && firstName ? `, ${firstName}` : '' %></h1>
             <% } %>
 
             <% if (typeof verificationEmailFailed !== 'undefined' && verificationEmailFailed) { %>
@@ -68,7 +68,7 @@
                 💡 Não encontrou? Verifique sua pasta de <strong>Spam</strong> ou <strong>Lixo Eletrônico</strong>. O link expira em <strong>24 horas</strong>. Caso já possua conta com este e-mail, acesse diretamente pelo <a href="/login">Login</a> ou <a href="/recuperar-senha">recupere sua senha</a>.
             </p>
 
-            <p id="feedbackMessage" class="feedback-message hidden"></p>
+            <p id="feedbackMessage" class="feedback-message" role="status" aria-live="polite"></p>
 
             <% if (typeof email !== 'undefined' && email) { %>
                 <button type="button" id="resendBtn" class="btn-resend-email">Reenviar e-mail de confirmação</button>

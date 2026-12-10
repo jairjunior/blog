@@ -5,7 +5,7 @@
   ========================================================================== -%>
 <% const trail = (typeof items !== 'undefined' && Array.isArray(items)) ? items : []; %>
 <% if (trail.length > 0) { %>
-        <nav class="breadcrumb" aria-label="breadcrumb">
+        <nav class="breadcrumb" aria-label="Navegação estrutural">
             <ol class="breadcrumb-list">
                 <% trail.forEach((item, index) => { %>
                     <% const isLast = index === trail.length - 1; %>

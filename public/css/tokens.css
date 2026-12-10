@@ -33,6 +33,7 @@
     /* 4. Borders & Dividers */
     --border-subtle: #e2e8f0;
     --border-default: #cbd5e1;
+    --border-control: #64748b;
     --border-strong: #94a3b8;
 
     /* 5. Status & Feedback (Verdant success + restrained semantic tones) */
@@ -119,6 +120,7 @@
     /* 4. Borders & Dividers */
     --border-subtle: #1e293b;
     --border-default: #243242;
+    --border-control: #64748b;
     --border-strong: #334155;
 
     /* 5. Status & Feedback */

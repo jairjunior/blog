@@ -432,7 +432,7 @@
     gap: 24px;
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-subtle);
-    text-align: justify;
+    text-align: start;
     border-radius: var(--radius-lg);
     padding: 24px;
 }
@@ -504,7 +504,7 @@
     }
 
     .author-section-title {
-        text-align: justify;
+        text-align: start;
     }
 
     .author-box {

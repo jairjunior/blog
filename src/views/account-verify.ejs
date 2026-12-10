@@ -20,7 +20,7 @@
         <% if (typeof success !== 'undefined' && success) { %>
             <div class="auth-card card-hover-effect">
                 <div class="status-icon-wrapper" aria-hidden="true">🎉</div>
-                <h2 class="auth-title">Conta Verificada!</h2>
+                <h1 class="auth-title">Conta Verificada!</h1>
                 <p class="auth-description">
                     Olá, <strong><%= typeof userName !== 'undefined' ? userName : '' %></strong>!
                     Seu e-mail foi confirmado com sucesso. Agora você tem acesso total aos comentários,
@@ -31,7 +31,7 @@
                 <% const targetLabel = (typeof sessionRenewed !== 'undefined' && sessionRenewed) ? 'a página inicial' : 'o login'; %>
                 <% const ctaText = (typeof sessionRenewed !== 'undefined' && sessionRenewed) ? 'Ir para a Página Principal Agora' : 'Ir para o Login Agora'; %>
                 <div class="countdown-wrapper">
-                    <p>Você será redirecionado para <%= targetLabel %> em <span id="countdownNumber"></span> segundos...</p>
+                    <p>Você será redirecionado para <%= targetLabel %> em <span id="countdownNumber"></span> segundos…</p>
                 </div>
 
                 <a href="<%= targetHref %>" id="homeLink" class="btn-return-home">
@@ -42,7 +42,7 @@
         <% } else { %>
             <div class="auth-card card-hover-effect">
                 <div class="status-icon-wrapper" aria-hidden="true">⚠️</div>
-                <h2 class="auth-title">Falha na Verificação</h2>
+                <h1 class="auth-title">Falha na Verificação</h1>
                 <p class="feedback-message error" role="alert" aria-live="assertive">
                     <%= typeof messagePt !== 'undefined' ? messagePt : '' %>
                 </p>

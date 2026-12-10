@@ -22,6 +22,8 @@
     const loginRedirectUrl = `/login?redirectTo=${encodeURIComponent(safeCurrentUrl)}`;
 %>
 
+    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
     <header class="site-header">
         <%- include('header-verification-banner', { safeUser }) %>
 

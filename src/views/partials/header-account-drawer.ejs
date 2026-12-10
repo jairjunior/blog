@@ -28,12 +28,11 @@
                     </button>
                 </div>
 
-                <div class="account-drawer-tabs" role="tablist" aria-label="Atividades da conta">
+                <div class="account-drawer-tabs" role="group" aria-label="Atividades da conta">
                     <button
                         type="button"
                         class="account-drawer-tab is-active"
-                        role="tab"
-                        aria-selected="true"
+                        aria-pressed="true"
                         data-drawer-tab="saved"
                     >
                         <%- include('icon', { name: 'bookmark', size: 15 }) %>
@@ -42,8 +41,7 @@
                     <button
                         type="button"
                         class="account-drawer-tab"
-                        role="tab"
-                        aria-selected="false"
+                        aria-pressed="false"
                         data-drawer-tab="reactions"
                     >
                         <%- include('icon', { name: 'heart', size: 15 }) %>
@@ -52,8 +50,7 @@
                     <button
                         type="button"
                         class="account-drawer-tab"
-                        role="tab"
-                        aria-selected="false"
+                        aria-pressed="false"
                         data-drawer-tab="comments"
                     >
                         <%- include('icon', { name: 'message-square', size: 15 }) %>

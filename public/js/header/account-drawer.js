@@ -179,6 +179,7 @@ export function initAccountDrawer({ onBeforeOpen = () => {} } = {}) {
         modalEl: drawerOverlay,
         openClass: 'is-open',
         initialFocusEl: closeBtn,
+        returnFocusEl: () => document.getElementById('profileToggleBtn'),
         focusDelayMs: 60,
         onOpen: () => {
             onBeforeOpen();
@@ -207,7 +208,7 @@ export function initAccountDrawer({ onBeforeOpen = () => {} } = {}) {
         tabButtons.forEach((btn) => {
             const isActive = btn.dataset.drawerTab === state.tab;
             btn.classList.toggle('is-active', isActive);
-            btn.setAttribute('aria-selected', String(isActive));
+            btn.setAttribute('aria-pressed', String(isActive));
         });
 
         if (filtersEl) {
