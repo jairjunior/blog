@@ -102,6 +102,7 @@ function createApp() {
             maxAge: env.isProduction ? '1d' : 0
         })
     );
+    app.use('/media', require('./src/routes/mediaRoutes'));
 
     // 4. Bounded body parsers, cookies, and CORS/anti-CSRF origin protection
     app.use(express.json({ limit: BODY_PAYLOAD_LIMIT }));

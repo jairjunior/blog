@@ -159,6 +159,109 @@ async function unsaveArticle(articleId, userId) {
     return result.affectedRows > 0;
 }
 
+/**
+ * Retrieves a user's bookmarked published articles ordered newest-saved first
+ * along with the total count for pagination.
+ *
+ * @param {number} userId - Authenticated user numeric ID.
+ * @param {{ limit?: number, offset?: number }} [pagination] - Page window.
+ * @returns {Promise<{ items: object[], total: number }>}
+ */
+async function getUserSavedArticlesPaginated(userId, { limit = 5, offset = 0 } = {}) {
+    const countQuery = `
+    SELECT COUNT(*) AS total
+    FROM saved_articles sa
+    INNER JOIN articles a ON sa.article_id = a.id
+    WHERE sa.user_id = ? AND a.status = 'published'
+  `;
+    const listQuery = `
+    SELECT
+      a.id AS article_id,
+      a.title,
+      a.slug,
+      a.summary,
+      a.cover_image,
+      c.name AS category_name,
+      c.slug AS category_slug,
+      sa.created_at AS saved_at
+    FROM saved_articles sa
+    INNER JOIN articles a ON sa.article_id = a.id
+    INNER JOIN categories c ON a.category_id = c.id
+    WHERE sa.user_id = ? AND a.status = 'published'
+    ORDER BY sa.created_at DESC
+    LIMIT ? OFFSET ?
+  `;
+
+    const [[countRows], [rows]] = await Promise.all([
+        databasePool.query(countQuery, [userId]),
+        databasePool.query(listQuery, [userId, limit, offset])
+    ]);
+
+    return {
+        items: rows,
+        total: Number(countRows[0]?.total) || 0
+    };
+}
+
+/**
+ * Retrieves published articles the user reacted to, ordered by most recent
+ * reaction first, supporting `'positive'` (all except `'dislike'`), `'all'`,
+ * or any single reaction type enum value.
+ *
+ * @param {number} userId - Authenticated user numeric ID.
+ * @param {{ filter?: string, limit?: number, offset?: number }} [options]
+ * @returns {Promise<{ items: object[], total: number }>}
+ */
+async function getUserReactedArticlesPaginated(
+    userId,
+    { filter = 'positive', limit = 5, offset = 0 } = {}
+) {
+    let filterClause = "AND ar.reaction_type <> 'dislike'";
+    const baseParams = [userId];
+
+    if (filter === 'all') {
+        filterClause = '';
+    } else if (REACTION_TYPES.includes(filter)) {
+        filterClause = 'AND ar.reaction_type = ?';
+        baseParams.push(filter);
+    }
+
+    const countQuery = `
+    SELECT COUNT(*) AS total
+    FROM article_reactions ar
+    INNER JOIN articles a ON ar.article_id = a.id
+    WHERE ar.user_id = ? AND a.status = 'published' ${filterClause}
+  `;
+    const listQuery = `
+    SELECT
+      a.id AS article_id,
+      a.title,
+      a.slug,
+      a.summary,
+      a.cover_image,
+      c.name AS category_name,
+      c.slug AS category_slug,
+      ar.reaction_type,
+      COALESCE(ar.updated_at, ar.created_at) AS reacted_at
+    FROM article_reactions ar
+    INNER JOIN articles a ON ar.article_id = a.id
+    INNER JOIN categories c ON a.category_id = c.id
+    WHERE ar.user_id = ? AND a.status = 'published' ${filterClause}
+    ORDER BY COALESCE(ar.updated_at, ar.created_at) DESC, ar.id DESC
+    LIMIT ? OFFSET ?
+  `;
+
+    const [[countRows], [rows]] = await Promise.all([
+        databasePool.query(countQuery, baseParams),
+        databasePool.query(listQuery, [...baseParams, limit, offset])
+    ]);
+
+    return {
+        items: rows,
+        total: Number(countRows[0]?.total) || 0
+    };
+}
+
 module.exports = {
     REACTION_TYPES,
     createEmptyReactionCounts,
@@ -168,5 +271,7 @@ module.exports = {
     deleteReaction,
     isArticleSavedByUser,
     saveArticle,
-    unsaveArticle
+    unsaveArticle,
+    getUserSavedArticlesPaginated,
+    getUserReactedArticlesPaginated
 };

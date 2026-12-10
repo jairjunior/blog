@@ -452,6 +452,19 @@
     flex-shrink: 0;
 }
 
+.author-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+    color: var(--text-on-accent);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 2.75rem;
+    line-height: 1;
+    user-select: none;
+}
+
 .author-name {
     font-size: 1.25rem;
     font-weight: 700;

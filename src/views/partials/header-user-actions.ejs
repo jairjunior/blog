@@ -1,8 +1,17 @@
 <%# ==========================================================================
   PARTIAL: Header Top Bar Action Controls
   Renders search triggers, authenticated user avatar + profile dropdown
-  (with POST logout), guest Sign Up / Login buttons, and the hamburger toggle.
+  (with /conta/informacoes, left-drawer activity triggers disabled for
+  unverified accounts, and POST logout), guest CTAs, and hamburger toggle.
   ========================================================================== -%>
+<%
+    const isVerifiedUser = Boolean(safeUser && safeUser.isVerified === true);
+    const headerAvatarSrc = safeUser
+        ? (typeof resolveAvatarUrl === 'function'
+            ? resolveAvatarUrl(safeUser.avatarUrl)
+            : (safeUser.avatarUrl ? `/img/profiles/${safeUser.avatarUrl}` : null))
+        : null;
+%>
                 <div class="top-menu-button-wrapper">
 
                     <% if (safeUser) { %>
@@ -33,8 +42,8 @@
                                 aria-controls="profileDropdown"
                                 data-drawer-inert-target
                             >
-                                <% if (safeUser.avatarUrl) { %>
-                                    <img src="/img/profiles/<%= safeUser.avatarUrl %>" alt="Foto de perfil de <%= safeUser.firstName %>" class="profile-avatar">
+                                <% if (headerAvatarSrc) { %>
+                                    <img src="<%= headerAvatarSrc %>" alt="Foto de perfil de <%= safeUser.firstName %>" class="profile-avatar">
                                 <% } else { %>
                                     <div class="profile-avatar-fallback" aria-hidden="true">
                                         <%= safeUser.firstName ? safeUser.firstName.charAt(0).toUpperCase() : 'U' %>
@@ -42,7 +51,6 @@
                                 <% } %>
                             </button>
 
-                            <%# Profile Dropdown (account items target planned Phase 4.4 reader routes) %>
                             <div id="profileDropdown" class="profile-dropdown" role="menu" aria-label="Opções da conta">
                                 <div class="dropdown-header">
                                     <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
@@ -53,14 +61,46 @@
                                     <%- include('icon', { name: 'user', className: 'dropdown-icon' }) %>
                                     <span>Informações da conta</span>
                                 </a>
-                                <a href="/conta/artigos-salvos" class="dropdown-item" role="menuitem">
+
+                                <button
+                                    type="button"
+                                    class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
+                                    role="menuitem"
+                                    data-account-drawer="saved"
+                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar seus artigos salvos"<% } %>
+                                >
                                     <%- include('icon', { name: 'bookmark', className: 'dropdown-icon' }) %>
                                     <span>Artigos salvos</span>
-                                </a>
-                                <a href="/conta/comentarios" class="dropdown-item" role="menuitem">
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
+                                    role="menuitem"
+                                    data-account-drawer="reactions"
+                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar suas reações"<% } %>
+                                >
+                                    <%- include('icon', { name: 'heart', className: 'dropdown-icon' }) %>
+                                    <span>Minhas reações</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="dropdown-item<%= isVerifiedUser ? '' : ' is-disabled' %>"
+                                    role="menuitem"
+                                    data-account-drawer="comments"
+                                    <% if (!isVerifiedUser) { %>disabled aria-disabled="true" title="Confirme seu e-mail para acessar seus comentários"<% } %>
+                                >
                                     <%- include('icon', { name: 'message-square', className: 'dropdown-icon' }) %>
                                     <span>Meus comentários</span>
-                                </a>
+                                </button>
+
+                                <% if (!isVerifiedUser) { %>
+                                    <p class="dropdown-unverified-hint">
+                                        Confirme seu e-mail para acessar salvos, reações e comentários.
+                                    </p>
+                                <% } %>
+
                                 <div class="dropdown-divider" role="separator"></div>
                                 <form action="/api/auth/logout" method="POST" class="dropdown-logout-form" role="none">
                                     <button type="submit" class="dropdown-item logout-item" role="menuitem">

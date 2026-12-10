@@ -260,6 +260,48 @@ const articleReactionSchema = z.object({
     reactionType: z.enum(REACTION_TYPES)
 });
 
+const accountProfileUpdateSchema = z.object({
+    firstName: personNameSchema,
+    lastName: personNameSchema,
+    email: emailSchema,
+    currentPassword: loginPasswordSchema.optional()
+});
+
+const accountPasswordChangeSchema = z
+    .object({
+        currentPassword: loginPasswordSchema,
+        newPassword: strongPasswordSchema,
+        confirmPassword: z.string().min(1, 'Password confirmation is required.')
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+        path: ['confirmPassword'],
+        message: 'New password confirmation does not match.'
+    });
+
+const accountPresetAvatarSchema = z.object({
+    presetFilename: z.string().trim().min(1).max(80)
+});
+
+const accountDeleteSchema = z.object({
+    currentPassword: loginPasswordSchema,
+    confirmationText: z.string().trim().min(1, 'Confirmation text is required.').max(64)
+});
+
+const ACCOUNT_PAGE_SIZES = Object.freeze([5, 10, 20]);
+const ACCOUNT_REACTION_FILTERS = Object.freeze(['positive', 'all', ...REACTION_TYPES]);
+
+const accountActivityQuerySchema = z.object({
+    page: z.coerce.number().int().min(1).max(1000).default(1),
+    limit: z.coerce
+        .number()
+        .int()
+        .refine((val) => ACCOUNT_PAGE_SIZES.includes(val), {
+            message: 'Limit must be 5, 10, or 20.'
+        })
+        .default(5),
+    filter: z.enum(ACCOUNT_REACTION_FILTERS).default('positive')
+});
+
 module.exports = {
     INPUT_LIMITS,
     EMAIL_REGEX,
@@ -281,5 +323,12 @@ module.exports = {
     contactSchema,
     commentSchema,
     updateUserSchema,
-    articleReactionSchema
+    articleReactionSchema,
+    ACCOUNT_PAGE_SIZES,
+    ACCOUNT_REACTION_FILTERS,
+    accountProfileUpdateSchema,
+    accountPasswordChangeSchema,
+    accountPresetAvatarSchema,
+    accountDeleteSchema,
+    accountActivityQuerySchema
 };

@@ -353,6 +353,25 @@
     background-color: var(--border-default);
 }
 
+.comment-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+    color: var(--text-on-accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    line-height: 1;
+    user-select: none;
+}
+
+.comment-avatar-removed {
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    border: 1px solid var(--border-default);
+}
+
 .comment-body {
     flex-grow: 1;
     min-width: 0;

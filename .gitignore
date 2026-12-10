@@ -32,10 +32,13 @@ deploy/
 *.local.conf
 docker-compose.override.yml
 
-# Editorial media & uploads (keep versioned UI sprite)
+# Editorial media & uploads (keep versioned UI sprite & preset avatars)
 public/img/*
 !public/img/.gitkeep
 !public/img/icons.svg
+storage/avatars/*
+!storage/avatars/.gitkeep
+!storage/avatars/presets/
 
 # Strategic & business documentation (keep only versioned ADRs)
 docs/*

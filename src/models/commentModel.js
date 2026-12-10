@@ -46,6 +46,7 @@ async function getComments(articleId, limit = 20) {
       c.content,
       c.created_at,
       c.updated_at,
+      u.avatar_url AS avatar,
       COALESCE(CONCAT(u.first_name, ' ', u.last_name), 'Usuário removido') AS user_name
     FROM comments c
     LEFT JOIN users u ON c.user_id = u.id
@@ -127,11 +128,57 @@ async function getUserCommentActivityOnArticle(articleId, userId) {
     return { commentCount, secondsElapsed };
 }
 
+/**
+ * Retrieves a paginated list of comments authored by a specific user across
+ * published articles, ordered newest first, alongside the total count.
+ *
+ * @param {number} userId - Authenticated user numeric ID.
+ * @param {{ limit?: number, offset?: number }} [pagination] - Page window.
+ * @returns {Promise<{ items: object[], total: number }>}
+ */
+async function getUserCommentsPaginated(userId, { limit = 5, offset = 0 } = {}) {
+    const countQuery = `
+    SELECT COUNT(*) AS total
+    FROM comments c
+    INNER JOIN articles a ON c.article_id = a.id
+    WHERE c.user_id = ? AND a.status = 'published'
+  `;
+    const listQuery = `
+    SELECT
+      c.id,
+      c.article_id,
+      c.content,
+      c.created_at,
+      c.updated_at,
+      a.title AS article_title,
+      a.slug AS article_slug,
+      cat.name AS category_name,
+      cat.slug AS category_slug
+    FROM comments c
+    INNER JOIN articles a ON c.article_id = a.id
+    INNER JOIN categories cat ON a.category_id = cat.id
+    WHERE c.user_id = ? AND a.status = 'published'
+    ORDER BY c.created_at DESC, c.id DESC
+    LIMIT ? OFFSET ?
+  `;
+
+    const [[countRows], [rows]] = await Promise.all([
+        databasePool.query(countQuery, [userId]),
+        databasePool.query(listQuery, [userId, limit, offset])
+    ]);
+
+    return {
+        items: rows,
+        total: Number(countRows[0]?.total) || 0
+    };
+}
+
 module.exports = {
     createComment,
     getComments,
     getCommentById,
     updateCommentContent,
     deleteCommentById,
-    getUserCommentActivityOnArticle
+    getUserCommentActivityOnArticle,
+    getUserCommentsPaginated
 };

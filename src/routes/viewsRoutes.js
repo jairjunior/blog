@@ -10,6 +10,7 @@ const express = require('express');
 const router = express.Router();
 const publicViewsController = require('../controllers/publicViewsController');
 const authViewsController = require('../controllers/authViewsController');
+const accountController = require('../controllers/accountController');
 const { redirectIfAuthenticated } = require('../middlewares/authorizeMiddleware');
 const { verifyAccountLinkLimiter } = require('../middlewares/rateLimiters');
 const { validateArticleSlugsParam } = require('../middlewares/validateMiddleware');
@@ -43,6 +44,10 @@ router.get(
     verifyAccountLinkLimiter,
     authViewsController.renderAccountVerifyPage
 );
+
+// Reader account settings SSR views
+router.get('/conta', accountController.redirectToAccountInfo);
+router.get('/conta/informacoes', accountController.renderAccountInfoPage);
 
 // Editorial listing & reading views
 router.get('/artigos', publicViewsController.renderArticlesPage);

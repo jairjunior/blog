@@ -6,8 +6,11 @@
  * consistently across all routes.
  *****************************************************************************/
 
+const { resolveAvatarUrl } = require('../utils/avatarUtils');
+
 /**
- * Attaches current route metadata to `res.locals` for EJS templates.
+ * Attaches current route metadata and shared view helpers to `res.locals`
+ * for EJS templates.
  *
  * @param {import('express').Request} req - Express request object.
  * @param {import('express').Response} res - Express response object.
@@ -20,6 +23,7 @@ function routeContextMiddleware(req, res, next) {
     res.locals.currentUrl = req.originalUrl;
     res.locals.isHomePage = currentPath === '/';
     res.locals.user = res.locals.currentUser || null;
+    res.locals.resolveAvatarUrl = resolveAvatarUrl;
 
     return next();
 }

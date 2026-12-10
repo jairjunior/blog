@@ -147,6 +147,75 @@ async function updateUserProfileById(userId, { firstName, lastName, email, isVer
     return result;
 }
 
+/**
+ * Updates a user's stored `avatar_url` filename (or resets it to `NULL`).
+ *
+ * @param {number} userId - Positive integer user ID.
+ * @param {string | null} avatarUrl - Validated avatar filename or null.
+ * @returns {Promise<object>} MySQL `ResultSetHeader`.
+ */
+async function updateAvatarUrlById(userId, avatarUrl) {
+    const query = 'UPDATE users SET avatar_url = ? WHERE id = ?';
+    const [result] = await databasePool.query(query, [avatarUrl || null, userId]);
+    return result;
+}
+
+/**
+ * Checks whether a user owns an editorial profile in the `authors` table.
+ * Accounts with an `authors` record are protected from self-service deletion
+ * to preserve the published editorial archive (`ON DELETE RESTRICT`).
+ *
+ * @param {number} userId - Positive integer user ID.
+ * @returns {Promise<boolean>} True when the user has a row in `authors`.
+ */
+async function isAuthorUser(userId) {
+    const query = 'SELECT 1 AS is_author FROM authors WHERE user_id = ? LIMIT 1';
+    const [rows] = await databasePool.query(query, [userId]);
+    return rows.length > 0;
+}
+
+/**
+ * Permanently deletes a non-author user account inside an explicit ACID
+ * transaction. Database foreign-key policies automatically anonymize published
+ * comments (`comments.user_id = NULL` via `ON DELETE SET NULL`) and cascade
+ * deletion of `saved_articles` and `article_reactions`.
+ *
+ * @param {number} userId - Positive integer user ID.
+ * @returns {Promise<{ status: 'deleted' | 'author_protected' | 'not_found' }>}
+ */
+async function deleteUserAccountTransaction(userId) {
+    const connection = await databasePool.getConnection();
+    try {
+        await connection.beginTransaction();
+
+        const [authorRows] = await connection.query(
+            'SELECT 1 AS is_author FROM authors WHERE user_id = ? LIMIT 1',
+            [userId]
+        );
+        if (authorRows.length > 0) {
+            await connection.rollback();
+            return { status: 'author_protected' };
+        }
+
+        const [deleteResult] = await connection.query('DELETE FROM users WHERE id = ?', [userId]);
+        if (deleteResult.affectedRows === 0) {
+            await connection.rollback();
+            return { status: 'not_found' };
+        }
+
+        await connection.commit();
+        return { status: 'deleted' };
+    } catch (error) {
+        await connection.rollback();
+        if (error && error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return { status: 'author_protected' };
+        }
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
 module.exports = {
     PUBLIC_USER_COLUMNS,
     AUTH_USER_COLUMNS,
@@ -157,5 +226,8 @@ module.exports = {
     getAllUsers,
     updatePasswordById,
     updateVerificationStatusById,
-    updateUserProfileById
+    updateUserProfileById,
+    updateAvatarUrlById,
+    isAuthorUser,
+    deleteUserAccountTransaction
 };

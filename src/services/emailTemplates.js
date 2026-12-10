@@ -391,10 +391,65 @@ function buildNewCommentNotificationEmail({
     };
 }
 
+/**
+ * Builds the security notification email sent after a user changes their
+ * account password from `/conta/informacoes`.
+ *
+ * @param {{ appUrl: string, userName: string }} params
+ * @returns {{ subject: string, text: string, html: string }}
+ */
+function buildPasswordChangedEmail({ appUrl, userName }) {
+    const safeName = userName || 'Leitor(a)';
+    const recoveryUrl = `${appUrl}/recuperar-senha`;
+    const contactUrl = `${appUrl}/contato`;
+
+    const bodyHtml = `
+      <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: ${EMAIL_PALETTE.TEXT_SECONDARY};">
+        Olá, <strong style="color: ${EMAIL_PALETTE.TEXT_PRIMARY};">${escapeHtml(safeName)}</strong>.
+      </p>
+      <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.65; color: ${EMAIL_PALETTE.TEXT_SECONDARY};">
+        Confirmamos que a senha da sua conta no <strong>outOfBounds</strong> foi alterada com sucesso. Se foi você quem realizou esta alteração, nenhuma ação adicional é necessária.
+      </p>
+      ${renderWarningCallout(
+          'Não reconhece esta alteração?',
+          'Recupere imediatamente o acesso à sua conta redefinindo sua senha e entre em contato conosco pela página de suporte.'
+      )}
+      <div style="height: 22px;"></div>
+      ${renderCtaButton(escapeHtml(recoveryUrl), 'Recuperar minha conta', { marginBottom: '16px' })}
+      <p style="margin: 0; font-size: 13px; line-height: 1.6; color: ${EMAIL_PALETTE.TEXT_MUTED}; text-align: center;">
+        Precisa de ajuda? Fale conosco em
+        <a href="${escapeHtml(contactUrl)}" style="color: ${EMAIL_PALETTE.ACCENT_PRIMARY}; text-decoration: underline;">${escapeHtml(contactUrl)}</a>.
+      </p>
+    `;
+
+    return {
+        subject: 'Alerta de segurança: sua senha foi alterada — outOfBounds',
+        text: [
+            `Olá, ${safeName}.`,
+            ``,
+            `Confirmamos que a senha da sua conta no outOfBounds foi alterada com sucesso.`,
+            `Se foi você quem realizou esta alteração, nenhuma ação adicional é necessária.`,
+            ``,
+            `Não reconhece esta alteração? Redefina sua senha imediatamente em: ${recoveryUrl}`,
+            `Ou fale conosco pela página de suporte: ${contactUrl}`
+        ].join('\n'),
+        html: renderEmailLayout({
+            appUrl,
+            preheader: 'A senha da sua conta no outOfBounds foi alterada.',
+            badge: 'Segurança da conta',
+            title: 'Sua senha foi alterada',
+            bodyHtml,
+            footerNote:
+                'Este é um alerta automático de segurança enviado após alterações de credenciais.'
+        })
+    };
+}
+
 module.exports = {
     sanitizeHeaderValue,
     buildContactEmail,
     buildVerificationEmail,
     buildPasswordResetEmail,
-    buildNewCommentNotificationEmail
+    buildNewCommentNotificationEmail,
+    buildPasswordChangedEmail
 };
