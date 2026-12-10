@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.1] - 2026-12-10
+
+### Added
+- Accessible "Skip to main content" link (`.skip-link`) in `src/views/partials/header.ejs` paired with `id="main-content"` across all 9 public page `<main>` landmarks (WCAG 2.4.1).
+- Semantic `--border-control` token (`#64748b`, passing WCAG 1.4.11 `>= 3:1` in both Light and Dark themes) in `public/css/tokens.css` for form inputs and comment composers.
+- Standard `.modal-close-btn` (`×`) close control on `#contactFeedbackModal` in `src/views/contact.ejs` and `public/js/contact.js`, plus `icon-key-reset` in `public/img/icons.svg` replacing the last inline UI `<svg>` in `src/views/reset-password.ejs`.
+
+### Changed
+- Updated global `:focus-visible` outline in `public/css/base.css` to use `var(--accent-primary)` (`7.64:1` Light / `9.31:1` Dark, WCAG 1.4.11) and forwarded keyboard focus from the visually hidden `#avatarFileInput` onto its visible `<label>` in `public/css/account.css`.
+- Restored a single semantic `<h1>` per page across `index.ejs`, `category.ejs`, and all 7 standalone auth/error views (converting `src/views/partials/auth-header.ejs` wordmark to `<div class="blog-title">`).
+- Standardized auth `#feedbackMessage` live regions (`role="status" aria-live="polite"`), replaced unimplemented composite ARIA menu/tab roles with native disclosure and `role="group"` + `aria-pressed` (`header-user-actions.ejs`, `header-account-drawer.ejs`), removed redundant `aria-disabled="true"` alongside native `disabled`, localized breadcrumb `aria-label` to PT-BR, disambiguated article card `.read-more` links, and added `autocomplete="name"`/`"email"` on `/contato`.
+- Upgraded mobile drawer height (`100vh` → `100dvh`), added `overscroll-behavior: contain` across scrollable overlays (`header.css`, `account-drawer.css`, `search-modal.css`), migrated drawer/link hover transitions to GPU-composited `transform`, enabled `tabular-nums` on redirect countdowns (`auth.css`), and switched `.author-box` alignment to `text-align: start` (`article.css`).
+
+### Removed
+- Dead placeholder Newsletter navigation link (`href="#"` in `src/views/partials/header-nav.ejs`) and non-existent `/newsletter/subscribe` form in `src/views/about.ejs` until Newsletter ships in Wave 2.
+
+### Fixed
+- Reordered `createModalController().close()` in `public/js/ui/modal.js` to unlock background landmarks and move/blur focus *before* applying `inert` and `aria-hidden="true"`, and pointed `#accountActivityDrawer` `returnFocusEl` to `#profileToggleBtn` in `public/js/header/account-drawer.js`, eliminating the Chrome WAI-ARIA `aria-hidden` focus retention warning on `×` and `Escape`.
+
 ## [1.8.0] - 2026-12-10
 
 ### Added
