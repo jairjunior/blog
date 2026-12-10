@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-10
+
+### Added
+- Dedicated reader account settings page (`/conta/informacoes`, with `GET /conta` redirecting canonically) and modular frontend controllers (`public/js/account/{shared,avatar-manager,profile-form,password-form,delete-modal}.js`, `public/css/account.css`, `src/views/account.ejs`), supporting avatar management, name/email updates, password changes, and the LGPD Danger Zone.
+- Global left slide-over reader activity drawer (`#accountActivityDrawer` in `src/views/partials/header-account-drawer.ejs`, `public/css/account-drawer.css`, `public/js/header/account-drawer.js`) accessible from the authenticated profile dropdown across all public pages, featuring quick-switch tabs (`Salvos`, `Reações`, `Comentários`), configurable pagination (`5`, `10`, `20`), reaction filter pills (`Positivas`, `Todas` including `👎`, and all 7 individual reactions), inline comment delete confirmation, and live DOM synchronization with the currently open article.
+- Private avatar storage pipeline outside `public/` (`storage/avatars/`, configurable via `AVATARS_DIR`) using `multer` (2 MB in-memory limit) and `sharp` (real binary decoding, EXIF/GPS stripping, `256×256` WebP re-encoding), paired with 24 curated WebP presets (`11` basic + `13` exclusive to verified accounts) and a hardened `GET /media/avatars/:filename` endpoint ([ADR-0005](docs/adr/0005-adopt-private-webp-avatar-pipeline-and-reader-activity-drawer.md)).
+- Authenticated self-service account API (`/api/account/*` in `src/routes/accountRoutes.js`, `src/controllers/accountController.js`, `src/services/accountService.js`, `src/utils/avatarUtils.js`) with profile/email updates, password changes firing non-blocking security alert emails (`sendPasswordChangedEmail`), avatar upload/preset/removal endpoints, paginated activity feeds, and ACID LGPD account deletion (`DELETE /api/account`).
+- Dedicated account rate limiters (`accountMutationLimiter`, `accountSecurityLimiter`), Zod schemas (`accountProfileUpdateSchema`, `accountPasswordChangeSchema`, `accountPresetAvatarSchema`, `accountDeleteSchema`, `accountActivityQuerySchema`), `getJson()`/`postFormData()`/payload-enabled `deleteJson()` helpers in `public/js/core/http.js`, and new SVG sprite icons (`alert-triangle`, `check`, `chevron-left`, `chevron-right`, `heart`, `lock`, `upload`).
+- 16 new unit and HTTP integration tests across `tests/unit/avatarUtils.test.js`, `tests/unit/accountService.test.js`, and `tests/integration/account-and-media.test.js`, bringing the suite to **137 passing tests across 70 suites**.
+
+### Changed
+- Updated the authenticated profile dropdown (`src/views/partials/header-user-actions.ejs`) to expose 4 options (`Informações da conta`, `Artigos salvos`, `Minhas reações`, `Meus comentários`) plus logout, disabling the 3 activity triggers with an explanatory hint for unverified accounts.
+- Standardized avatar fallback rendering across the header, `/conta/informacoes`, article comments (`src/views/partials/article-comments.ejs`), and author bios (`src/views/article.ejs`): active users without a photo render their consistent initial-letter circle, while LGPD-anonymized `"Usuário removido"` comments render a neutral user-icon badge.
+- Updated role badges on `/conta/informacoes` to gender-inclusive Portuguese labels (`Administrador(a)`, `Editor(a)`, `Autor(a)`, `Leitor(a)`).
+
+### Security
+- Enforced server-side path-traversal containment (CWE-22), `nosniff`, `CSP: default-src 'none'`, and split caching (`immutable` for UUID uploads, revalidated 1-day cache for presets) on `GET /media/avatars/:filename`, plus decompression-bomb pixel ceilings and EXIF/GPS metadata stripping in `sharp` (CWE-434 / CWE-400).
+- Enforced server-side email verification gating on the 13 exclusive preset avatars (`403 PRESET_REQUIRES_VERIFICATION`) and on all `/api/account/*` activity endpoints, current-password verification + concurrent `ER_DUP_ENTRY` handling (CWE-362) on email changes, anti-reuse checks on password changes, and explicit protection blocking self-deletion of `admin` and `authors` accounts (with `"OUT OF BOUNDS"` + password confirmation and ACID transaction cleanup for readers).
+
 ## [1.7.1] - 2026-12-09
 
 ### Added
