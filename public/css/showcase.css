@@ -1,0 +1,675 @@
+/**
+ * @file Editorial showcase layout styles: full-bleed hero banners, section
+ * dividers, quick category navigation, popular tags exploration strip, combined
+ * filter toolbar, inline search, empty discovery states, and pagination.
+ * Multi-variant card rules live in `article-cards.css`.
+ * Relies exclusively on semantic design tokens from `tokens.css`.
+ */
+
+/* ==========================================================================
+ * Full-Bleed Category, Catalog, Search & Tag Hero Banner
+ * ========================================================================== */
+
+.main-content--with-banner {
+    margin-top: -2.25rem;
+}
+
+.page-hero-banner {
+    width: 100%;
+    background: linear-gradient(
+        135deg,
+        var(--hero-banner-bg-start) 0%,
+        var(--hero-banner-bg-end) 100%
+    );
+    color: var(--hero-banner-text);
+    padding: clamp(2.5rem, 5vw, 4.25rem) 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Ensure >= 7:1 keyboard focus ring contrast over dark Transformative Teal banner (WCAG 1.4.11) */
+.page-hero-banner :where(a, button, input, select):focus-visible {
+    outline-color: var(--hero-banner-text);
+}
+
+.page-hero-banner--compact {
+    padding: clamp(2rem, 4vw, 3.25rem) 0;
+}
+
+.page-hero-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.page-hero-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hero-banner-text-muted);
+}
+
+.page-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.85rem, 3.4vw + 0.9rem, 3.1rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    color: var(--hero-banner-text);
+    margin: 0;
+    max-width: 24ch;
+}
+
+.page-hero-description {
+    font-size: clamp(0.98rem, 0.5vw + 0.88rem, 1.12rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+    color: var(--hero-banner-text-muted);
+    max-width: 66ch;
+    margin: 0;
+}
+
+.page-hero-meta {
+    margin-top: 0.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.page-hero-count-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--hero-banner-pill-bg);
+    border: 1px solid var(--hero-banner-pill-border);
+    color: var(--hero-banner-text);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.category-page-body {
+    padding-top: 1.75rem;
+}
+
+/* ==========================================================================
+ * Showcase Section Headers, Dividers & Quick Category Navigation
+ * ========================================================================== */
+
+.home-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.showcase-section {
+    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.home-hero-section {
+    padding-top: 0;
+}
+
+.showcase-section + .showcase-section {
+    border-top: 1px solid var(--border-default);
+}
+
+.home-ranked-section {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 2.8vw, 2.25rem);
+    margin-block: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.showcase-section + .home-ranked-section {
+    border-top: 1px solid var(--border-subtle);
+}
+
+.home-ranked-section + .showcase-section {
+    border-top: none;
+    padding-top: 0.5rem;
+}
+
+.category-highlights-section {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.category-highlights-section + .showcase-section {
+    border-top: 2px solid var(--border-subtle);
+    padding-top: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.showcase-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.showcase-section-header h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 1.4vw + 0.9rem, 1.85rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.showcase-eyebrow {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+    margin-bottom: 0.25rem;
+}
+
+.showcase-section-link {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-link);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms ease-out;
+}
+
+.showcase-section-link:focus-visible {
+    color: var(--accent-primary-hover);
+    text-decoration: underline;
+}
+
+.showcase-rail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.showcase-rail-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.category-quick-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+}
+
+.category-quick-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    min-height: 38px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease-out,
+        color 150ms ease-out,
+        border-color 150ms ease-out;
+}
+
+.category-quick-pill:focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.category-quick-pill.is-active {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+ * Home & Category Two-Column Showcase Grids
+ * ========================================================================== */
+
+.home-hero-grid,
+.category-highlights-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.home-hero-main,
+.home-hero-sidebar,
+.category-recommended-col,
+.category-popular-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+}
+
+.category-recommended-col .article-card {
+    flex: 1;
+    height: 100%;
+}
+
+.category-recommended-col .article-cover-link .article-cover {
+    height: 220px;
+}
+
+/* --- Popular Tags Exploration Strip --- */
+.home-tags-box {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 2.5vw, 1.85rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.home-tags-copy h2 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    margin: 0;
+}
+
+.discovery-tags-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.discovery-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.42rem 0.85rem;
+    min-height: 36px;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.discovery-tag-pill:focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+/* ==========================================================================
+ * Combined Author & Sort Filter Toolbar
+ * ========================================================================== */
+
+.filters-bar {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.filters-bar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.9rem 1.1rem;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1 1 200px;
+}
+
+.filter-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.filter-select {
+    min-height: 42px;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-control);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.filter-submit-btn {
+    min-height: 42px;
+    padding: 0.5rem 1.15rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease-out;
+}
+
+.filter-submit-btn:focus-visible {
+    background-color: var(--accent-primary-hover);
+}
+
+.filter-clear-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-link);
+    text-decoration: none;
+    padding: 0.35rem 0.25rem;
+}
+
+.filter-clear-link:focus-visible {
+    text-decoration: underline;
+}
+
+.filters-bar-summary {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.filters-bar-summary strong {
+    color: var(--text-primary);
+}
+
+/* ==========================================================================
+ * Inline Search Form & Empty Discovery States
+ * ========================================================================== */
+
+.inline-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+    max-width: 640px;
+}
+
+.inline-search-input {
+    flex: 1 1 240px;
+    min-height: 46px;
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hero-banner-pill-border);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-family: inherit;
+}
+
+.inline-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 46px;
+    padding: 0.65rem 1.25rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hero-banner-pill-border);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.94rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.inline-search-btn svg,
+.pagination-link svg {
+    flex-shrink: 0;
+}
+
+.inline-search-btn:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.search-validation-alert {
+    margin: 0.25rem 0 0;
+    max-width: 640px;
+    padding: 0.65rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--status-danger-bg);
+    border: 1px solid var(--status-danger-border);
+    color: var(--status-danger-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.empty-listing-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+}
+
+.empty-listing-state .no-articles {
+    padding: 0;
+    margin: 0 0 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.empty-listing-state--discovery {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.empty-listing-state--discovery .no-articles {
+    text-align: left;
+    margin-bottom: 0;
+}
+
+.discovery-fallback-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    margin: 0 0 0.75rem;
+    color: var(--text-primary);
+}
+
+.empty-state-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 0.55rem 1.2rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 150ms ease-out;
+}
+
+.empty-state-cta:focus-visible {
+    background-color: var(--accent-primary-hover);
+}
+
+/* ==========================================================================
+ * Accessible SSR Pagination Bar
+ * ========================================================================== */
+
+.pagination-nav {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pagination-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.pagination-link:focus-visible:not(.is-disabled):not(.is-current) {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.pagination-link.is-current {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--text-on-accent);
+}
+
+.pagination-link.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * Pointer-Only Hover States & Responsive Breakpoints
+ * ========================================================================== */
+
+@media (hover: hover) {
+    .showcase-section-link:hover {
+        color: var(--accent-primary-hover);
+        text-decoration: underline;
+    }
+
+    .category-quick-pill:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+    .discovery-tag-pill:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+    .filter-submit-btn:hover {
+        background-color: var(--accent-primary-hover);
+    }
+
+    .filter-clear-link:hover {
+        text-decoration: underline;
+    }
+
+    .inline-search-btn:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+    }
+
+    .empty-state-cta:hover {
+        background-color: var(--accent-primary-hover);
+    }
+
+    .pagination-link:hover:not(.is-disabled):not(.is-current) {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+}
+
+@media (min-width: 960px) {
+    .home-hero-grid {
+        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+
+    .category-highlights-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 1.75rem;
+    }
+
+    .filters-bar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .filters-bar-controls {
+        flex: 1;
+    }
+
+    .filter-field {
+        flex: 0 1 240px;
+    }
+}

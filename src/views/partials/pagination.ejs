@@ -1,0 +1,67 @@
+<%# ==========================================================================
+  PARTIAL: Accessible SSR Pagination Bar
+  Renders Previous, numbered page links, and Next controls preserving active
+  query parameters (`author`, `sort`, `q`). Hidden when `totalPages <= 1`.
+  Expected locals: pagination.
+  ========================================================================== -%>
+<% if (typeof pagination !== 'undefined' && pagination && pagination.totalPages > 1) { %>
+    <nav class="pagination-nav" aria-label="Paginação de artigos">
+        <ul class="pagination-list">
+            <li>
+                <% if (pagination.hasPrev) { %>
+                    <a
+                        href="<%= pagination.prevHref %>"
+                        class="pagination-link pagination-link--nav"
+                        rel="prev"
+                        aria-label="Página anterior"
+                    >
+                        <%- include('icon', { name: 'chevron-left', size: 16 }) %>
+                        <span>Anterior</span>
+                    </a>
+                <% } else { %>
+                    <span class="pagination-link pagination-link--nav is-disabled" aria-disabled="true">
+                        <%- include('icon', { name: 'chevron-left', size: 16 }) %>
+                        <span>Anterior</span>
+                    </span>
+                <% } %>
+            </li>
+
+            <% pagination.pages.forEach((pageItem) => { %>
+                <li>
+                    <% if (pageItem.isCurrent) { %>
+                        <span class="pagination-link is-current" aria-current="page">
+                            <%= pageItem.number %>
+                        </span>
+                    <% } else { %>
+                        <a
+                            href="<%= pageItem.href %>"
+                            class="pagination-link"
+                            aria-label="Ir para a página <%= pageItem.number %>"
+                        >
+                            <%= pageItem.number %>
+                        </a>
+                    <% } %>
+                </li>
+            <% }) %>
+
+            <li>
+                <% if (pagination.hasNext) { %>
+                    <a
+                        href="<%= pagination.nextHref %>"
+                        class="pagination-link pagination-link--nav"
+                        rel="next"
+                        aria-label="Próxima página"
+                    >
+                        <span>Próxima</span>
+                        <%- include('icon', { name: 'chevron-right', size: 16 }) %>
+                    </a>
+                <% } else { %>
+                    <span class="pagination-link pagination-link--nav is-disabled" aria-disabled="true">
+                        <span>Próxima</span>
+                        <%- include('icon', { name: 'chevron-right', size: 16 }) %>
+                    </span>
+                <% } %>
+            </li>
+        </ul>
+    </nav>
+<% } %>

@@ -29,6 +29,12 @@
     --accent-primary-hover: #15454f;
     --accent-soft: #eef7f9;
     --accent-soft-hover: #dceef2;
+    --hero-banner-bg-start: #123a44;
+    --hero-banner-bg-end: #1d5b68;
+    --hero-banner-text: #ffffff;
+    --hero-banner-text-muted: #d9eef2;
+    --hero-banner-pill-bg: rgb(255 255 255 / 0.14);
+    --hero-banner-pill-border: rgb(255 255 255 / 0.28);
 
     /* 4. Borders & Dividers */
     --border-subtle: #e2e8f0;
@@ -116,6 +122,12 @@
     --accent-primary-hover: #7dd6e3;
     --accent-soft: #122b32;
     --accent-soft-hover: #173841;
+    --hero-banner-bg-start: #0c1f26;
+    --hero-banner-bg-end: #143640;
+    --hero-banner-text: #f1f5f9;
+    --hero-banner-text-muted: #cbd5e1;
+    --hero-banner-pill-bg: rgb(92 196 211 / 0.14);
+    --hero-banner-pill-border: rgb(92 196 211 / 0.32);
 
     /* 4. Borders & Dividers */
     --border-subtle: #1e293b;

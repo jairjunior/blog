@@ -1,0 +1,150 @@
+<%# ==========================================================================
+  VIEW: Site-Wide Article Search Results (/artigos/busca)
+  Renders search input, paginated matches, and helpful tag/category discovery
+  fallback when no query is provided or no results match. Uses `noindex, follow`.
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%
+        const safeQuery = typeof query !== 'undefined' && query ? query : '';
+        const safeSearchError = typeof searchError !== 'undefined' && searchError ? searchError : '';
+        const safeTotal = typeof totalArticles !== 'undefined' ? Number(totalArticles) : 0;
+        const pageHeading = safeQuery && !safeSearchError ? `Busca: "${safeQuery}"` : 'Pesquisar Artigos';
+    %>
+    <%- include('partials/head-base', {
+        pageTitle: `${pageHeading} | outOfBounds`,
+        metaDescription: 'Pesquise artigos técnicos por tema, tecnologia, conceito ou palavra-chave no outOfBounds.',
+        robotsContent: typeof robotsContent !== 'undefined' ? robotsContent : 'noindex, follow',
+        stylesheets: [
+            '/css/main.css',
+            '/css/header.css',
+            '/css/search-modal.css',
+            '/css/account-drawer.css',
+            '/css/article-cards.css',
+            '/css/showcase.css'
+        ]
+    }) %>
+</head>
+<body>
+
+    <%# Global Site Header %>
+    <%- include('partials/header') %>
+
+    <main id="main-content" class="main-content main-content--with-banner">
+        <section class="page-hero-banner page-hero-banner--compact" aria-labelledby="searchPageTitle">
+            <div class="container page-hero-inner">
+                <span class="page-hero-eyebrow">Busca no Acervo</span>
+                <h1 id="searchPageTitle" class="page-hero-title">
+                    <%= safeQuery && !safeSearchError ? `Resultados para "${safeQuery}"` : 'Pesquisar no outOfBounds' %>
+                </h1>
+
+                <form action="/artigos/busca" method="GET" class="inline-search-form" role="search">
+                    <label for="pageSearchInput" class="sr-only">Termo de busca</label>
+                    <input
+                        type="search"
+                        id="pageSearchInput"
+                        name="q"
+                        class="inline-search-input"
+                        maxlength="120"
+                        value="<%= safeQuery %>"
+                        placeholder="Ex.: REST, OWASP, DNS, Linux…"
+                        aria-invalid="<%= safeSearchError ? 'true' : 'false' %>"
+                        <% if (safeSearchError) { %>aria-describedby="searchValidationAlert"<% } %>
+                        required
+                    >
+                    <button type="submit" class="inline-search-btn">
+                        <%- include('partials/icon', { name: 'search', size: 18 }) %>
+                        <span>Buscar</span>
+                    </button>
+                </form>
+
+                <% if (safeSearchError) { %>
+                    <p id="searchValidationAlert" class="search-validation-alert" role="alert">
+                        <%= safeSearchError %>
+                    </p>
+                <% } else if (safeQuery) { %>
+                    <p class="page-hero-description" role="status" aria-live="polite">
+                        <strong><%= safeTotal %></strong>
+                        <%= safeTotal === 1 ? 'artigo encontrado' : 'artigos encontrados' %>
+                    </p>
+                <% } %>
+            </div>
+        </section>
+
+        <div class="container category-page-body">
+            <%- include('partials/breadcrumb', {
+                items: [
+                    { label: 'Início', href: '/' },
+                    { label: 'Artigos', href: '/artigos' },
+                    { label: 'Busca' }
+                ]
+            }) %>
+
+            <section class="showcase-section articles-section" aria-label="Resultados da busca">
+                <% if (safeQuery && !safeSearchError && Array.isArray(articles) && articles.length > 0) { %>
+                    <div class="articles-grid">
+                        <% articles.forEach((article) => { %>
+                            <%- include('partials/article-card', {
+                                article,
+                                variant: 'full',
+                                showCategory: true
+                            }) %>
+                        <% }) %>
+                    </div>
+
+                    <%- include('partials/pagination', { pagination }) %>
+                <% } else { %>
+                    <div class="empty-listing-state empty-listing-state--discovery">
+                        <p class="no-articles">
+                            <% if (safeSearchError) { %>
+                                Ajuste sua pesquisa usando palavras mais curtas (até 20 caracteres por palavra) ou explore as sugestões abaixo.
+                            <% } else if (safeQuery) { %>
+                                Não encontramos nenhum artigo para <strong>"<%= safeQuery %>"</strong>. Tente outro termo ou explore as sugestões abaixo.
+                            <% } else { %>
+                                Digite um termo na barra acima ou explore os assuntos mais buscados e tags populares abaixo.
+                            <% } %>
+                        </p>
+
+                        <% if (Array.isArray(trendingSearches) && trendingSearches.length > 0) { %>
+                            <div class="discovery-fallback-block">
+                                <h2 class="discovery-fallback-title">Termos em alta</h2>
+                                <ul class="discovery-tags-list">
+                                    <% trendingSearches.forEach((term) => { %>
+                                        <li>
+                                            <a href="/artigos/busca?q=<%= encodeURIComponent(term) %>" class="discovery-tag-pill">
+                                                <%= term %>
+                                            </a>
+                                        </li>
+                                    <% }) %>
+                                </ul>
+                            </div>
+                        <% } %>
+
+                        <% if (Array.isArray(popularTags) && popularTags.length > 0) { %>
+                            <div class="discovery-fallback-block">
+                                <h2 class="discovery-fallback-title">Tags populares</h2>
+                                <ul class="discovery-tags-list">
+                                    <% popularTags.forEach((tag) => { %>
+                                        <li>
+                                            <a href="/artigos/tag/<%= tag.slug %>" class="discovery-tag-pill">
+                                                #<%= tag.name %>
+                                            </a>
+                                        </li>
+                                    <% }) %>
+                                </ul>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } %>
+            </section>
+        </div>
+    </main>
+
+    <%# Global Site Footer %>
+    <%- include('partials/footer') %>
+
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

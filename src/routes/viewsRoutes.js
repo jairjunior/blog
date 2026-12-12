@@ -49,8 +49,10 @@ router.get(
 router.get('/conta', accountController.redirectToAccountInfo);
 router.get('/conta/informacoes', accountController.renderAccountInfoPage);
 
-// Editorial listing & reading views
+// Editorial listing, search, tag & reading views (static sub-routes must precede :categorySlug)
 router.get('/artigos', publicViewsController.renderArticlesPage);
+router.get('/artigos/busca', publicViewsController.renderSearchPage);
+router.get('/artigos/tag/:tagSlug', publicViewsController.renderTagPage);
 router.get('/artigos/:categorySlug', publicViewsController.renderCategoryPage);
 router.get(
     '/artigos/:categorySlug/:articleSlug',
