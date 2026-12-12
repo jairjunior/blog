@@ -1,6 +1,10 @@
 <%# ==========================================================================
-  VIEW: Articles & Category Listing Page
-  Displays all published articles or filters them by category slug.
+  VIEW: Category Showcase & General Articles Catalog
+  Shared SSR view for `/artigos` and `/artigos/:categorySlug`:
+  - Full-bleed edge-to-edge hero banner directly below the global header
+  - Optional Recommended & Popular highlight strip on category landing pages
+  - Combined Author + Sort filter toolbar (`partials/article-filters.ejs`)
+  - Paginated `full` article cards grid (`partials/pagination.ejs`)
   ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -8,11 +12,27 @@
     <%
         const safeCategoryName = (typeof categoryName !== 'undefined' && categoryName) ? categoryName : 'Artigos';
         const safeCategoryDesc = (typeof categoryDescription !== 'undefined' && categoryDescription) ? categoryDescription : 'Artigos técnicos do site outOfBounds.';
+        const safeCanonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : '';
+        const safeIsAllArticles = typeof isAllArticles !== 'undefined' ? Boolean(isAllArticles) : (safeCategoryName === 'Artigos');
+        const safeFilteredTotal = typeof totalArticles !== 'undefined' ? Number(totalArticles) : (Array.isArray(articles) ? articles.length : 0);
+        const safeCatalogTotal = typeof catalogTotalArticles !== 'undefined' ? Number(catalogTotalArticles) : safeFilteredTotal;
+        const safeShowAuthorFilter = typeof showAuthorFilter !== 'undefined' ? Boolean(showAuthorFilter) : (Array.isArray(authors) && authors.length > 1);
+        const safeCategoriesList = (typeof siteCategories !== 'undefined' && Array.isArray(siteCategories))
+            ? siteCategories
+            : [];
     %>
     <%- include('partials/head-base', {
         pageTitle: `${safeCategoryName} | outOfBounds`,
         metaDescription: safeCategoryDesc,
-        stylesheets: ['/css/main.css', '/css/header.css', '/css/search-modal.css', '/css/account-drawer.css']
+        canonicalUrl: safeCanonicalUrl,
+        stylesheets: [
+            '/css/main.css',
+            '/css/header.css',
+            '/css/search-modal.css',
+            '/css/account-drawer.css',
+            '/css/article-cards.css',
+            '/css/showcase.css'
+        ]
     }) %>
 </head>
 <body>
@@ -20,35 +40,133 @@
     <%# Global Site Header %>
     <%- include('partials/header') %>
 
-    <%# Main Content %>
-    <main id="main-content" class="container main-content">
-        <%
-            const breadcrumbItems = safeCategoryName === 'Artigos'
-                ? [{ label: 'Início', href: '/' }, { label: safeCategoryName }]
-                : [{ label: 'Início', href: '/' }, { label: 'Artigos', href: '/artigos' }, { label: safeCategoryName }];
-        %>
-        <%- include('partials/breadcrumb', { items: breadcrumbItems }) %>
-
-        <%# Category Articles Section %>
-        <section class="articles-section">
-            <h1><%= safeCategoryName === 'Artigos' ? 'Últimos Artigos' : safeCategoryName %></h1>
-
-            <div class="articles-grid">
-                <% if (typeof articles !== 'undefined' && Array.isArray(articles) && articles.length > 0) { %>
-                    <% articles.forEach((article) => { %>
-                        <%- include('partials/article-card', { article }) %>
-                    <% }) %>
-                <% } else { %>
-                    <p class="no-articles">Nenhum artigo encontrado no momento.</p>
-                <% } %>
+    <%# Main Content (full-bleed hero banner + contained showcase & listing) %>
+    <main id="main-content" class="main-content main-content--with-banner">
+        <%# Full-Bleed Category / Catalog Hero Banner %>
+        <section class="page-hero-banner" aria-labelledby="categoryHeroTitle">
+            <div class="container page-hero-inner">
+                <span class="page-hero-eyebrow">
+                    <%= safeIsAllArticles ? 'Acervo Técnico outOfBounds' : 'Categoria Editorial' %>
+                </span>
+                <h1 id="categoryHeroTitle" class="page-hero-title">
+                    <%= safeIsAllArticles ? 'Todos os Artigos' : safeCategoryName %>
+                </h1>
+                <p class="page-hero-description"><%= safeCategoryDesc %></p>
+                <div class="page-hero-meta">
+                    <span class="page-hero-count-pill">
+                        <strong><%= safeCatalogTotal %></strong>
+                        <%= safeCatalogTotal === 1 ? 'artigo publicado' : 'artigos publicados' %>
+                    </span>
+                </div>
             </div>
         </section>
+
+        <div class="container category-page-body">
+            <%
+                const breadcrumbItems = safeIsAllArticles
+                    ? [{ label: 'Início', href: '/' }, { label: 'Artigos' }]
+                    : [{ label: 'Início', href: '/' }, { label: 'Artigos', href: '/artigos' }, { label: safeCategoryName }];
+            %>
+            <%- include('partials/breadcrumb', { items: breadcrumbItems }) %>
+
+            <%# Quick Category Pills on `/artigos` %>
+            <% if (safeIsAllArticles) { %>
+                <nav class="category-quick-nav" aria-label="Explorar por categoria">
+                    <a href="/artigos" class="category-quick-pill is-active" aria-current="page">Todas</a>
+                    <% safeCategoriesList.forEach((cat) => { %>
+                        <a href="/artigos/<%= cat.slug %>" class="category-quick-pill"><%= cat.name %></a>
+                    <% }) %>
+                </nav>
+            <% } %>
+
+            <%# Category Showcase: Recommended Highlight + Popular Compact List %>
+            <% if (!safeIsAllArticles && ((typeof recommendedHighlight !== 'undefined' && recommendedHighlight) || (typeof popularHighlights !== 'undefined' && Array.isArray(popularHighlights) && popularHighlights.length > 0))) { %>
+                <section class="showcase-section category-highlights-section" aria-label="Destaques da categoria">
+                    <div class="category-highlights-grid">
+                        <% if (recommendedHighlight) { %>
+                            <div class="category-recommended-col">
+                                <div class="showcase-rail-header">
+                                    <h2 class="showcase-rail-title">Recomendado na categoria</h2>
+                                </div>
+                                <%- include('partials/article-card', {
+                                    article: recommendedHighlight,
+                                    variant: 'full',
+                                    showCategory: false,
+                                    isLcp: true
+                                }) %>
+                            </div>
+                        <% } %>
+
+                        <% if (Array.isArray(popularHighlights) && popularHighlights.length > 0) { %>
+                            <div class="category-popular-col">
+                                <div class="showcase-rail-header">
+                                    <h2 class="showcase-rail-title">Populares</h2>
+                                    <a href="<%= basePath %>?ordenar=mais-vistos" class="showcase-section-link">Ver mais vistos &rarr;</a>
+                                </div>
+                                <div class="compact-cards-stack">
+                                    <% popularHighlights.forEach((article) => { %>
+                                        <%- include('partials/article-card', {
+                                            article,
+                                            variant: 'compact',
+                                            showCategory: false
+                                        }) %>
+                                    <% }) %>
+                                </div>
+                            </div>
+                        <% } %>
+                    </div>
+                </section>
+            <% } %>
+
+            <%# Filterable General Listing Section %>
+            <section class="showcase-section articles-section" aria-labelledby="catalogListingTitle">
+                <div class="showcase-section-header">
+                    <h2 id="catalogListingTitle">
+                        <%= safeIsAllArticles ? 'Explorar artigos' : `Todos em ${safeCategoryName}` %>
+                    </h2>
+                </div>
+
+                <%- include('partials/article-filters', {
+                    basePath,
+                    authors,
+                    showAuthorFilter: safeShowAuthorFilter,
+                    sortOptions,
+                    filters,
+                    hasActiveFilters,
+                    totalArticles: safeFilteredTotal
+                }) %>
+
+                <div class="articles-grid">
+                    <% if (typeof articles !== 'undefined' && Array.isArray(articles) && articles.length > 0) { %>
+                        <% articles.forEach((article) => { %>
+                            <%- include('partials/article-card', {
+                                article,
+                                variant: 'full',
+                                showCategory: safeIsAllArticles
+                            }) %>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-listing-state">
+                            <p class="no-articles">
+                                Nenhum artigo encontrado com os filtros selecionados.
+                            </p>
+                            <% if (hasActiveFilters) { %>
+                                <a href="<%= basePath %>" class="empty-state-cta">Limpar filtros e ver todos</a>
+                            <% } %>
+                        </div>
+                    <% } %>
+                </div>
+
+                <%- include('partials/pagination', { pagination }) %>
+            </section>
+        </div>
     </main>
 
     <%# Global Site Footer %>
     <%- include('partials/footer') %>
 
     <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/listings.js"></script>
 
 </body>
 </html>

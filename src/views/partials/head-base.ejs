@@ -9,7 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= pageTitle %></title>
     <meta name="description" content="<%= metaDescription %>">
-    <% if (typeof noIndex !== 'undefined' && noIndex) { %>
+    <% if (typeof robotsContent !== 'undefined' && robotsContent) { %>
+        <meta name="robots" content="<%= robotsContent %>">
+    <% } else if (typeof noIndex !== 'undefined' && noIndex) { %>
         <meta name="robots" content="noindex, nofollow">
     <% } %>
     <% if (typeof canonicalUrl !== 'undefined' && canonicalUrl) { %>
@@ -60,3 +62,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
+        <script type="application/ld+json"><%- jsonLd %></script>
+    <% } %>

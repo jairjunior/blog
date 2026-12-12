@@ -8,6 +8,18 @@
 const databasePool = require('../config/database');
 
 /**
+ * Retrieves all editorial categories ordered by ID for navigation menus and
+ * quick-filter pills.
+ *
+ * @returns {Promise<Array<{ id: number, name: string, slug: string, description: string }>>}
+ */
+async function getAllCategories() {
+    const query = 'SELECT id, name, slug, description FROM categories ORDER BY id ASC';
+    const [rows] = await databasePool.query(query);
+    return rows;
+}
+
+/**
  * Retrieves a single category record by its URL slug.
  *
  * @param {string} categorySlug - Category URL slug.
@@ -20,5 +32,6 @@ async function getCategoryBySlug(categorySlug) {
 }
 
 module.exports = {
+    getAllCategories,
     getCategoryBySlug
 };

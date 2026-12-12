@@ -1,14 +1,29 @@
 <%# ==========================================================================
-  VIEW: Home Page
-  Lists the latest published technical articles on outOfBounds.
+  VIEW: Home Page Showcase (/)
+  Editorial landing page with 4 distinct card formats to avoid repetition:
+  1. Hero spotlight (`hero` card) + 4 latest items (`compact` cards)
+  2. Most-read ranking strip (`ranked` cards 01–04)
+  3. Recent articles grid (`full` cards) + link to `/artigos`
+  4. Recommended articles (`horizontal` cards) + popular tags exploration strip
   ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    <%
+        const safeCanonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : '';
+    %>
     <%- include('partials/head-base', {
-        pageTitle: 'Home | outOfBounds',
-        metaDescription: 'Página principal do site outOfBounds, com os principais artigos sobre engenharia de software, inteligência artificial, cibersegurança, cloud & DevOps e também notícias do universo da tecnologia da informação.',
-        stylesheets: ['/css/main.css', '/css/header.css', '/css/search-modal.css', '/css/account-drawer.css']
+        pageTitle: 'outOfBounds — Engenharia de Software, Cibersegurança, Cloud, IA e DevSecOps',
+        metaDescription: 'Artigos técnicos aprofundados sobre Engenharia de Software, Cibersegurança, Infra & Cloud, Inteligência Artificial e DevSecOps no outOfBounds.',
+        canonicalUrl: safeCanonicalUrl,
+        stylesheets: [
+            '/css/main.css',
+            '/css/header.css',
+            '/css/search-modal.css',
+            '/css/account-drawer.css',
+            '/css/article-cards.css',
+            '/css/showcase.css'
+        ]
     }) %>
 </head>
 <body>
@@ -17,23 +32,134 @@
     <%- include('partials/header') %>
 
     <%# Main Content %>
-    <main id="main-content" class="container main-content">
-        <%- include('partials/breadcrumb', { items: [{ label: 'Início' }] }) %>
+    <main id="main-content" class="container main-content home-showcase">
+        <h1 class="sr-only">outOfBounds — Engenharia de Software, Cibersegurança, Infra &amp; Cloud, Inteligência Artificial e DevSecOps</h1>
 
-        <%# Latest Articles Section %>
-        <section class="articles-section">
-            <h1>Últimos Artigos</h1>
+        <%# 1. Hero Feature + Compact Latest Sidebar %>
+        <% if (typeof heroArticle !== 'undefined' && heroArticle) { %>
+            <section class="showcase-section home-hero-section" aria-label="Destaque principal">
+                <div class="home-hero-grid">
+                    <div class="home-hero-main">
+                        <%- include('partials/article-card', {
+                            article: heroArticle,
+                            variant: 'hero',
+                            showCategory: true,
+                            isLcp: true
+                        }) %>
+                    </div>
+
+                    <% if (Array.isArray(heroSidebarArticles) && heroSidebarArticles.length > 0) { %>
+                        <aside class="home-hero-sidebar" aria-label="Recém-publicados">
+                            <div class="showcase-rail-header">
+                                <h2 class="showcase-rail-title">Recém-publicados</h2>
+                                <a href="/artigos" class="showcase-section-link">Ver todos &rarr;</a>
+                            </div>
+                            <div class="compact-cards-stack">
+                                <% heroSidebarArticles.forEach((article) => { %>
+                                    <%- include('partials/article-card', {
+                                        article,
+                                        variant: 'compact',
+                                        showCategory: true
+                                    }) %>
+                                <% }) %>
+                            </div>
+                        </aside>
+                    <% } %>
+                </div>
+            </section>
+        <% } %>
+
+        <%# 2. Most-Read Ranked Strip (01–04) %>
+        <% if (typeof mostReadArticles !== 'undefined' && Array.isArray(mostReadArticles) && mostReadArticles.length > 0) { %>
+            <section class="showcase-section home-ranked-section" aria-labelledby="homeMostReadHeading">
+                <div class="showcase-section-header">
+                    <div>
+                        <span class="showcase-eyebrow">Em alta no catálogo</span>
+                        <h2 id="homeMostReadHeading">Mais lidos</h2>
+                    </div>
+                    <a href="/artigos?ordenar=mais-vistos" class="showcase-section-link">Ranking completo &rarr;</a>
+                </div>
+
+                <div class="ranked-cards-grid">
+                    <% mostReadArticles.forEach((article, idx) => { %>
+                        <%- include('partials/article-card', {
+                            article,
+                            variant: 'ranked',
+                            showCategory: true,
+                            rankNumber: idx + 1
+                        }) %>
+                    <% }) %>
+                </div>
+            </section>
+        <% } %>
+
+        <%# 3. Recent Articles Full Cards Grid %>
+        <section class="showcase-section articles-section" aria-labelledby="homeRecentHeading">
+            <div class="showcase-section-header">
+                <div>
+                    <span class="showcase-eyebrow">Atualizações recentes</span>
+                    <h2 id="homeRecentHeading">Últimos artigos</h2>
+                </div>
+                <a href="/artigos" class="showcase-section-link">Ver todos os artigos &rarr;</a>
+            </div>
 
             <div class="articles-grid">
-                <% if (typeof latestArticles !== 'undefined' && Array.isArray(latestArticles) && latestArticles.length > 0) { %>
-                    <% latestArticles.forEach((article) => { %>
-                        <%- include('partials/article-card', { article }) %>
+                <% if (typeof recentArticles !== 'undefined' && Array.isArray(recentArticles) && recentArticles.length > 0) { %>
+                    <% recentArticles.forEach((article) => { %>
+                        <%- include('partials/article-card', {
+                            article,
+                            variant: 'full',
+                            showCategory: true
+                        }) %>
                     <% }) %>
                 <% } else { %>
                     <p class="no-articles">Nenhum artigo encontrado no momento.</p>
                 <% } %>
             </div>
         </section>
+
+        <%# 4. Community Recommended (Horizontal Cards) + Popular Tags %>
+        <% if (typeof recommendedArticles !== 'undefined' && Array.isArray(recommendedArticles) && recommendedArticles.length > 0) { %>
+            <section class="showcase-section home-recommended-section" aria-labelledby="homeRecommendedHeading">
+                <div class="showcase-section-header">
+                    <div>
+                        <span class="showcase-eyebrow">Destaques por engajamento</span>
+                        <h2 id="homeRecommendedHeading">Recomendados</h2>
+                    </div>
+                    <a href="/artigos?ordenar=mais-reagidos" class="showcase-section-link">Mais reagidos &rarr;</a>
+                </div>
+
+                <div class="horizontal-cards-grid">
+                    <% recommendedArticles.forEach((article) => { %>
+                        <%- include('partials/article-card', {
+                            article,
+                            variant: 'horizontal',
+                            showCategory: true
+                        }) %>
+                    <% }) %>
+                </div>
+            </section>
+        <% } %>
+
+        <% if (typeof popularTags !== 'undefined' && Array.isArray(popularTags) && popularTags.length > 0) { %>
+            <section class="showcase-section home-tags-section" aria-labelledby="homeTagsHeading">
+                <div class="home-tags-box">
+                    <div class="home-tags-copy">
+                        <span class="showcase-eyebrow">Navegue por assunto</span>
+                        <h2 id="homeTagsHeading">Tags populares</h2>
+                    </div>
+                    <ul class="discovery-tags-list">
+                        <% popularTags.forEach((tag) => { %>
+                            <li>
+                                <a href="/artigos/tag/<%= tag.slug %>" class="discovery-tag-pill">
+                                    #<%= tag.name %>
+                                </a>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </div>
+            </section>
+        <% } %>
     </main>
 
     <%# Global Site Footer %>

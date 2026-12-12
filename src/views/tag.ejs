@@ -1,0 +1,104 @@
+<%# ==========================================================================
+  VIEW: Tag Listing Page (/artigos/tag/:tagSlug)
+  Displays all published articles linked to a specific tag with pagination
+  and a related popular tags strip for cross-topic exploration.
+  ========================================================================== -%>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%
+        const safeTotal = typeof totalArticles !== 'undefined' ? Number(totalArticles) : 0;
+        const safeCanonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : '';
+    %>
+    <%- include('partials/head-base', {
+        pageTitle: `#${tag.name} — Artigos | outOfBounds`,
+        metaDescription: `Artigos técnicos do outOfBounds marcados com a tag #${tag.name}.`,
+        canonicalUrl: safeCanonicalUrl,
+        stylesheets: [
+            '/css/main.css',
+            '/css/header.css',
+            '/css/search-modal.css',
+            '/css/account-drawer.css',
+            '/css/article-cards.css',
+            '/css/showcase.css'
+        ]
+    }) %>
+</head>
+<body>
+
+    <%# Global Site Header %>
+    <%- include('partials/header') %>
+
+    <main id="main-content" class="main-content main-content--with-banner">
+        <section class="page-hero-banner page-hero-banner--compact" aria-labelledby="tagHeroTitle">
+            <div class="container page-hero-inner">
+                <span class="page-hero-eyebrow">Tag Editorial</span>
+                <h1 id="tagHeroTitle" class="page-hero-title">#<%= tag.name %></h1>
+                <div class="page-hero-meta">
+                    <span class="page-hero-count-pill">
+                        <strong><%= safeTotal %></strong>
+                        <%= safeTotal === 1 ? 'artigo relacionado' : 'artigos relacionados' %>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <div class="container category-page-body">
+            <%- include('partials/breadcrumb', {
+                items: [
+                    { label: 'Início', href: '/' },
+                    { label: 'Artigos', href: '/artigos' },
+                    { label: `#${tag.name}` }
+                ]
+            }) %>
+
+            <section class="showcase-section articles-section" aria-label="Artigos marcados com #<%= tag.name %>">
+                <div class="articles-grid">
+                    <% if (Array.isArray(articles) && articles.length > 0) { %>
+                        <% articles.forEach((article) => { %>
+                            <%- include('partials/article-card', {
+                                article,
+                                variant: 'full',
+                                showCategory: true
+                            }) %>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-listing-state">
+                            <p class="no-articles">Ainda não há artigos publicados com a tag #<%= tag.name %>.</p>
+                            <a href="/artigos" class="empty-state-cta">Ver todos os artigos</a>
+                        </div>
+                    <% } %>
+                </div>
+
+                <%- include('partials/pagination', { pagination }) %>
+            </section>
+
+            <% if (Array.isArray(relatedTags) && relatedTags.length > 0) { %>
+                <section class="showcase-section home-tags-section" aria-labelledby="relatedTagsHeading">
+                    <div class="home-tags-box">
+                        <div class="home-tags-copy">
+                            <span class="showcase-eyebrow">Continue explorando</span>
+                            <h2 id="relatedTagsHeading">Outras tags populares</h2>
+                        </div>
+                        <ul class="discovery-tags-list">
+                            <% relatedTags.forEach((item) => { %>
+                                <li>
+                                    <a href="/artigos/tag/<%= item.slug %>" class="discovery-tag-pill">
+                                        #<%= item.name %>
+                                    </a>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+    </main>
+
+    <%# Global Site Footer %>
+    <%- include('partials/footer') %>
+
+    <script type="module" src="/js/main.js"></script>
+
+</body>
+</html>

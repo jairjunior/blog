@@ -9,6 +9,7 @@
     <%
         const safeCanonicalUrl = typeof canonicalUrl !== 'undefined' ? canonicalUrl : '';
         const safeOgImageUrl = typeof ogImageUrl !== 'undefined' ? ogImageUrl : '';
+        const safeJsonLd = typeof jsonLd !== 'undefined' ? jsonLd : '';
         const safePublishedIso = article.published_at ? new Date(article.published_at).toISOString() : '';
     %>
     <%- include('partials/head-base', {
@@ -17,6 +18,7 @@
         canonicalUrl: safeCanonicalUrl,
         ogType: 'article',
         ogImage: safeOgImageUrl,
+        jsonLd: safeJsonLd,
         articleMeta: {
             publishedTime: safePublishedIso,
             section: article.category_name,
@@ -73,7 +75,15 @@
             >
                 <% if (article.cover_image) { %>
                     <div class="article-cover-wrapper">
-                        <img src="/img/<%= article.cover_image %>" alt="Imagem de capa para o artigo <%= article.title %>" class="article-cover-featured">
+                        <img
+                            src="/img/<%= article.cover_image %>"
+                            alt="Imagem de capa para o artigo <%= article.title %>"
+                            class="article-cover-featured"
+                            width="1200"
+                            height="630"
+                            fetchpriority="high"
+                            decoding="async"
+                        >
                     </div>
                 <% } %>
 
@@ -133,6 +143,21 @@
                 <div class="article-body">
                     <%- article.content %>
                 </div>
+
+                <% if (typeof tags !== 'undefined' && Array.isArray(tags) && tags.length > 0) { %>
+                    <section class="article-tags-section" aria-label="Tags deste artigo">
+                        <span class="article-tags-label">Tags:</span>
+                        <ul class="article-tags-list">
+                            <% tags.forEach((tagItem) => { %>
+                                <li>
+                                    <a href="/artigos/tag/<%= tagItem.slug %>" class="article-tag-pill">
+                                        #<%= tagItem.name %>
+                                    </a>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    </section>
+                <% } %>
 
                 <%- include('partials/article-reactions', { safeEngagement, safeReactionCatalog }) %>
             </article>

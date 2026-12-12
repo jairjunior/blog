@@ -7,6 +7,7 @@
 
 import { initHeaderNavigation } from './header/navigation.js';
 import { initSearchModal } from './header/search-modal.js';
+import { initSearchFormValidation } from './header/search-validation.js';
 import { initProfileDropdown } from './header/profile-dropdown.js';
 import { initAccountDrawer } from './header/account-drawer.js';
 import { initAuthButtonsTooltip, highlightActiveCategory } from './header/nav-utils.js';
@@ -46,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    initSearchFormValidation();
     initAuthButtonsTooltip(expandedAuthBtnMediaQuery);
     highlightActiveCategory();
 });

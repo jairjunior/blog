@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0] - 2026-12-11
+
+### Added
+- **Editorial Showcase, Multi-Variant Cards & Full-Bleed Banners ([ADR-0006](docs/adr/0006-adopt-ssr-editorial-discovery-multi-variant-cards-and-bounded-telemetry.md)):**
+  - Redesigned the Home page (`/`) into four distinct editorial sections using five reusable card variants (`hero`, `compact`, `ranked`, `horizontal`, `full` in `src/views/partials/article-card.ejs` and `public/css/article-cards.css`) displaying author alongside date plus reaction and comment count badges (`tabular-nums`).
+  - Added full-bleed Transformative Teal hero banners (semantic `--hero-banner-*` Light/Dark tokens in `public/css/tokens.css`, layout in `public/css/showcase.css`), Recommended + Popular highlight panels on category pages (`/artigos/:categorySlug`), and quick category navigation on `/artigos`.
+- **Combined Filters, Pagination, Global Search & Tag Discovery:**
+  - Implemented `GET /artigos/busca` (`src/views/search.ejs`, `noindex, follow`) and `GET /artigos/tag/:tagSlug` (`src/views/tag.ejs`) registered ahead of `:categorySlug` in `src/routes/viewsRoutes.js`, plus clickable `#Tag` pills in `src/views/article.ejs` and dynamic popular tags/categories hydrated in `src/middlewares/routeContextMiddleware.js` (`src/models/tagModel.js`, `src/models/categoryModel.js`).
+  - Added combinable PT-BR query-string filters (`autor`, `ordenar`, `pagina`) via `src/views/partials/article-filters.ejs`, `src/views/partials/pagination.ejs`, `public/js/listings.js`, and `src/services/articleDiscoveryService.js` supporting `mais-recentes`, `mais-antigos`, `mais-vistos`, `mais-reagidos`, and `mais-comentados` (9 articles/page, automatic out-of-range page clamping, automatic hiding of the Author dropdown when fewer than 2 authors have published articles, and unfiltered catalog totals in the hero banner).
+  - Added deduplicated article view counting (`articles.views`, 30-minute bounded per-client window), `TechArticle` + `BreadcrumbList` JSON-LD (`src/views/partials/head-base.ejs`), and hero cover LCP attributes (`width="1200" height="630" fetchpriority="high"`).
+- **Automated Tests:** Added 16 new unit and HTTP integration tests in `tests/unit/articleDiscoveryService.test.js` and `tests/integration/showcase-search-tags.test.js`, bringing the suite to **153 passing tests across 80 suites**.
+
+### Security
+- Enforced strict allowlisted `ORDER BY` clauses, SQL `LIKE` wildcard escaping (`\`, `%`, `_`), XSS-safe JSON-LD `<` escaping (`\u003c`), and a 20-character continuous word ceiling on search terms across client (`public/js/header/search-validation.js`) and server (`articleDiscoveryService.hasOversizedSearchWord`) (CWE-20 / CWE-79 / CWE-89 / CWE-400).
+
 ## [1.8.1] - 2026-12-10
 
 ### Added

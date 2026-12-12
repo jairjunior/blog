@@ -1,0 +1,71 @@
+<%# ==========================================================================
+  PARTIAL: Combined Author & Sort Filter Bar
+  Progressive-enhancement GET form on `/artigos` and `/artigos/:categorySlug`:
+  - Renders the Author dropdown only when 2+ authors have published articles
+    in the current scope (auto-appears once a second author publishes).
+  - Auto-submits on `<select>` change via `public/js/listings.js`; renders
+    the explicit "Aplicar" submit button only inside `<noscript>`.
+  Expected locals: basePath, authors, showAuthorFilter, sortOptions, filters,
+  hasActiveFilters, totalArticles.
+  ========================================================================== -%>
+<%
+    const shouldShowAuthorFilter =
+        typeof showAuthorFilter !== 'undefined'
+            ? Boolean(showAuthorFilter)
+            : Array.isArray(authors) && authors.length > 1;
+%>
+<form
+    action="<%= basePath %>"
+    method="GET"
+    class="filters-bar"
+    role="search"
+    aria-label="Filtrar e ordenar artigos"
+    data-auto-submit-filters
+>
+    <div class="filters-bar-controls">
+        <% if (shouldShowAuthorFilter) { %>
+            <div class="filter-field">
+                <label for="filterAuthorSelect" class="filter-label">Autor</label>
+                <select id="filterAuthorSelect" name="autor" class="filter-select">
+                    <option value="">Todos os autores</option>
+                    <% authors.forEach((authorItem) => { %>
+                        <option
+                            value="<%= authorItem.slug %>"
+                            <%= filters.author === authorItem.slug ? 'selected' : '' %>
+                        >
+                            <%= authorItem.display_name %> (<%= authorItem.article_count %>)
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+        <% } %>
+
+        <div class="filter-field">
+            <label for="filterSortSelect" class="filter-label">Ordenar por</label>
+            <select id="filterSortSelect" name="ordenar" class="filter-select">
+                <% sortOptions.forEach((option) => { %>
+                    <option
+                        value="<%= option.value %>"
+                        <%= filters.sort === option.value ? 'selected' : '' %>
+                    >
+                        <%= option.label %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <noscript>
+                <button type="submit" class="filter-submit-btn">Aplicar</button>
+            </noscript>
+            <% if (hasActiveFilters) { %>
+                <a href="<%= basePath %>" class="filter-clear-link">Limpar filtros</a>
+            <% } %>
+        </div>
+    </div>
+
+    <p class="filters-bar-summary" role="status" aria-live="polite">
+        <strong><%= totalArticles %></strong>
+        <%= totalArticles === 1 ? 'artigo encontrado' : 'artigos encontrados' %>
+    </p>
+</form>
