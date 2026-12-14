@@ -99,6 +99,33 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             assert.equal(selfRes.body.data.id, 10);
         });
 
+        it('restricts PUT /api/users/:id to admins (blocking reader self-update bypass -> 403)', async () => {
+            const readerCookie = makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: true });
+
+            const readerPutRes = await request(app)
+                .put('/api/users/10')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', readerCookie)
+                .send({
+                    first_name: 'Reader',
+                    last_name: 'Bypass',
+                    email: 'bypass@test.local'
+                });
+            assert.equal(readerPutRes.status, 403);
+
+            const adminCookie = makeAuthCookieHeader({ id: 1, role: 'admin', isVerified: true });
+            const badIdRes = await request(app)
+                .put('/api/users/1abc')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', adminCookie)
+                .send({
+                    first_name: 'Admin',
+                    last_name: 'Edit',
+                    email: 'admin@test.local'
+                });
+            assert.equal(badIdRes.status, 400);
+        });
+
         it('protects POST /api/articles with RBAC (reader -> 403, verified admin -> 501)', async () => {
             const readerRes = await request(app)
                 .post('/api/articles')

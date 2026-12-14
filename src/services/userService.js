@@ -7,6 +7,7 @@
  *****************************************************************************/
 
 const userModel = require('../models/userModel');
+const { signVerificationToken, buildVerificationUrl } = require('../utils/authUtils');
 
 /**
  * Retrieves a paginated list of users using safe public columns (admin only).
@@ -57,10 +58,18 @@ async function updateUserProfile(userId, { firstName, lastName, email }) {
     });
 
     const updatedUser = await userModel.getPublicUserById(userId);
+    let verificationUrl = null;
+
+    if (emailChanged && updatedUser) {
+        const token = signVerificationToken(updatedUser.id, updatedUser.email);
+        verificationUrl = buildVerificationUrl(token);
+    }
+
     return {
         status: 'updated',
         user: updatedUser,
-        emailChanged
+        emailChanged,
+        verificationUrl
     };
 }
 
