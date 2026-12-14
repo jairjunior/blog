@@ -14,9 +14,9 @@ export default [
 
     js.configs.recommended,
 
-    // Backend CommonJS files (Node.js / Express) and automated tests
+    // Backend CommonJS files (Node.js / Express), CLI scripts, and automated tests
     {
-        files: ['app.js', 'src/**/*.js', 'tests/**/*.js'],
+        files: ['app.js', 'src/**/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
         languageOptions: {
             ecmaVersion: 'latest',
             sourceType: 'commonjs',

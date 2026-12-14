@@ -1,6 +1,6 @@
 {
   "name": "blog-jairjr",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Blog for my personal website www.jairjr.com.br using node.js.",
   "main": "index.js",
   "scripts": {
@@ -13,7 +13,8 @@
     "test": "node --require ./tests/setup-env.js --test \"tests/**/*.test.js\"",
     "test:unit": "node --require ./tests/setup-env.js --test \"tests/unit/**/*.test.js\"",
     "test:integration": "node --require ./tests/setup-env.js --test \"tests/integration/**/*.test.js\"",
-    "test:coverage": "node --require ./tests/setup-env.js --test --experimental-test-coverage \"tests/**/*.test.js\""
+    "test:coverage": "node --require ./tests/setup-env.js --test --experimental-test-coverage \"tests/**/*.test.js\"",
+    "backup-docs": "node scripts/backup-untracked.js"
   },
   "repository": {
     "type": "git",
