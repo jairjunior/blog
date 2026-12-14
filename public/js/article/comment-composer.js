@@ -1,8 +1,8 @@
 /**
  * @fileoverview Primary comment composer controller.
- * Handles comment submission (`POST /api/articles/:cat/:slug/comments`),
- * HTTP 429 cooldown countdowns, per-article comment-limit UI removal,
- * and delegation to the reauthentication modal when a session expires (HTTP 401).
+ * Sole owner of comment submission (`POST /api/articles/:cat/:slug/comments`),
+ * HTTP 401 session-recovery retry flow, HTTP 429 cooldown countdowns, and
+ * per-article comment-limit UI removal.
  */
 
 import { postJson, getFriendlyErrorMessage } from '../core/http.js';
@@ -12,16 +12,20 @@ import { createCountdown } from '../ui/countdown.js';
 import { initEmojiPicker } from './emoji-picker.js';
 
 /**
- * Initializes the primary article comment composer and returns state hooks
- * consumed by the session-reauthentication modal on draft retries.
+ * Initializes the primary article comment composer.
  *
  * @param {object} config - Composer configuration.
  * @param {string} config.articleApiBase - Base API URL for the current article.
- * @param {(draft: string, triggerEl: HTMLElement | null) => boolean} config.onSessionExpired
- *   Callback invoked on HTTP 401; returns true if the reauth modal handled it.
- * @returns {object} Composer controller exposing cooldown, limit, and feedback helpers.
+ * @param {(triggerEl: HTMLElement | null) => Promise<boolean>} [config.requestReauthentication]
+ *   Optional async credential prompt invoked on HTTP 401; resolves to `true`
+ *   when login succeeds and the composer should retry the submission.
+ * @param {() => void} [config.reloadPage] - Reload hook invoked on publish success.
  */
-export function initCommentComposer({ articleApiBase, onSessionExpired }) {
+export function initCommentComposer({
+    articleApiBase,
+    requestReauthentication = async () => false,
+    reloadPage = () => window.location.reload()
+}) {
     const commentForm = document.getElementById('commentForm');
     const commentTextArea = document.getElementById('commentTextArea');
     const commentFeedbackMessage = document.getElementById('commentFeedbackMessage');
@@ -36,9 +40,13 @@ export function initCommentComposer({ articleApiBase, onSessionExpired }) {
         textareaEl: commentTextArea
     });
 
+    if (!commentForm || !commentTextArea || !commentFeedbackMessage || !commentSubmitBtn) {
+        return;
+    }
+
     let isSubmittingComment = false;
     let activeCooldown = null;
-    let isCommentLimitReached = commentForm?.dataset.limitReached === 'true';
+    let isCommentLimitReached = commentForm.dataset.limitReached === 'true';
 
     /**
      * Starts a live cooldown countdown when the backend responds with HTTP 429
@@ -48,8 +56,6 @@ export function initCommentComposer({ articleApiBase, onSessionExpired }) {
      * @param {number} initialSeconds - Exact remaining cooldown seconds from the API.
      */
     const startCooldown = (initialSeconds) => {
-        if (!commentFeedbackMessage || !commentSubmitBtn) return;
-
         const seconds = Math.floor(Number(initialSeconds));
         if (!Number.isFinite(seconds) || seconds <= 0) return;
 
@@ -88,17 +94,14 @@ export function initCommentComposer({ articleApiBase, onSessionExpired }) {
         messageText = `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
     ) => {
         isCommentLimitReached = true;
-        if (commentForm) {
-            commentForm.dataset.limitReached = 'true';
-            const composerEl = commentForm.querySelector('.comment-composer');
-            if (composerEl) composerEl.remove();
-        }
-        if (commentFeedbackMessage) {
-            commentFeedbackMessage.classList.remove('fade-out', 'error-message');
-            commentFeedbackMessage.classList.add('comment-feedback-warning');
-            commentFeedbackMessage.setAttribute('role', 'status');
-            commentFeedbackMessage.textContent = `⚠️ ${messageText}`;
-        }
+        commentForm.dataset.limitReached = 'true';
+        const composerEl = commentForm.querySelector('.comment-composer');
+        if (composerEl) composerEl.remove();
+
+        commentFeedbackMessage.classList.remove('fade-out', 'error-message');
+        commentFeedbackMessage.classList.add('comment-feedback-warning');
+        commentFeedbackMessage.setAttribute('role', 'status');
+        commentFeedbackMessage.textContent = `⚠️ ${messageText}`;
     };
 
     /**
@@ -107,95 +110,112 @@ export function initCommentComposer({ articleApiBase, onSessionExpired }) {
      * @param {string} messageText - PT-BR message text (without prefix icon).
      */
     const setFeedbackError = (messageText) => {
-        if (commentFeedbackMessage) {
-            commentFeedbackMessage.textContent = `⚠️ ${messageText}`;
-        }
+        commentFeedbackMessage.textContent = `⚠️ ${messageText}`;
     };
 
-    if (commentForm && commentTextArea && commentFeedbackMessage && commentSubmitBtn) {
-        commentTextArea.addEventListener('input', () => {
-            commentTextArea.setCustomValidity('');
-            if (!activeCooldown && !isCommentLimitReached) {
-                commentFeedbackMessage.textContent = '';
+    /**
+     * Handles the server response for both initial submission and post-reauth
+     * retry from a single canonical branch.
+     *
+     * @param {{ ok: boolean, status: number, data: Record<string, unknown> }} result
+     * @param {string} originalBtnHtml - Original submit button markup.
+     * @param {boolean} isRetry - Whether this response came from a post-reauth retry.
+     * @returns {boolean} True when the submit button must remain locked after `finally`.
+     */
+    const handleSubmissionResult = ({ ok, status, data }, originalBtnHtml, isRetry) => {
+        if (ok) {
+            reloadPage();
+            return true;
+        }
+
+        if (status === 429) {
+            restoreButton(commentSubmitBtn, originalBtnHtml);
+
+            if (
+                data.code === 'COMMENT_COOLDOWN' &&
+                Number.isFinite(Number(data.remainingSeconds)) &&
+                Number(data.remainingSeconds) > 0
+            ) {
+                startCooldown(Number(data.remainingSeconds));
+                return true;
             }
-        });
 
-        commentForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            if (isSubmittingComment || commentSubmitBtn.disabled) return;
-
-            const commentContent = commentTextArea.value.trim();
-            if (!commentContent) {
-                commentTextArea.setCustomValidity(
-                    'Por favor, escreva um comentário antes de enviar.'
+            if (data.code === 'COMMENT_LIMIT_REACHED') {
+                applyLimitReachedUI(
+                    data.messagePt ||
+                        `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
                 );
-                commentTextArea.reportValidity();
+                return true;
+            }
+
+            setFeedbackError(
+                data.messagePt || 'Muitos envios de comentários. Aguarde alguns minutos.'
+            );
+            return false;
+        }
+
+        setFeedbackError(
+            data.messagePt ||
+                (isRetry
+                    ? 'Login realizado, mas houve erro ao postar o comentário.'
+                    : 'Não foi possível adicionar o comentário.')
+        );
+        return false;
+    };
+
+    commentTextArea.addEventListener('input', () => {
+        commentTextArea.setCustomValidity('');
+        if (!activeCooldown && !isCommentLimitReached) {
+            commentFeedbackMessage.textContent = '';
+        }
+    });
+
+    commentForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (isSubmittingComment || commentSubmitBtn.disabled) return;
+
+        const commentContent = commentTextArea.value.trim();
+        if (!commentContent) {
+            commentTextArea.setCustomValidity('Por favor, escreva um comentário antes de enviar.');
+            commentTextArea.reportValidity();
+            return;
+        }
+
+        commentFeedbackMessage.textContent = '';
+        commentFeedbackMessage.classList.remove('fade-out');
+
+        const originalBtnHtml = setButtonLoading(commentSubmitBtn, 'Enviando...');
+        isSubmittingComment = true;
+        let keepButtonLocked = false;
+
+        try {
+            const postEndpoint = `${articleApiBase}/comments`;
+            let result = await postJson(postEndpoint, { commentContent });
+
+            if (!result.ok && result.status === 401) {
+                const authenticated = await requestReauthentication(commentSubmitBtn);
+                if (!authenticated) {
+                    return;
+                }
+                result = await postJson(postEndpoint, { commentContent });
+                keepButtonLocked = handleSubmissionResult(result, originalBtnHtml, true);
                 return;
             }
 
-            commentFeedbackMessage.textContent = '';
-            commentFeedbackMessage.classList.remove('fade-out');
-
-            const originalBtnHtml = setButtonLoading(commentSubmitBtn, 'Enviando...');
-            isSubmittingComment = true;
-            let keepButtonLocked = false;
-
-            try {
-                const postEndpoint = `${articleApiBase}/comments`;
-                const { ok, status, data } = await postJson(postEndpoint, { commentContent });
-
-                if (ok) {
-                    keepButtonLocked = true;
-                    location.reload();
-                } else if (status === 401 && onSessionExpired(commentContent, commentSubmitBtn)) {
-                    // Reauthentication modal opened with the preserved comment draft
-                } else if (status === 429) {
-                    restoreButton(commentSubmitBtn, originalBtnHtml);
-
-                    if (
-                        data.code === 'COMMENT_COOLDOWN' &&
-                        Number.isFinite(Number(data.remainingSeconds)) &&
-                        Number(data.remainingSeconds) > 0
-                    ) {
-                        keepButtonLocked = true;
-                        startCooldown(Number(data.remainingSeconds));
-                    } else if (data.code === 'COMMENT_LIMIT_REACHED') {
-                        keepButtonLocked = true;
-                        applyLimitReachedUI(
-                            data.messagePt ||
-                                `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
-                        );
-                    } else {
-                        setFeedbackError(
-                            data.messagePt ||
-                                'Muitos envios de comentários. Aguarde alguns minutos.'
-                        );
-                    }
-                } else {
-                    setFeedbackError(data.messagePt || 'Não foi possível adicionar o comentário.');
-                }
-            } catch (error) {
-                console.error('Error submitting comment:', error);
-                setFeedbackError(
-                    getFriendlyErrorMessage(
-                        error,
-                        'Erro de conexão ao enviar o comentário. Tente novamente.'
-                    )
-                );
-            } finally {
-                isSubmittingComment = false;
-                if (!keepButtonLocked) {
-                    restoreButton(commentSubmitBtn, originalBtnHtml);
-                }
+            keepButtonLocked = handleSubmissionResult(result, originalBtnHtml, false);
+        } catch (error) {
+            console.error('Error submitting comment:', error);
+            setFeedbackError(
+                getFriendlyErrorMessage(
+                    error,
+                    'Erro de conexão ao enviar o comentário. Tente novamente.'
+                )
+            );
+        } finally {
+            isSubmittingComment = false;
+            if (!keepButtonLocked) {
+                restoreButton(commentSubmitBtn, originalBtnHtml);
             }
-        });
-    }
-
-    return {
-        applyLimitReachedUI,
-        startCooldown,
-        setFeedbackError,
-        maxCommentsLimit,
-        submitButton: commentSubmitBtn
-    };
+        }
+    });
 }

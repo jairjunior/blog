@@ -48,21 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initArticleReactions(articleContext);
     initEditedBadgeTooltips();
 
-    let reauthModal = null;
-
-    const composer = initCommentComposer({
+    const reauthPrompt = initReauthModal();
+    initCommentComposer({
         articleApiBase: articleContext.articleApiBase,
-        onSessionExpired: (draft, triggerEl) =>
-            Boolean(reauthModal?.openWithDraft(draft, triggerEl))
-    });
-
-    reauthModal = initReauthModal({
-        articleApiBase: articleContext.articleApiBase,
-        maxCommentsLimit: composer.maxCommentsLimit,
-        returnFocusEl: composer.submitButton,
-        onCooldown: composer.startCooldown,
-        onLimitReached: composer.applyLimitReachedUI,
-        onRetryError: composer.setFeedbackError
+        requestReauthentication: reauthPrompt.requestReauthentication
     });
 
     initCommentActions(articleContext);
