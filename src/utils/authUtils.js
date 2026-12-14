@@ -61,22 +61,42 @@ function getVerifyContextCookieBaseOptions() {
 }
 
 /**
+ * Normalizes either a camelCase domain identity object or a snake_case MySQL
+ * user row into the canonical camelCase session identity payload.
+ *
+ * @param {object} user - Domain user or DB row.
+ * @returns {{ id: number, email: string, firstName: string, lastName: string, avatarUrl: string | null, role: string, isVerified: boolean }}
+ */
+function toSessionUser(user) {
+    return {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName ?? user.first_name,
+        lastName: user.lastName ?? user.last_name,
+        avatarUrl: user.avatarUrl ?? user.avatar_url ?? null,
+        role: user.role,
+        isVerified: Boolean(user.isVerified ?? user.is_verified)
+    };
+}
+
+/**
  * Signs a session JWT bound to `TOKEN_PURPOSE.SESSION` with explicit `HS256`.
  *
- * @param {object} user - User record with snake_case DB columns.
+ * @param {object} user - Canonical camelCase identity or snake_case DB user row.
  * @returns {string} Signed session JWT.
  */
 function signSessionToken(user) {
+    const identity = toSessionUser(user);
     return jwt.sign(
         {
             purpose: TOKEN_PURPOSE.SESSION,
-            id: user.id,
-            email: user.email,
-            firstName: user.first_name,
-            lastName: user.last_name,
-            avatarUrl: user.avatar_url ?? null,
-            role: user.role,
-            isVerified: Boolean(user.is_verified)
+            id: identity.id,
+            email: identity.email,
+            firstName: identity.firstName,
+            lastName: identity.lastName,
+            avatarUrl: identity.avatarUrl,
+            role: identity.role,
+            isVerified: identity.isVerified
         },
         env.jwtSecret,
         {
@@ -84,6 +104,26 @@ function signSessionToken(user) {
             expiresIn: SESSION_TTL
         }
     );
+}
+
+/**
+ * Builds an absolute account-verification URL from trusted `env.appUrl` (CWE-640).
+ *
+ * @param {string} verificationToken - Signed 24h verification JWT.
+ * @returns {string} Trusted verification URL.
+ */
+function buildVerificationUrl(verificationToken) {
+    return `${env.appUrl}/verificar-conta?verificationToken=${encodeURIComponent(verificationToken)}`;
+}
+
+/**
+ * Builds an absolute password-reset URL from trusted `env.appUrl` (CWE-640).
+ *
+ * @param {string} resetToken - Signed 15m single-use reset JWT.
+ * @returns {string} Trusted password reset URL.
+ */
+function buildPasswordResetUrl(resetToken) {
+    return `${env.appUrl}/alterar-senha?resetToken=${encodeURIComponent(resetToken)}`;
 }
 
 /**
@@ -324,6 +364,9 @@ module.exports = {
     SESSION_MAX_AGE_MS,
     VERIFICATION_TTL,
     PASSWORD_RESET_TTL,
+    toSessionUser,
+    buildVerificationUrl,
+    buildPasswordResetUrl,
     signSessionToken,
     setAuthCookie,
     clearAuthCookie,
