@@ -33,6 +33,76 @@ function renderAuthActionPrompt(targetEl, authState, loginUrl, actionLabel) {
 }
 
 /**
+ * Applies the canonical saved/unsaved visual and ARIA state to the article
+ * bookmark button. Serves as the single DOM writer for `#saveArticleBtn`.
+ *
+ * @param {HTMLButtonElement | null} saveBtn - Bookmark button element.
+ * @param {boolean} isSaved - Whether the article is currently saved.
+ */
+export function applyBookmarkState(saveBtn, isSaved) {
+    if (!saveBtn) return;
+
+    const nextSaved = Boolean(isSaved);
+    saveBtn.dataset.saved = nextSaved ? 'true' : 'false';
+    saveBtn.setAttribute('aria-pressed', nextSaved ? 'true' : 'false');
+    saveBtn.setAttribute(
+        'aria-label',
+        nextSaved ? 'Remover artigo dos salvos' : 'Salvar artigo para ler depois'
+    );
+    saveBtn.title = nextSaved ? 'Artigo salvo' : 'Salvar artigo';
+    saveBtn.classList.toggle('is-saved', nextSaved);
+
+    const svg = saveBtn.querySelector('svg');
+    if (svg) svg.setAttribute('fill', nextSaved ? 'currentColor' : 'none');
+
+    const labelEl = saveBtn.querySelector('.article-save-label');
+    if (labelEl) labelEl.textContent = nextSaved ? 'Salvo' : 'Salvar';
+}
+
+/**
+ * Applies the canonical reaction counts, active pill state, accessible labels,
+ * and total counter to the 7-reaction bar. Serves as the single DOM writer for
+ * `#articleReactionsBar`.
+ *
+ * @param {object} elements - Reaction bar DOM elements.
+ * @param {HTMLElement | null} elements.reactionsBar - Container holding `.reaction-pill` buttons.
+ * @param {HTMLElement | null} [elements.totalEl] - Numeric total reactions element.
+ * @param {HTMLElement | null} [elements.totalLabelEl] - Singular/plural label element.
+ * @param {object} payload - Server reaction state payload.
+ * @param {Record<string, number>} [payload.counts] - Per-reaction count map.
+ * @param {string | null} [payload.userReaction] - Active reaction type or `null`.
+ * @param {number} [payload.totalReactions] - Aggregate reaction count.
+ */
+export function applyReactionBarState(
+    { reactionsBar, totalEl = null, totalLabelEl = null },
+    { counts = {}, userReaction = null, totalReactions = 0 } = {}
+) {
+    if (!reactionsBar) return;
+
+    const reactionButtons = Array.from(reactionsBar.querySelectorAll('.reaction-pill'));
+    const activeType = userReaction || null;
+
+    reactionButtons.forEach((pill) => {
+        const type = pill.dataset.reactionType;
+        const nextCount = typeof counts[type] === 'number' ? counts[type] : 0;
+        const isActive = type === activeType;
+
+        pill.classList.toggle('is-active', isActive);
+        pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+        const countEl = pill.querySelector('.reaction-count');
+        if (countEl) countEl.textContent = String(nextCount);
+
+        const labelText = pill.querySelector('.reaction-label')?.textContent || type;
+        pill.setAttribute('aria-label', `${labelText} (${nextCount})`);
+    });
+
+    const total = typeof totalReactions === 'number' ? totalReactions : 0;
+    if (totalEl) totalEl.textContent = String(total);
+    if (totalLabelEl) totalLabelEl.textContent = total === 1 ? 'reação' : 'reações';
+}
+
+/**
  * Initializes the top Save Article bookmark button (`PUT` / `DELETE /api/articles/:cat/:slug/save`).
  *
  * @param {object} context - Resolved article context from `.single-article`.
@@ -76,20 +146,7 @@ export function initArticleSaveButton({ articleApiBase, authState, loginUrl }) {
             }
 
             const nextSaved = Boolean(data.saved);
-            saveBtn.dataset.saved = nextSaved ? 'true' : 'false';
-            saveBtn.setAttribute('aria-pressed', nextSaved ? 'true' : 'false');
-            saveBtn.setAttribute(
-                'aria-label',
-                nextSaved ? 'Remover artigo dos salvos' : 'Salvar artigo para ler depois'
-            );
-            saveBtn.title = nextSaved ? 'Artigo salvo' : 'Salvar artigo';
-            saveBtn.classList.toggle('is-saved', nextSaved);
-
-            const svg = saveBtn.querySelector('svg');
-            if (svg) svg.setAttribute('fill', nextSaved ? 'currentColor' : 'none');
-
-            const labelEl = saveBtn.querySelector('.article-save-label');
-            if (labelEl) labelEl.textContent = nextSaved ? 'Salvo' : 'Salvar';
+            applyBookmarkState(saveBtn, nextSaved);
 
             feedbackEl.classList.add('is-success');
             feedbackEl.textContent = nextSaved
@@ -155,27 +212,7 @@ export function initArticleReactions({ articleApiBase, authState, loginUrl }) {
                 return;
             }
 
-            const counts = data.counts || {};
-            const activeType = data.userReaction || null;
-
-            reactionButtons.forEach((pill) => {
-                const type = pill.dataset.reactionType;
-                const nextCount = typeof counts[type] === 'number' ? counts[type] : 0;
-                const isActive = type === activeType;
-
-                pill.classList.toggle('is-active', isActive);
-                pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-
-                const countEl = pill.querySelector('.reaction-count');
-                if (countEl) countEl.textContent = String(nextCount);
-
-                const labelText = pill.querySelector('.reaction-label')?.textContent || type;
-                pill.setAttribute('aria-label', `${labelText} (${nextCount})`);
-            });
-
-            const total = typeof data.totalReactions === 'number' ? data.totalReactions : 0;
-            if (totalEl) totalEl.textContent = String(total);
-            if (totalLabelEl) totalLabelEl.textContent = total === 1 ? 'reação' : 'reações';
+            applyReactionBarState({ reactionsBar, totalEl, totalLabelEl }, data);
 
             feedbackEl.classList.add('is-success');
             feedbackEl.textContent =
