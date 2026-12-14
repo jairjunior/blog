@@ -39,6 +39,18 @@ export default [
         }
     },
 
+    // Editorial article Web Components (classic browser scripts)
+    {
+        files: ['public/content/**/*.js'],
+        languageOptions: {
+            ecmaVersion: 'latest',
+            sourceType: 'script',
+            globals: {
+                ...globals.browser
+            }
+        }
+    },
+
     // ESLint configuration file itself
     {
         files: ['eslint.config.mjs'],
