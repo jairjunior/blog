@@ -12,13 +12,12 @@
  * - Paginated reader activity queries (saved articles, reactions, comments)
  *****************************************************************************/
 
-const bcrypt = require('bcryptjs');
-const env = require('../config/env');
 const userModel = require('../models/userModel');
 const articleEngagementModel = require('../models/articleEngagementModel');
 const commentModel = require('../models/commentModel');
 const { REACTION_CATALOG } = require('./articleEngagementService');
-const { signVerificationToken } = require('../utils/authUtils');
+const { signVerificationToken, buildVerificationUrl } = require('../utils/authUtils');
+const { hashPassword, verifyPassword } = require('../utils/passwordUtils');
 const {
     PRESET_AVATARS,
     getPresetAvatar,
@@ -27,7 +26,6 @@ const {
     deleteCustomAvatarFile
 } = require('../utils/avatarUtils');
 
-const BCRYPT_SALT_ROUNDS = 10;
 const ACCOUNT_DELETE_CONFIRMATION_PHRASE = 'OUT OF BOUNDS';
 const REACTION_CATALOG_BY_TYPE = Object.freeze(
     Object.fromEntries(REACTION_CATALOG.map((item) => [item.type, item]))
@@ -124,7 +122,7 @@ async function updateAccountProfile(userId, { firstName, lastName, email, curren
             return { status: 'current_password_required' };
         }
 
-        const isPasswordValid = await bcrypt.compare(currentPassword, existing.password);
+        const isPasswordValid = await verifyPassword(currentPassword, existing.password);
         if (!isPasswordValid) {
             return { status: 'invalid_password' };
         }
@@ -154,7 +152,7 @@ async function updateAccountProfile(userId, { firstName, lastName, email, curren
 
     if (emailChanged && updatedUser) {
         const token = signVerificationToken(updatedUser.id, updatedUser.email);
-        verificationUrl = `${env.appUrl}/verificar-conta?verificationToken=${encodeURIComponent(token)}`;
+        verificationUrl = buildVerificationUrl(token);
     }
 
     return {
@@ -179,17 +177,17 @@ async function changeAccountPassword(userId, { currentPassword, newPassword }) {
         return { status: 'not_found' };
     }
 
-    const isCurrentValid = await bcrypt.compare(currentPassword, existing.password);
+    const isCurrentValid = await verifyPassword(currentPassword, existing.password);
     if (!isCurrentValid) {
         return { status: 'invalid_password' };
     }
 
-    const isSameAsCurrent = await bcrypt.compare(newPassword, existing.password);
+    const isSameAsCurrent = await verifyPassword(newPassword, existing.password);
     if (isSameAsCurrent) {
         return { status: 'same_password' };
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+    const hashedPassword = await hashPassword(newPassword);
     await userModel.updatePasswordById(userId, hashedPassword);
 
     const updatedUser = await userModel.getPublicUserById(userId);
@@ -340,7 +338,7 @@ async function deleteAccount(userId, { currentPassword, confirmationText }) {
         return { status: 'protected_account', reason: 'author' };
     }
 
-    const isPasswordValid = await bcrypt.compare(currentPassword, existing.password);
+    const isPasswordValid = await verifyPassword(currentPassword, existing.password);
     if (!isPasswordValid) {
         return { status: 'invalid_password' };
     }
