@@ -36,6 +36,12 @@ docker-compose.override.yml
 public/img/*
 !public/img/.gitkeep
 !public/img/icons.svg
+public/content/**
+!public/content/
+!public/content/.gitkeep
+!public/content/**/
+!public/content/**/*.js
+!public/content/**/*.css
 storage/avatars/*
 !storage/avatars/.gitkeep
 !storage/avatars/presets/
