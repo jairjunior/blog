@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.2] - 2026-12-14
+
+### Added
+- **Editorial Content Directory & CSP-Safe Web Components:**
+  - Established `public/content/` (with `.gitkeep` and `.gitignore` rules) to host per-article media (`AA-XX-article-slug/`) ignored by Git while versioning interactive `.js` and `.css` assets without colliding with SSR `/artigos` routes.
+  - Added browser-script ESLint rules for `public/content/**/*.js` in `eslint.config.mjs`.
+  - Added CSP-compliant `public/content/ES-01-stack-e-heap/ES-01-animations.js` (`<mem-stack-overflow>`, `<mem-heap-fragmentacao>`, `<mem-calculadora-pedido>`) using Constructable Stylesheets (`CSSStyleSheet` + `adoptedStyleSheets`) instead of inline `<style>` tags or `style="..."` attributes.
+  - Added `tests/unit/clientEditorialComponents.test.js` to guard all `public/content/**/*.js` scripts against CSP violations and verify custom element registration and interaction in JSDOM (**168 passing tests across 84 suites**).
+
 ## [1.9.1] - 2026-12-14
 
 ### Added
