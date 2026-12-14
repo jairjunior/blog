@@ -315,6 +315,17 @@
                 </div>
 
                 <form id="accountPasswordForm" class="account-form" novalidate>
+                    <%# Hidden username context for password managers and Chromium accessibility audit %>
+                    <input
+                        type="email"
+                        name="username"
+                        value="<%= profile.email %>"
+                        autocomplete="username"
+                        class="sr-only"
+                        tabindex="-1"
+                        aria-hidden="true"
+                        readonly
+                    >
                     <%- include('partials/password-field', {
                         id: 'currentPasswordInput',
                         name: 'currentPassword',
@@ -442,6 +453,17 @@
                     </ul>
 
                     <form id="deleteAccountForm" class="account-form" novalidate>
+                        <%# Hidden username context for password managers and Chromium accessibility audit %>
+                        <input
+                            type="email"
+                            name="username"
+                            value="<%= profile.email %>"
+                            autocomplete="username"
+                            class="sr-only"
+                            tabindex="-1"
+                            aria-hidden="true"
+                            readonly
+                        >
                         <div class="account-form-group">
                             <label for="deleteAccountPassword" class="account-form-label">
                                 Senha atual <span class="required-asterisk" aria-hidden="true">*</span>
