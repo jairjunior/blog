@@ -128,6 +128,11 @@ describe('client drawer -> open article CustomEvent sync', () => {
         drawerModule.initAccountDrawer();
         engagementModule.initArticleSaveButton(context);
 
+        // Simulate stale feedback left from an earlier save click on the article page
+        const saveFeedbackEl = dom.window.document.getElementById('articleSaveFeedback');
+        saveFeedbackEl.textContent = 'Artigo salvo na sua lista.';
+        saveFeedbackEl.classList.add('is-success');
+
         dom.window.document.querySelector('[data-account-drawer="saved"]').click();
         await flushAsync();
 
@@ -143,6 +148,8 @@ describe('client drawer -> open article CustomEvent sync', () => {
         assert.equal(saveBtn.getAttribute('aria-label'), 'Salvar artigo para ler depois');
         assert.equal(saveBtn.classList.contains('is-saved'), false);
         assert.equal(saveBtn.querySelector('.article-save-label').textContent, 'Salvar');
+        assert.equal(saveFeedbackEl.textContent, '');
+        assert.equal(saveFeedbackEl.classList.contains('is-success'), false);
     });
 
     it('removing a reaction in the drawer updates reaction counts AND aria-label on the open article', async () => {
@@ -185,6 +192,11 @@ describe('client drawer -> open article CustomEvent sync', () => {
         drawerModule.initAccountDrawer();
         engagementModule.initArticleReactions(context);
 
+        // Simulate stale feedback left from an earlier reaction click on the article page
+        const reactionFeedbackEl = dom.window.document.getElementById('articleReactionsFeedback');
+        reactionFeedbackEl.textContent = 'Reação registrada! Obrigado pelo feedback.';
+        reactionFeedbackEl.classList.add('is-success');
+
         dom.window.document.querySelector('[data-account-drawer="reactions"]').click();
         await flushAsync();
 
@@ -204,6 +216,8 @@ describe('client drawer -> open article CustomEvent sync', () => {
             dom.window.document.getElementById('articleTotalReactionsLabel').textContent,
             'reação'
         );
+        assert.equal(reactionFeedbackEl.textContent, '');
+        assert.equal(reactionFeedbackEl.classList.contains('is-success'), false);
     });
 
     it('deleting a comment for the open article in the drawer triggers SSR reload, while other articles do not', async () => {

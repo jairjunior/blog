@@ -128,6 +128,8 @@ export function initArticleSaveButton({
     document.addEventListener(ARTICLE_EVENTS.BOOKMARK_CHANGED, (event) => {
         if (!matchesArticleSlugs(event.detail, categorySlug, articleSlug)) return;
         applyBookmarkState(saveBtn, event.detail.saved);
+        feedbackEl.textContent = '';
+        feedbackEl.classList.remove('is-error', 'is-success');
     });
 
     let isSubmitting = false;
@@ -208,6 +210,8 @@ export function initArticleReactions({
     document.addEventListener(ARTICLE_EVENTS.REACTION_CHANGED, (event) => {
         if (!matchesArticleSlugs(event.detail, categorySlug, articleSlug)) return;
         applyReactionBarState({ reactionsBar, totalEl, totalLabelEl }, event.detail);
+        feedbackEl.textContent = '';
+        feedbackEl.classList.remove('is-error', 'is-success');
     });
 
     const reactionButtons = Array.from(reactionsBar.querySelectorAll('.reaction-pill'));
