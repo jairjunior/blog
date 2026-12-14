@@ -8,6 +8,7 @@
 
 import { getJson, putJson, deleteJson, getFriendlyErrorMessage } from '../core/http.js';
 import { formatLocalDateTimePt } from '../core/formatters.js';
+import { ARTICLE_EVENTS, dispatchArticleEvent } from '../core/article-events.js';
 import { createModalController } from '../ui/modal.js';
 
 const TAB_TITLES = {
@@ -48,88 +49,6 @@ function createSpriteIcon(name, { size = 16, fill = 'none' } = {}) {
     use.setAttribute('href', `/img/icons.svg#icon-${name}`);
     svg.appendChild(use);
     return svg;
-}
-
-/**
- * Returns true when the currently open page is the single-article view matching
- * the given category and article slugs.
- *
- * @param {string} categorySlug - Category slug.
- * @param {string} articleSlug - Article slug.
- * @returns {boolean}
- */
-function isViewingArticle(categorySlug, articleSlug) {
-    const articleEl = document.querySelector('.single-article');
-    return Boolean(
-        articleEl &&
-        articleEl.dataset.categorySlug === categorySlug &&
-        articleEl.dataset.articleSlug === articleSlug
-    );
-}
-
-/**
- * Synchronizes the currently open article page DOM when the reader removes
- * a bookmark belonging to the visible article from inside the activity drawer.
- */
-function syncOpenArticleBookmark(categorySlug, articleSlug) {
-    if (!isViewingArticle(categorySlug, articleSlug)) {
-        return;
-    }
-
-    const saveBtn = document.getElementById('saveArticleBtn');
-    if (!saveBtn) return;
-    saveBtn.dataset.saved = 'false';
-    saveBtn.setAttribute('aria-pressed', 'false');
-    saveBtn.setAttribute('aria-label', 'Salvar artigo para ler depois');
-    saveBtn.title = 'Salvar artigo';
-    saveBtn.classList.remove('is-saved');
-    const svg = saveBtn.querySelector('svg');
-    if (svg) svg.setAttribute('fill', 'none');
-    const labelEl = saveBtn.querySelector('.article-save-label');
-    if (labelEl) labelEl.textContent = 'Salvar';
-}
-
-/**
- * Synchronizes the open article reaction bar when a reaction is removed from
- * the activity drawer.
- */
-function syncOpenArticleReaction(categorySlug, articleSlug, data) {
-    if (!isViewingArticle(categorySlug, articleSlug)) {
-        return;
-    }
-
-    const reactionsBar = document.getElementById('articleReactionsBar');
-    if (!reactionsBar) return;
-
-    const counts = data?.counts || {};
-    const activeType = data?.userReaction || null;
-    reactionsBar.querySelectorAll('.reaction-pill').forEach((pill) => {
-        const type = pill.dataset.reactionType;
-        const nextCount = typeof counts[type] === 'number' ? counts[type] : 0;
-        const isActive = type === activeType;
-        pill.classList.toggle('is-active', isActive);
-        pill.setAttribute('aria-pressed', String(isActive));
-        const countEl = pill.querySelector('.reaction-count');
-        if (countEl) countEl.textContent = String(nextCount);
-    });
-
-    const total = typeof data?.totalReactions === 'number' ? data.totalReactions : 0;
-    const totalEl = document.getElementById('articleTotalReactions');
-    const totalLabelEl = document.getElementById('articleTotalReactionsLabel');
-    if (totalEl) totalEl.textContent = String(total);
-    if (totalLabelEl) totalLabelEl.textContent = total === 1 ? 'reação' : 'reações';
-}
-
-/**
- * Removes a deleted comment card from the currently open article page DOM if present.
- */
-function syncOpenArticleCommentDeleted(commentId) {
-    const item = document.querySelector(
-        `.comment-item[data-comment-id="${CSS.escape(String(commentId))}"]`
-    );
-    if (item) {
-        item.remove();
-    }
 }
 
 /**
@@ -312,7 +231,11 @@ export function initAccountDrawer({ onBeforeOpen = () => {} } = {}) {
                     const endpoint = `/api/articles/${encodeURIComponent(item.categorySlug)}/${encodeURIComponent(item.slug)}/save`;
                     const { ok, data } = await deleteJson(endpoint);
                     if (ok) {
-                        syncOpenArticleBookmark(item.categorySlug, item.slug);
+                        dispatchArticleEvent(ARTICLE_EVENTS.BOOKMARK_CHANGED, {
+                            categorySlug: item.categorySlug,
+                            articleSlug: item.slug,
+                            saved: false
+                        });
                         await loadCurrentTab();
                     } else {
                         actionBtn.disabled = false;
@@ -342,7 +265,13 @@ export function initAccountDrawer({ onBeforeOpen = () => {} } = {}) {
                         reactionType: item.reactionType
                     });
                     if (ok) {
-                        syncOpenArticleReaction(item.categorySlug, item.slug, data);
+                        dispatchArticleEvent(ARTICLE_EVENTS.REACTION_CHANGED, {
+                            categorySlug: item.categorySlug,
+                            articleSlug: item.slug,
+                            counts: data?.counts,
+                            userReaction: data?.userReaction ?? null,
+                            totalReactions: data?.totalReactions
+                        });
                         await loadCurrentTab();
                     } else {
                         actionBtn.disabled = false;
@@ -449,7 +378,11 @@ export function initAccountDrawer({ onBeforeOpen = () => {} } = {}) {
             try {
                 const { ok, data } = await deleteJson(`/api/comments/${item.id}`);
                 if (ok) {
-                    syncOpenArticleCommentDeleted(item.id);
+                    dispatchArticleEvent(ARTICLE_EVENTS.COMMENT_DELETED, {
+                        categorySlug: item.categorySlug,
+                        articleSlug: item.articleSlug,
+                        commentId: item.id
+                    });
                     await loadCurrentTab();
                 } else {
                     doDeleteBtn.disabled = false;

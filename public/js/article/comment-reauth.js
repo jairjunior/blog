@@ -1,7 +1,7 @@
 /**
  * @fileoverview Session-expired reauthentication modal controller for article
- * comments. Preserves unsent comment drafts across HTTP 401 responses, authenticates
- * the user in-place, and automatically retries the comment submission.
+ * comments. Prompts the user for credentials in-place via a Promise-based
+ * interface without owning comment submission or retry logic.
  */
 
 import { postJson, getFriendlyErrorMessage } from '../core/http.js';
@@ -11,26 +11,13 @@ import { createModalController } from '../ui/modal.js';
 import { initPasswordVisibilityToggles } from '../ui/password-toggle.js';
 
 /**
- * Initializes the reauthentication modal and binds automatic comment retry
- * after successful in-place login.
+ * Initializes the reauthentication modal and returns a Promise-based
+ * `requestReauthentication(triggerEl)` prompt that resolves to `true` after
+ * a successful `/api/auth/login` or `false` if cancelled/unavailable.
  *
- * @param {object} config - Modal configuration and composer callbacks.
- * @param {string} config.articleApiBase - Base API URL for the current article.
- * @param {number} config.maxCommentsLimit - Per-article maximum comment limit.
- * @param {HTMLElement | null} config.returnFocusEl - Default element to focus on close.
- * @param {(seconds: number) => void} config.onCooldown - Invoked if retry hits HTTP 429 cooldown.
- * @param {(message: string) => void} config.onLimitReached - Invoked if retry hits comment limit.
- * @param {(message: string) => void} config.onRetryError - Invoked on other retry errors.
- * @returns {{ openWithDraft: (draft: string, triggerEl?: HTMLElement | null) => boolean }}
+ * @returns {{ requestReauthentication: (triggerEl?: HTMLElement | null) => Promise<boolean> }}
  */
-export function initReauthModal({
-    articleApiBase,
-    maxCommentsLimit,
-    returnFocusEl,
-    onCooldown,
-    onLimitReached,
-    onRetryError
-}) {
+export function initReauthModal() {
     const reauthModal = document.getElementById('reauthModal');
     const reauthCloseBtn = document.getElementById('reauthCloseBtn');
     const reauthModalForm = document.getElementById('reauthModalForm');
@@ -38,22 +25,31 @@ export function initReauthModal({
     const modalPasswordInput = document.getElementById('modalPassword');
     const modalLoginFeedback = document.getElementById('modalLoginFeedbackMessage');
 
-    if (!reauthModal) {
-        return { openWithDraft: () => false };
+    if (!reauthModal || !reauthModalForm || !modalEmailInput || !modalPasswordInput) {
+        return { requestReauthentication: async () => false };
     }
 
-    let savedCommentDraft = '';
     let isSubmittingReauth = false;
+    let pendingPromise = null;
+    let resolvePending = null;
+
+    const settlePending = (authenticated) => {
+        if (!resolvePending) return;
+        const resolve = resolvePending;
+        pendingPromise = null;
+        resolvePending = null;
+        resolve(authenticated);
+    };
 
     const modalController = createModalController({
         modalEl: reauthModal,
         openClass: 'is-open',
         initialFocusEl: modalEmailInput,
-        returnFocusEl,
         canClose: () => !isSubmittingReauth,
         onClose: () => {
             if (modalLoginFeedback) modalLoginFeedback.textContent = '';
-            if (modalPasswordInput) modalPasswordInput.value = '';
+            modalPasswordInput.value = '';
+            settlePending(false);
         }
     });
 
@@ -63,95 +59,66 @@ export function initReauthModal({
         });
     }
 
-    if (reauthModalForm && modalEmailInput && modalPasswordInput && modalLoginFeedback) {
-        const reauthSubmitBtn = reauthModalForm.querySelector('button[type="submit"]');
-        initPasswordVisibilityToggles(reauthModalForm);
+    const reauthSubmitBtn = reauthModalForm.querySelector('button[type="submit"]');
+    initPasswordVisibilityToggles(reauthModalForm);
 
-        reauthModalForm.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            if (isSubmittingReauth) return;
+    reauthModalForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (isSubmittingReauth) return;
 
-            modalEmailInput.value = modalEmailInput.value.trim();
-            modalLoginFeedback.textContent = '';
+        modalEmailInput.value = modalEmailInput.value.trim();
+        if (modalLoginFeedback) modalLoginFeedback.textContent = '';
 
-            if (!reauthModalForm.checkValidity()) {
-                reauthModalForm.reportValidity();
-                return;
-            }
+        if (!reauthModalForm.checkValidity()) {
+            reauthModalForm.reportValidity();
+            return;
+        }
 
-            if (!validateEmailField(modalEmailInput)) {
-                return;
-            }
+        if (!validateEmailField(modalEmailInput)) {
+            return;
+        }
 
-            const email = modalEmailInput.value;
-            const password = modalPasswordInput.value;
-            const originalReauthHtml = setButtonLoading(reauthSubmitBtn, 'Autenticando...');
-            isSubmittingReauth = true;
-            let reauthAndCommentSucceeded = false;
+        const email = modalEmailInput.value;
+        const password = modalPasswordInput.value;
+        const originalReauthHtml = setButtonLoading(reauthSubmitBtn, 'Autenticando...');
+        isSubmittingReauth = true;
 
-            try {
-                const loginResult = await postJson('/api/auth/login', { email, password });
-                if (!loginResult.ok) {
+        try {
+            const loginResult = await postJson('/api/auth/login', { email, password });
+            if (!loginResult.ok) {
+                if (modalLoginFeedback) {
                     modalLoginFeedback.textContent =
                         loginResult.data.messagePt || 'E-mail e/ou senha inválidos.';
-                    return;
                 }
+                return;
+            }
 
-                // Automatically resubmit the preserved comment draft after login succeeds
-                const retryEndpoint = `${articleApiBase}/comments`;
-                const retryResult = await postJson(retryEndpoint, {
-                    commentContent: savedCommentDraft
-                });
-
-                if (retryResult.ok) {
-                    reauthAndCommentSucceeded = true;
-                    savedCommentDraft = '';
-                    modalController.close({ force: true });
-                    location.reload();
-                } else if (
-                    retryResult.status === 429 &&
-                    retryResult.data.code === 'COMMENT_COOLDOWN' &&
-                    Number.isFinite(Number(retryResult.data.remainingSeconds)) &&
-                    Number(retryResult.data.remainingSeconds) > 0
-                ) {
-                    modalController.close({ force: true, restoreFocus: true });
-                    onCooldown(Number(retryResult.data.remainingSeconds));
-                } else if (
-                    retryResult.status === 429 &&
-                    retryResult.data.code === 'COMMENT_LIMIT_REACHED'
-                ) {
-                    onLimitReached(
-                        retryResult.data.messagePt ||
-                            `Você atingiu o limite máximo de ${maxCommentsLimit} comentários neste artigo.`
-                    );
-                    modalController.close({ force: true });
-                } else {
-                    onRetryError(
-                        retryResult.data.messagePt ||
-                            'Login realizado, mas houve erro ao postar o comentário.'
-                    );
-                    modalController.close({ force: true, restoreFocus: true });
-                }
-            } catch (error) {
-                console.error('Error in reauthentication modal:', error);
+            settlePending(true);
+            modalController.close({ force: true });
+        } catch (error) {
+            console.error('Error in reauthentication modal:', error);
+            if (modalLoginFeedback) {
                 modalLoginFeedback.textContent = getFriendlyErrorMessage(
                     error,
                     'Erro de conexão com o servidor. Tente novamente.'
                 );
-            } finally {
-                isSubmittingReauth = false;
-                if (!reauthAndCommentSucceeded) {
-                    restoreButton(reauthSubmitBtn, originalReauthHtml);
-                }
             }
-        });
-    }
+        } finally {
+            isSubmittingReauth = false;
+            restoreButton(reauthSubmitBtn, originalReauthHtml);
+        }
+    });
 
     return {
-        openWithDraft: (draft, triggerEl = returnFocusEl) => {
-            savedCommentDraft = draft;
+        requestReauthentication: (triggerEl = null) => {
+            if (pendingPromise) {
+                return pendingPromise;
+            }
+            pendingPromise = new Promise((resolve) => {
+                resolvePending = resolve;
+            });
             modalController.open(triggerEl);
-            return true;
+            return pendingPromise;
         }
     };
 }

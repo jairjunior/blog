@@ -16,7 +16,7 @@ import { initCommentActions } from './article/comment-actions.js';
  * Extracts normalized article routing and authentication metadata from the
  * `.single-article` root container.
  *
- * @returns {{ articleApiBase: string, authState: string, loginUrl: string }}
+ * @returns {{ categorySlug: string, articleSlug: string, articleApiBase: string, authState: string, loginUrl: string }}
  */
 function resolveArticleContext() {
     const articleEl = document.querySelector('.single-article');
@@ -31,6 +31,8 @@ function resolveArticleContext() {
                   .replace(/^\/artigos\//, '/api/articles/');
 
     return {
+        categorySlug,
+        articleSlug,
         articleApiBase,
         authState: articleEl?.dataset.authState || 'guest',
         loginUrl: articleEl?.dataset.loginUrl || '/login'
@@ -46,22 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initArticleReactions(articleContext);
     initEditedBadgeTooltips();
 
-    let reauthModal = null;
-
-    const composer = initCommentComposer({
+    const reauthPrompt = initReauthModal();
+    initCommentComposer({
         articleApiBase: articleContext.articleApiBase,
-        onSessionExpired: (draft, triggerEl) =>
-            Boolean(reauthModal?.openWithDraft(draft, triggerEl))
+        requestReauthentication: reauthPrompt.requestReauthentication
     });
 
-    reauthModal = initReauthModal({
-        articleApiBase: articleContext.articleApiBase,
-        maxCommentsLimit: composer.maxCommentsLimit,
-        returnFocusEl: composer.submitButton,
-        onCooldown: composer.startCooldown,
-        onLimitReached: composer.applyLimitReachedUI,
-        onRetryError: composer.setFeedbackError
-    });
-
-    initCommentActions();
+    initCommentActions(articleContext);
 });
