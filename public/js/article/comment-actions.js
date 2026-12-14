@@ -4,15 +4,32 @@
  */
 
 import { patchJson, deleteJson, getFriendlyErrorMessage } from '../core/http.js';
+import { ARTICLE_EVENTS, matchesArticleSlugs } from '../core/article-events.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
 import { createModalController } from '../ui/modal.js';
 import { initEmojiPicker, createEmojiIconSvg } from './emoji-picker.js';
 
 /**
  * Initializes event delegation for editing and deleting comments on the page,
- * including the accessible delete confirmation modal (`#deleteCommentModal`).
+ * including the accessible delete confirmation modal (`#deleteCommentModal`)
+ * and SSR-consistent reload when a comment on the open article is deleted from
+ * the account activity drawer.
+ *
+ * @param {object} [options] - Optional article routing context and reload hook.
+ * @param {string} [options.categorySlug] - Active article category slug.
+ * @param {string} [options.articleSlug] - Active article slug.
+ * @param {() => void} [options.reloadPage] - Reload callback (defaults to `window.location.reload`).
  */
-export function initCommentActions() {
+export function initCommentActions({
+    categorySlug = '',
+    articleSlug = '',
+    reloadPage = () => window.location.reload()
+} = {}) {
+    document.addEventListener(ARTICLE_EVENTS.COMMENT_DELETED, (event) => {
+        if (!matchesArticleSlugs(event.detail, categorySlug, articleSlug)) return;
+        reloadPage();
+    });
+
     const commentsList = document.querySelector('.comments-list');
     const deleteCommentModal = document.getElementById('deleteCommentModal');
     const deleteCommentCloseBtn = document.getElementById('deleteCommentCloseBtn');

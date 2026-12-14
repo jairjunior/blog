@@ -5,6 +5,7 @@
  */
 
 import { putJson, deleteJson, getFriendlyErrorMessage } from '../core/http.js';
+import { ARTICLE_EVENTS, matchesArticleSlugs } from '../core/article-events.js';
 
 /**
  * Renders a safe inline prompt with an internal navigation link when a guest
@@ -103,17 +104,31 @@ export function applyReactionBarState(
 }
 
 /**
- * Initializes the top Save Article bookmark button (`PUT` / `DELETE /api/articles/:cat/:slug/save`).
+ * Initializes the top Save Article bookmark button (`PUT` / `DELETE /api/articles/:cat/:slug/save`)
+ * and subscribes to drawer bookmark sync events for the active article.
  *
  * @param {object} context - Resolved article context from `.single-article`.
+ * @param {string} [context.categorySlug] - Active article category slug.
+ * @param {string} [context.articleSlug] - Active article slug.
  * @param {string} context.articleApiBase - Base API URL for the current article.
  * @param {string} context.authState - `'guest'`, `'unverified'`, or `'verified'`.
  * @param {string} context.loginUrl - Safe relative login URL with `redirectTo`.
  */
-export function initArticleSaveButton({ articleApiBase, authState, loginUrl }) {
+export function initArticleSaveButton({
+    categorySlug = '',
+    articleSlug = '',
+    articleApiBase,
+    authState,
+    loginUrl
+}) {
     const saveBtn = document.getElementById('saveArticleBtn');
     const feedbackEl = document.getElementById('articleSaveFeedback');
     if (!saveBtn || !feedbackEl) return;
+
+    document.addEventListener(ARTICLE_EVENTS.BOOKMARK_CHANGED, (event) => {
+        if (!matchesArticleSlugs(event.detail, categorySlug, articleSlug)) return;
+        applyBookmarkState(saveBtn, event.detail.saved);
+    });
 
     let isSubmitting = false;
 
@@ -167,19 +182,33 @@ export function initArticleSaveButton({ articleApiBase, authState, loginUrl }) {
 
 /**
  * Initializes the highlighted 7-reaction bar at the bottom of the article
- * (`PUT /api/articles/:cat/:slug/reaction`).
+ * (`PUT /api/articles/:cat/:slug/reaction`) and subscribes to drawer reaction
+ * sync events for the active article.
  *
  * @param {object} context - Resolved article context from `.single-article`.
+ * @param {string} [context.categorySlug] - Active article category slug.
+ * @param {string} [context.articleSlug] - Active article slug.
  * @param {string} context.articleApiBase - Base API URL for the current article.
  * @param {string} context.authState - `'guest'`, `'unverified'`, or `'verified'`.
  * @param {string} context.loginUrl - Safe relative login URL with `redirectTo`.
  */
-export function initArticleReactions({ articleApiBase, authState, loginUrl }) {
+export function initArticleReactions({
+    categorySlug = '',
+    articleSlug = '',
+    articleApiBase,
+    authState,
+    loginUrl
+}) {
     const reactionsBar = document.getElementById('articleReactionsBar');
     const feedbackEl = document.getElementById('articleReactionsFeedback');
     const totalEl = document.getElementById('articleTotalReactions');
     const totalLabelEl = document.getElementById('articleTotalReactionsLabel');
     if (!reactionsBar || !feedbackEl) return;
+
+    document.addEventListener(ARTICLE_EVENTS.REACTION_CHANGED, (event) => {
+        if (!matchesArticleSlugs(event.detail, categorySlug, articleSlug)) return;
+        applyReactionBarState({ reactionsBar, totalEl, totalLabelEl }, event.detail);
+    });
 
     const reactionButtons = Array.from(reactionsBar.querySelectorAll('.reaction-pill'));
     let isSubmitting = false;
