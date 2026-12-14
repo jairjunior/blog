@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1] - 2026-12-14
+
+### Added
+- **Domain Glossary & Client ES Module Test Harness:**
+  - Added canonical domain glossary (`GLOSSARY.md`) pairing US English codebase vocabulary with PT-BR UI labels.
+  - Added `public/js/package.json` (`"type": "module"`), `jsdom` (`devDependency`), and `tests/helpers/jsdomEnv.js` to test client-side ES modules directly under `node:test`.
+  - Added 13 new client unit tests (`tests/unit/clientArticleEngagement.test.js`, `tests/unit/clientDrawerSync.test.js`, `tests/unit/clientCommentComposer.test.js`), bringing the suite to **166 passing tests across 83 suites**.
+
+### Changed
+- **Client-Side Article Interaction & Drawer Sync Architecture:**
+  - Consolidated bookmark and 7-reaction bar DOM/ARIA updates into canonical writers (`applyBookmarkState` and `applyReactionBarState`) in `public/js/article/engagement.js`.
+  - Introduced `public/js/core/article-events.js` (`ARTICLE_EVENTS`, `dispatchArticleEvent`, `matchesArticleSlugs`) so `public/js/header/account-drawer.js` communicates unidirectionally with open article pages without touching article DOM markup or `CSS.escape` selectors.
+  - Narrowed `public/js/article/comment-reauth.js` to a Promise-based credential prompt (`requestReauthentication`) and consolidated comment submission, HTTP 401 session-recovery retries, and HTTP 429 cooldown/limit handling inside `public/js/article/comment-composer.js`, eliminating circular callback wiring in `public/js/article.js`.
+
+### Fixed
+- Fixed missing `aria-label` updates on `.reaction-pill` buttons and stale inline feedback messages (`#articleSaveFeedback`, `#articleReactionsFeedback`) when removing bookmarks or reactions from `#accountActivityDrawer` while viewing the target article.
+- Aligned drawer-initiated comment deletions on the currently open article with SSR full-page reload in `public/js/article/comment-actions.js`, preventing partial client-side DOM drift.
+
 ## [1.9.0] - 2026-12-11
 
 ### Added
