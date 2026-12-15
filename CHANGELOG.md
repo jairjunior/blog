@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.5] - 2026-12-15
+
+### Added
+- **Dual-Adapter Editorial Persistence & Mock-Free Behavioral Tests:**
+  - Exported injectable model factories (`createArticleModel(db)`, `createArticleEngagementModel(db)`, `createCommentModel(db)`) and backward-compatible DI service factories (`createArticleDiscoveryService(deps)`, `createArticleEngagementService(deps)`, `createCommentService(deps)`) with per-instance discovery/view caches.
+  - Added `tests/helpers/inMemoryEditorialStore.js` (local-substitutable in-memory adapter) and `tests/unit/editorialInMemoryAdapters.test.js` exercising reactions/dislike ranking, progressive comment cooldowns, 3-comment cap, LGPD anonymization, and view deduplication without `mock.method()` or SQL regexes (**182 passing tests across 88 suites**).
+
+### Changed
+- Extracted `PUBLISHED_ARTICLE_FROM` in `src/models/articleModel.js` (removing 7 duplicated category/user/author `JOIN` blocks), centralized `NEGATIVE_REACTION_TYPE = 'dislike'` as a parameterized SQL argument across `articleModel.js` and `articleEngagementModel.js`, and moved the LGPD fallback label (`ANONYMIZED_AUTHOR_LABEL = 'Usuário removido'`) from raw SQL into `commentModel.formatCommentAuthorName`.
+
 ## [1.9.4] - 2026-12-14
 
 ### Added
