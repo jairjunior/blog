@@ -88,11 +88,18 @@ describe('articleModel.js & commentModel.js — Phase 4.2 Schema Contracts', () 
                 assert.doesNotMatch(sql, /SELECT \*/i);
             }
 
-            // getComments uses LEFT JOIN users + LGPD fallback and clamps limit to 100
+            // getComments uses LEFT JOIN users + JS domain LGPD fallback and clamps limit to 100
             const getCommentsSql = querySpy.mock.calls[1].arguments[0];
             assert.match(getCommentsSql, /\bLEFT JOIN users u ON c\.user_id = u\.id\b/);
-            assert.match(getCommentsSql, /'Usuário removido'/);
+            assert.doesNotMatch(getCommentsSql, /'Usuário removido'/);
             assert.deepEqual(querySpy.mock.calls[1].arguments[1], [12, 100]);
+
+            // Verify JS domain mapping resolves LGPD-anonymized authors cleanly
+            assert.equal(
+                commentModel.formatCommentAuthorName(null, null),
+                commentModel.ANONYMIZED_AUTHOR_LABEL
+            );
+            assert.equal(commentModel.formatCommentAuthorName('Ana', 'Silva'), 'Ana Silva');
         });
     });
 });
