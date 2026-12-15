@@ -4,13 +4,15 @@
  * Encapsulates parameterized SQL queries for published articles (`articles` table):
  * - Enforces `a.status = 'published'` across all public read, listing, search,
  *   and ID lookups (never exposing `draft`, `scheduled`, or `archived` rows)
+ * - Centralizes `PUBLISHED_ARTICLE_FROM` joins and `ARTICLE_SUMMARY_COLUMNS`
  * - Enforces explicit column projections and bounded `LIMIT`/`OFFSET` clauses (CWE-400)
  * - Uses strict allowlisted `ORDER BY` clauses for user-selected sort filters
- * - Returns `null` consistently when single-record lookups find no match
+ * - Exposes `createArticleModel(db)` for injectable persistence adapters
  *****************************************************************************/
 
 const databasePool = require('../config/database');
 const { clampLimit, clampOffset } = require('../utils/pagination');
+const { NEGATIVE_REACTION_TYPE } = require('./articleEngagementModel');
 
 const ARTICLE_SUMMARY_COLUMNS = `
       a.id, a.title, a.slug, a.summary, a.cover_image, a.published_at, a.views,
@@ -19,6 +21,13 @@ const ARTICLE_SUMMARY_COLUMNS = `
       au.slug AS author_slug,
       (SELECT COUNT(*) FROM article_reactions ar WHERE ar.article_id = a.id) AS reaction_count,
       (SELECT COUNT(*) FROM comments cm WHERE cm.article_id = a.id) AS comment_count
+`;
+
+const PUBLISHED_ARTICLE_FROM = `
+    FROM articles a
+    INNER JOIN categories c ON a.category_id = c.id
+    INNER JOIN users u ON a.author_id = u.id
+    LEFT JOIN authors au ON a.author_id = au.user_id
 `;
 
 const SORT_ORDER_CLAUSES = Object.freeze({
@@ -41,138 +50,134 @@ function escapeSqlLikePattern(rawTerm) {
 }
 
 /**
- * Retrieves the most recent published articles across all categories.
+ * Creates an article persistence adapter bound to the given database executor
+ * (`db.query`), defaulting to the shared MySQL connection pool.
  *
- * @param {number} [numberOfArticles=18] - Maximum number of articles (1–100).
- * @returns {Promise<object[]>} Published article summary records.
+ * @param {{ query: Function }} [db=databasePool] - Database query executor.
+ * @returns {object} Article repository methods.
  */
-async function getLatestArticles(numberOfArticles = 18) {
-    const safeLimit = clampLimit(numberOfArticles, 18);
-    const query = `
+function createArticleModel(db = databasePool) {
+    /**
+     * Retrieves the most recent published articles across all categories.
+     *
+     * @param {number} [numberOfArticles=18] - Maximum number of articles (1–100).
+     * @returns {Promise<object[]>} Published article summary records.
+     */
+    async function getLatestArticles(numberOfArticles = 18) {
+        const safeLimit = clampLimit(numberOfArticles, 18);
+        const query = `
     SELECT ${ARTICLE_SUMMARY_COLUMNS}
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE a.status = 'published'
     ORDER BY a.published_at DESC, a.id DESC
     LIMIT ?
   `;
-    const [rows] = await databasePool.query(query, [safeLimit]);
-    return rows;
-}
+        const [rows] = await db.query(query, [safeLimit]);
+        return rows;
+    }
 
-/**
- * Retrieves published articles belonging to a specific category slug with a
- * bounded row limit.
- *
- * @param {string} categorySlug - Category URL slug.
- * @param {number} [limit=50] - Maximum number of articles (1–100).
- * @returns {Promise<object[]>} Published article summaries for the category.
- */
-async function getArticlesByCategory(categorySlug, limit = 50) {
-    const safeLimit = clampLimit(limit, 50);
-    const query = `
+    /**
+     * Retrieves published articles belonging to a specific category slug with a
+     * bounded row limit.
+     *
+     * @param {string} categorySlug - Category URL slug.
+     * @param {number} [limit=50] - Maximum number of articles (1–100).
+     * @returns {Promise<object[]>} Published article summaries for the category.
+     */
+    async function getArticlesByCategory(categorySlug, limit = 50) {
+        const safeLimit = clampLimit(limit, 50);
+        const query = `
     SELECT ${ARTICLE_SUMMARY_COLUMNS}
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE c.slug = ? AND a.status = 'published'
     ORDER BY a.published_at DESC, a.id DESC
     LIMIT ?
   `;
-    const [rows] = await databasePool.query(query, [categorySlug, safeLimit]);
-    return rows;
-}
-
-/**
- * Retrieves the most-viewed published articles globally or within a category.
- *
- * @param {{ categorySlug?: string | null, limit?: number }} [options]
- * @returns {Promise<object[]>} Popular article summaries ordered by `views DESC`.
- */
-async function getPopularArticles({ categorySlug = null, limit = 4 } = {}) {
-    const safeLimit = clampLimit(limit, 4);
-    const params = [];
-    let categoryClause = '';
-
-    if (categorySlug) {
-        categoryClause = 'AND c.slug = ?';
-        params.push(categorySlug);
+        const [rows] = await db.query(query, [categorySlug, safeLimit]);
+        return rows;
     }
 
-    params.push(safeLimit);
+    /**
+     * Retrieves the most-viewed published articles globally or within a category.
+     *
+     * @param {{ categorySlug?: string | null, limit?: number }} [options]
+     * @returns {Promise<object[]>} Popular article summaries ordered by `views DESC`.
+     */
+    async function getPopularArticles({ categorySlug = null, limit = 4 } = {}) {
+        const safeLimit = clampLimit(limit, 4);
+        const params = [];
+        let categoryClause = '';
 
-    const query = `
+        if (categorySlug) {
+            categoryClause = 'AND c.slug = ?';
+            params.push(categorySlug);
+        }
+
+        params.push(safeLimit);
+
+        const query = `
     SELECT ${ARTICLE_SUMMARY_COLUMNS}
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE a.status = 'published'
       ${categoryClause}
     ORDER BY a.views DESC, a.published_at DESC, a.id DESC
     LIMIT ?
   `;
-    const [rows] = await databasePool.query(query, params);
-    return rows;
-}
-
-/**
- * Retrieves recommended published articles ranked by positive reader engagement
- * (non-dislike reactions + weighted comments), falling back to views and recency.
- *
- * @param {{ categorySlug?: string | null, limit?: number }} [options]
- * @returns {Promise<object[]>} Recommended article summaries.
- */
-async function getRecommendedArticles({ categorySlug = null, limit = 4 } = {}) {
-    const safeLimit = clampLimit(limit, 4);
-    const params = [];
-    let categoryClause = '';
-
-    if (categorySlug) {
-        categoryClause = 'AND c.slug = ?';
-        params.push(categorySlug);
+        const [rows] = await db.query(query, params);
+        return rows;
     }
 
-    params.push(safeLimit);
+    /**
+     * Retrieves recommended published articles ranked by positive reader engagement
+     * (non-dislike reactions + weighted comments), falling back to views and recency.
+     *
+     * @param {{ categorySlug?: string | null, limit?: number }} [options]
+     * @returns {Promise<object[]>} Recommended article summaries.
+     */
+    async function getRecommendedArticles({ categorySlug = null, limit = 4 } = {}) {
+        const safeLimit = clampLimit(limit, 4);
+        const params = [NEGATIVE_REACTION_TYPE];
+        let categoryClause = '';
 
-    const query = `
+        if (categorySlug) {
+            categoryClause = 'AND c.slug = ?';
+            params.push(categorySlug);
+        }
+
+        params.push(safeLimit);
+
+        const query = `
     SELECT ${ARTICLE_SUMMARY_COLUMNS},
       (
-        (SELECT COUNT(*) FROM article_reactions ar_pos WHERE ar_pos.article_id = a.id AND ar_pos.reaction_type <> 'dislike')
+        (SELECT COUNT(*) FROM article_reactions ar_pos WHERE ar_pos.article_id = a.id AND ar_pos.reaction_type <> ?)
         + ((SELECT COUNT(*) FROM comments cm_eng WHERE cm_eng.article_id = a.id) * 2)
       ) AS engagement_score
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE a.status = 'published'
       ${categoryClause}
     ORDER BY engagement_score DESC, a.views DESC, a.published_at DESC, a.id DESC
     LIMIT ?
   `;
-    const [rows] = await databasePool.query(query, params);
-    return rows;
-}
-
-/**
- * Lists published authors (globally or within a category) for the filter dropdown.
- *
- * @param {{ categorySlug?: string | null }} [options]
- * @returns {Promise<Array<{ slug: string, display_name: string, article_count: number }>>}
- */
-async function getPublishedAuthors({ categorySlug = null } = {}) {
-    const params = [];
-    let categoryClause = '';
-
-    if (categorySlug) {
-        categoryClause = 'AND c.slug = ?';
-        params.push(categorySlug);
+        const [rows] = await db.query(query, params);
+        return rows;
     }
 
-    const query = `
+    /**
+     * Lists published authors (globally or within a category) for the filter dropdown.
+     *
+     * @param {{ categorySlug?: string | null }} [options]
+     * @returns {Promise<Array<{ slug: string, display_name: string, article_count: number }>>}
+     */
+    async function getPublishedAuthors({ categorySlug = null } = {}) {
+        const params = [];
+        let categoryClause = '';
+
+        if (categorySlug) {
+            categoryClause = 'AND c.slug = ?';
+            params.push(categorySlug);
+        }
+
+        const query = `
     SELECT
       au.slug AS slug,
       COALESCE(au.display_name, CONCAT(u.first_name, ' ', u.last_name)) AS display_name,
@@ -186,60 +191,60 @@ async function getPublishedAuthors({ categorySlug = null } = {}) {
     GROUP BY au.user_id, au.slug, au.display_name, u.first_name, u.last_name
     ORDER BY display_name ASC
   `;
-    const [rows] = await databasePool.query(query, params);
-    return rows;
-}
-
-/**
- * Lists published articles with combinable filters (category, tag, author, search
- * term), allowlisted sort criteria, and bounded pagination.
- *
- * @param {object} [options]
- * @param {string | null} [options.categorySlug=null]
- * @param {string | null} [options.tagSlug=null]
- * @param {string | null} [options.authorSlug=null]
- * @param {string | null} [options.searchQuery=null]
- * @param {string} [options.sort='newest']
- * @param {number} [options.limit=9]
- * @param {number} [options.offset=0]
- * @returns {Promise<{ items: object[], total: number }>}
- */
-async function listFilteredArticles({
-    categorySlug = null,
-    tagSlug = null,
-    authorSlug = null,
-    searchQuery = null,
-    sort = 'newest',
-    limit = 9,
-    offset = 0
-} = {}) {
-    const safeLimit = clampLimit(limit, 9);
-    const safeOffset = clampOffset(offset);
-    const orderByClause = SORT_ORDER_CLAUSES[sort] || SORT_ORDER_CLAUSES.newest;
-
-    const whereClauses = ["a.status = 'published'"];
-    const filterParams = [];
-
-    if (categorySlug) {
-        whereClauses.push('c.slug = ?');
-        filterParams.push(categorySlug);
+        const [rows] = await db.query(query, params);
+        return rows;
     }
 
-    if (authorSlug) {
-        whereClauses.push('au.slug = ?');
-        filterParams.push(authorSlug);
-    }
+    /**
+     * Lists published articles with combinable filters (category, tag, author, search
+     * term), allowlisted sort criteria, and bounded pagination.
+     *
+     * @param {object} [options]
+     * @param {string | null} [options.categorySlug=null]
+     * @param {string | null} [options.tagSlug=null]
+     * @param {string | null} [options.authorSlug=null]
+     * @param {string | null} [options.searchQuery=null]
+     * @param {string} [options.sort='newest']
+     * @param {number} [options.limit=9]
+     * @param {number} [options.offset=0]
+     * @returns {Promise<{ items: object[], total: number }>}
+     */
+    async function listFilteredArticles({
+        categorySlug = null,
+        tagSlug = null,
+        authorSlug = null,
+        searchQuery = null,
+        sort = 'newest',
+        limit = 9,
+        offset = 0
+    } = {}) {
+        const safeLimit = clampLimit(limit, 9);
+        const safeOffset = clampOffset(offset);
+        const orderByClause = SORT_ORDER_CLAUSES[sort] || SORT_ORDER_CLAUSES.newest;
 
-    if (tagSlug) {
-        whereClauses.push(
-            'EXISTS (SELECT 1 FROM article_tags at_f INNER JOIN tags t_f ON t_f.id = at_f.tag_id WHERE at_f.article_id = a.id AND t_f.slug = ?)'
-        );
-        filterParams.push(tagSlug);
-    }
+        const whereClauses = ["a.status = 'published'"];
+        const filterParams = [];
 
-    if (searchQuery) {
-        const likePattern = `%${escapeSqlLikePattern(searchQuery)}%`;
-        whereClauses.push(`(
+        if (categorySlug) {
+            whereClauses.push('c.slug = ?');
+            filterParams.push(categorySlug);
+        }
+
+        if (authorSlug) {
+            whereClauses.push('au.slug = ?');
+            filterParams.push(authorSlug);
+        }
+
+        if (tagSlug) {
+            whereClauses.push(
+                'EXISTS (SELECT 1 FROM article_tags at_f INNER JOIN tags t_f ON t_f.id = at_f.tag_id WHERE at_f.article_id = a.id AND t_f.slug = ?)'
+            );
+            filterParams.push(tagSlug);
+        }
+
+        if (searchQuery) {
+            const likePattern = `%${escapeSqlLikePattern(searchQuery)}%`;
+            whereClauses.push(`(
             a.title LIKE ? ESCAPE '\\\\'
             OR a.summary LIKE ? ESCAPE '\\\\'
             OR a.content LIKE ? ESCAPE '\\\\'
@@ -251,68 +256,62 @@ async function listFilteredArticles({
                   AND (t_s.name LIKE ? ESCAPE '\\\\' OR t_s.slug LIKE ? ESCAPE '\\\\')
             )
         )`);
-        filterParams.push(likePattern, likePattern, likePattern, likePattern, likePattern);
-    }
+            filterParams.push(likePattern, likePattern, likePattern, likePattern, likePattern);
+        }
 
-    const whereSql = whereClauses.join('\n      AND ');
+        const whereSql = whereClauses.join('\n      AND ');
 
-    const countQuery = `
+        const countQuery = `
     SELECT COUNT(*) AS total
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE ${whereSql}
   `;
 
-    const listQuery = `
+        const listQuery = `
     SELECT ${ARTICLE_SUMMARY_COLUMNS}
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE ${whereSql}
     ORDER BY ${orderByClause}
     LIMIT ? OFFSET ?
   `;
 
-    const [[countRows], [itemRows]] = await Promise.all([
-        databasePool.query(countQuery, filterParams),
-        databasePool.query(listQuery, [...filterParams, safeLimit, safeOffset])
-    ]);
+        const [[countRows], [itemRows]] = await Promise.all([
+            db.query(countQuery, filterParams),
+            db.query(listQuery, [...filterParams, safeLimit, safeOffset])
+        ]);
 
-    const total = Number(countRows[0]?.total || 0);
-    return { items: itemRows, total };
-}
+        const total = Number(countRows[0]?.total || 0);
+        return { items: itemRows, total };
+    }
 
-/**
- * Atomically increments the view counter of a published article.
- *
- * @param {number} articleId - Numeric article ID.
- * @returns {Promise<number>} Number of affected rows.
- */
-async function incrementArticleViews(articleId) {
-    const query = `
+    /**
+     * Atomically increments the view counter of a published article.
+     *
+     * @param {number} articleId - Numeric article ID.
+     * @returns {Promise<number>} Number of affected rows.
+     */
+    async function incrementArticleViews(articleId) {
+        const query = `
     UPDATE articles
     SET views = views + 1
     WHERE id = ?
       AND status = 'published'
     LIMIT 1
   `;
-    const [result] = await databasePool.query(query, [articleId]);
-    return result?.affectedRows || 0;
-}
+        const [result] = await db.query(query, [articleId]);
+        return result?.affectedRows || 0;
+    }
 
-/**
- * Retrieves a single published article with author profile details by category
- * and article slugs.
- *
- * @param {string} categorySlug - Category URL slug.
- * @param {string} articleSlug - Article URL slug.
- * @returns {Promise<object | null>} Full published article record or null.
- */
-async function getArticleBySlugs(categorySlug, articleSlug) {
-    const query = `
+    /**
+     * Retrieves a single published article with author profile details by category
+     * and article slugs.
+     *
+     * @param {string} categorySlug - Category URL slug.
+     * @param {string} articleSlug - Article URL slug.
+     * @returns {Promise<object | null>} Full published article record or null.
+     */
+    async function getArticleBySlugs(categorySlug, articleSlug) {
+        const query = `
     SELECT
       a.id, a.title, a.slug, a.summary, a.content, a.cover_image, a.published_at, a.updated_at, a.views,
       c.name                                                           AS category_name,
@@ -322,30 +321,27 @@ async function getArticleBySlugs(categorySlug, articleSlug) {
       au.bio                                                           AS author_bio,
       au.created_at                                                    AS author_created_at,
       u.avatar_url                                                     AS author_avatar
-    FROM articles a
-    INNER JOIN categories c ON a.category_id = c.id
-    INNER JOIN users u ON a.author_id = u.id
-    LEFT JOIN authors au ON a.author_id = au.user_id
+    ${PUBLISHED_ARTICLE_FROM}
     WHERE c.slug = ?
       AND a.slug = ?
       AND a.status = 'published'
     LIMIT 1
   `;
-    const [rows] = await databasePool.query(query, [categorySlug, articleSlug]);
-    return rows[0] || null;
-}
+        const [rows] = await db.query(query, [categorySlug, articleSlug]);
+        return rows[0] || null;
+    }
 
-/**
- * Retrieves the numeric ID and title of a published article by category and
- * article slugs. Restricts lookup to `a.status = 'published'` so drafts/archived
- * articles cannot receive public interactions such as comments.
- *
- * @param {string} categorySlug - Category URL slug.
- * @param {string} articleSlug - Article URL slug.
- * @returns {Promise<{ id: number, title: string } | null>} Article summary or null if not found.
- */
-async function getArticleIdBySlugs(categorySlug, articleSlug) {
-    const query = `
+    /**
+     * Retrieves the numeric ID and title of a published article by category and
+     * article slugs. Restricts lookup to `a.status = 'published'` so drafts/archived
+     * articles cannot receive public interactions such as comments.
+     *
+     * @param {string} categorySlug - Category URL slug.
+     * @param {string} articleSlug - Article URL slug.
+     * @returns {Promise<{ id: number, title: string } | null>} Article summary or null if not found.
+     */
+    async function getArticleIdBySlugs(categorySlug, articleSlug) {
+        const query = `
     SELECT a.id, a.title
     FROM articles a
     INNER JOIN categories c ON a.category_id = c.id
@@ -354,20 +350,29 @@ async function getArticleIdBySlugs(categorySlug, articleSlug) {
       AND a.status = 'published'
     LIMIT 1
   `;
-    const [rows] = await databasePool.query(query, [categorySlug, articleSlug]);
-    return rows[0] || null;
+        const [rows] = await db.query(query, [categorySlug, articleSlug]);
+        return rows[0] || null;
+    }
+
+    return {
+        getLatestArticles,
+        getArticlesByCategory,
+        getPopularArticles,
+        getRecommendedArticles,
+        getPublishedAuthors,
+        listFilteredArticles,
+        incrementArticleViews,
+        getArticleBySlugs,
+        getArticleIdBySlugs
+    };
 }
+
+const defaultArticleModel = createArticleModel();
 
 module.exports = {
     SORT_ORDER_CLAUSES,
+    PUBLISHED_ARTICLE_FROM,
     escapeSqlLikePattern,
-    getLatestArticles,
-    getArticlesByCategory,
-    getPopularArticles,
-    getRecommendedArticles,
-    getPublishedAuthors,
-    listFilteredArticles,
-    incrementArticleViews,
-    getArticleBySlugs,
-    getArticleIdBySlugs
+    createArticleModel,
+    ...defaultArticleModel
 };
