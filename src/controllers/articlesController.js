@@ -12,7 +12,12 @@
 const articleEngagementService = require('../services/articleEngagementService');
 const { ARTICLE_NOT_FOUND_JSON } = require('../middlewares/validateMiddleware');
 const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
+const { respondFromOutcome } = require('../utils/outcomeTranslator');
 const { printSecurityAudit } = require('../utils/logger');
+
+const ARTICLE_ENGAGEMENT_OUTCOMES = Object.freeze({
+    article_not_found: { httpStatus: 404, payload: ARTICLE_NOT_FOUND_JSON }
+});
 
 /**
  * Handles `POST /api/articles`.
@@ -48,8 +53,8 @@ async function toggleReaction(req, res) {
             reactionType
         });
 
-        if (result.status === 'article_not_found') {
-            return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
+        if (respondFromOutcome(req, res, result, ARTICLE_ENGAGEMENT_OUTCOMES)) {
+            return;
         }
 
         printSecurityAudit(
