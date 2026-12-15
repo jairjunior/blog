@@ -50,12 +50,19 @@ async function updateUserProfile(userId, { firstName, lastName, email }) {
     }
 
     const emailChanged = existing.email !== email;
-    await userModel.updateUserProfileById(userId, {
-        firstName,
-        lastName,
-        email,
-        ...(emailChanged ? { isVerified: false } : {})
-    });
+    try {
+        await userModel.updateUserProfileById(userId, {
+            firstName,
+            lastName,
+            email,
+            ...(emailChanged ? { isVerified: false } : {})
+        });
+    } catch (error) {
+        if (error && error.code === 'ER_DUP_ENTRY') {
+            return { status: 'email_in_use' };
+        }
+        throw error;
+    }
 
     const updatedUser = await userModel.getPublicUserById(userId);
     let verificationUrl = null;

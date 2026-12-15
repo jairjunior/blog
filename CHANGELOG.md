@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.6] - 2026-12-15
+
+### Added
+- **Declarative Domain Outcome Translator (`src/utils/outcomeTranslator.js`):**
+  - Added `respondFromOutcome(req, res, result, outcomeMap)` to translate domain service failure/block statuses into standardized HTTP JSON responses, forensic logs (`block`, `warn`, `audit`), and custom headers (`Retry-After`).
+  - Added unit tests in `tests/unit/outcomeTranslator.test.js` and `ER_DUP_ENTRY` translation tests in `tests/unit/userService.test.js` (**187 passing tests across 89 suites**).
+
+### Changed
+- Moved MySQL `ER_DUP_ENTRY` translation into `authService.registerUser` and `userService.updateUserProfile` (`{ status: 'email_in_use' }`), removing raw database driver error handling from `authController.js` and `usersController.js`.
+- Migrated error and block outcome chains in `accountController.js`, `commentsController.js`, `articlesController.js`, and `usersController.js` to `respondFromOutcome` while preserving all HTTP status codes, JSON payloads, headers, and forensic log tags.
+
 ## [1.9.5] - 2026-12-15
 
 ### Added

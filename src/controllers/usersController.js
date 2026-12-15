@@ -10,11 +10,23 @@ const emailService = require('../services/emailService');
 const { setAuthCookie } = require('../utils/authUtils');
 const { maskEmail } = require('../utils/validators');
 const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
+const { respondFromOutcome } = require('../utils/outcomeTranslator');
 const { printSecurityAudit, printError } = require('../utils/logger');
 
 const USER_NOT_FOUND = Object.freeze({
     messageEn: 'User not found.',
     messagePt: 'Usuário não encontrado.'
+});
+
+const UPDATE_USER_OUTCOMES = Object.freeze({
+    not_found: { httpStatus: 404, payload: USER_NOT_FOUND },
+    email_in_use: {
+        httpStatus: 409,
+        payload: {
+            messageEn: 'This email address is already in use.',
+            messagePt: 'Este endereço de e-mail já está em uso.'
+        }
+    }
 });
 
 /**
@@ -95,8 +107,8 @@ async function updateUser(req, res) {
             email
         });
 
-        if (result.status === 'not_found') {
-            return sendError(res, 404, USER_NOT_FOUND);
+        if (respondFromOutcome(req, res, result, UPDATE_USER_OUTCOMES)) {
+            return;
         }
 
         // Refresh auth cookie if the admin updated their own profile
@@ -130,13 +142,6 @@ async function updateUser(req, res) {
             data: result.user
         });
     } catch (error) {
-        if (error.code === 'ER_DUP_ENTRY') {
-            return sendError(res, 409, {
-                messageEn: 'This email address is already in use.',
-                messagePt: 'Este endereço de e-mail já está em uso.'
-            });
-        }
-
         return sendServerError(req, res, 'DB_ERROR_CONNECTION_OR_QUERY', error);
     }
 }

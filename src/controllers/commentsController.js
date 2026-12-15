@@ -15,13 +15,9 @@
 const commentService = require('../services/commentService');
 const { ARTICLE_NOT_FOUND_JSON } = require('../middlewares/validateMiddleware');
 const { formatRemainingDuration } = require('../utils/formatters');
-const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
-const {
-    printConsoleError,
-    printConsoleWarning,
-    printRateLimitBlock,
-    printSecurityAudit
-} = require('../utils/logger');
+const { sendSuccess, sendServerError } = require('../utils/httpResponses');
+const { respondFromOutcome } = require('../utils/outcomeTranslator');
+const { printConsoleError, printSecurityAudit } = require('../utils/logger');
 
 const LEXICAL_BLOCKED_PAYLOAD = Object.freeze({
     code: 'LEXICAL_FILTER_BLOCKED',
@@ -37,40 +33,43 @@ const COMMENT_SERVER_ERROR = Object.freeze({
 });
 
 /**
- * Logs a lexical blocklist rejection and sends HTTP 400 `LEXICAL_FILTER_BLOCKED`.
+ * Builds the `blocked_lexical` outcome descriptor with forensic warning metadata.
  */
-function sendLexicalBlocked(req, res, logMessage) {
-    printConsoleWarning('COMMENTS_WARN_BLOCKLIST_REJECTED', logMessage, req);
-    return sendError(res, 400, LEXICAL_BLOCKED_PAYLOAD);
+function buildLexicalBlockedOutcome(logMessage) {
+    return {
+        httpStatus: 400,
+        warn: { event: 'COMMENTS_WARN_BLOCKLIST_REJECTED', message: logMessage },
+        payload: LEXICAL_BLOCKED_PAYLOAD
+    };
 }
 
 /**
  * Handles shared `not_found` (404) and `forbidden` (403 + IDOR warning log)
- * outcomes for comment edit/delete operations.
+ * outcomes for comment edit/delete operations via `respondFromOutcome`.
  *
- * @returns {import('express').Response | null} Response if handled, or null.
+ * @returns {boolean} True when an error response was emitted.
  */
 function handleMissingOrForbidden(req, res, { result, actorId, commentId, verbEn, verbPt }) {
-    if (result.status === 'not_found') {
-        return sendError(res, 404, {
-            messageEn: 'Comment not found.',
-            messagePt: 'Comentário não encontrado.'
-        });
-    }
-
-    if (result.status === 'forbidden') {
-        printConsoleWarning(
-            'USERS_WARN_IDOR_ATTEMPT',
-            `User ID: [${actorId}] attempted to ${verbEn} comment ID: [${commentId}] owned by user ID: [${result.ownerId}]`,
-            req
-        );
-        return sendError(res, 403, {
-            messageEn: `You do not have permission to ${verbEn} this comment.`,
-            messagePt: `Você não tem permissão para ${verbPt} este comentário.`
-        });
-    }
-
-    return null;
+    return respondFromOutcome(req, res, result, {
+        not_found: {
+            httpStatus: 404,
+            payload: {
+                messageEn: 'Comment not found.',
+                messagePt: 'Comentário não encontrado.'
+            }
+        },
+        forbidden: (r) => ({
+            httpStatus: 403,
+            warn: {
+                event: 'USERS_WARN_IDOR_ATTEMPT',
+                message: `User ID: [${actorId}] attempted to ${verbEn} comment ID: [${commentId}] owned by user ID: [${r.ownerId}]`
+            },
+            payload: {
+                messageEn: `You do not have permission to ${verbEn} this comment.`,
+                messagePt: `Você não tem permissão para ${verbPt} este comentário.`
+            }
+        })
+    });
 }
 
 /**
@@ -101,46 +100,42 @@ async function postComment(req, res) {
             commentContent
         });
 
-        if (result.status === 'blocked_lexical') {
-            return sendLexicalBlocked(
-                req,
-                res,
+        const handled = respondFromOutcome(req, res, result, {
+            blocked_lexical: buildLexicalBlockedOutcome(
                 `Comment rejected by lexical filter for user ID: [${userId}] on [${categorySlug}/${articleSlug}]`
-            );
-        }
-
-        if (result.status === 'article_not_found') {
-            return sendError(res, 404, ARTICLE_NOT_FOUND_JSON);
-        }
-
-        if (result.status === 'limit_reached') {
-            printRateLimitBlock(
-                'COMMENTS_BLOCK_LIMIT_REACHED',
-                `Per-article comment cap (${result.maxComments}) reached by user ID: [${userId}] on article ID: [${result.articleId}]`,
-                req
-            );
-            return sendError(res, 429, {
-                code: 'COMMENT_LIMIT_REACHED',
-                messageEn: `You have reached the maximum limit of ${result.maxComments} comments on this article.`,
-                messagePt: `Você atingiu o limite máximo de ${result.maxComments} comentários neste artigo.`
-            });
-        }
-
-        if (result.status === 'cooldown') {
-            const wait = formatRemainingDuration(result.remainingSeconds);
-            printRateLimitBlock(
-                'COMMENTS_BLOCK_COOLDOWN',
-                `Comment cooldown active for user ID: [${userId}] on article ID: [${result.articleId}]. Remaining: ${result.remainingSeconds}s`,
-                req
-            );
-            res.set('Retry-After', String(result.remainingSeconds));
-            return sendError(res, 429, {
-                code: 'COMMENT_COOLDOWN',
-                remainingSeconds: result.remainingSeconds,
-                messageEn: `Wait ${wait.en} to comment again on this article.`,
-                messagePt: `Aguarde ${wait.pt} para comentar novamente neste artigo.`
-            });
-        }
+            ),
+            article_not_found: { httpStatus: 404, payload: ARTICLE_NOT_FOUND_JSON },
+            limit_reached: (r) => ({
+                httpStatus: 429,
+                block: {
+                    event: 'COMMENTS_BLOCK_LIMIT_REACHED',
+                    message: `Per-article comment cap (${r.maxComments}) reached by user ID: [${userId}] on article ID: [${r.articleId}]`
+                },
+                payload: {
+                    code: 'COMMENT_LIMIT_REACHED',
+                    messageEn: `You have reached the maximum limit of ${r.maxComments} comments on this article.`,
+                    messagePt: `Você atingiu o limite máximo de ${r.maxComments} comentários neste artigo.`
+                }
+            }),
+            cooldown: (r) => {
+                const wait = formatRemainingDuration(r.remainingSeconds);
+                return {
+                    httpStatus: 429,
+                    headers: { 'Retry-After': String(r.remainingSeconds) },
+                    block: {
+                        event: 'COMMENTS_BLOCK_COOLDOWN',
+                        message: `Comment cooldown active for user ID: [${userId}] on article ID: [${r.articleId}]. Remaining: ${r.remainingSeconds}s`
+                    },
+                    payload: {
+                        code: 'COMMENT_COOLDOWN',
+                        remainingSeconds: r.remainingSeconds,
+                        messageEn: `Wait ${wait.en} to comment again on this article.`,
+                        messagePt: `Aguarde ${wait.pt} para comentar novamente neste artigo.`
+                    }
+                };
+            }
+        });
+        if (handled) return;
 
         if (result.notificationFailed && result.notificationError) {
             printConsoleError('COMMENTS_ERROR_NOTIFY_EMAIL', result.notificationError, req);
@@ -182,22 +177,27 @@ async function updateComment(req, res) {
             commentContent
         });
 
-        if (result.status === 'blocked_lexical') {
-            return sendLexicalBlocked(
-                req,
-                res,
-                `Comment edit rejected by lexical filter for user ID: [${userId}] on comment ID: [${commentId}]`
-            );
+        if (
+            respondFromOutcome(req, res, result, {
+                blocked_lexical: buildLexicalBlockedOutcome(
+                    `Comment edit rejected by lexical filter for user ID: [${userId}] on comment ID: [${commentId}]`
+                )
+            })
+        ) {
+            return;
         }
 
-        const handled = handleMissingOrForbidden(req, res, {
-            result,
-            actorId: userId,
-            commentId,
-            verbEn: 'edit',
-            verbPt: 'editar'
-        });
-        if (handled) return handled;
+        if (
+            handleMissingOrForbidden(req, res, {
+                result,
+                actorId: userId,
+                commentId,
+                verbEn: 'edit',
+                verbPt: 'editar'
+            })
+        ) {
+            return;
+        }
 
         printSecurityAudit(
             'COMMENTS_AUDIT_EDITED',
@@ -234,14 +234,17 @@ async function deleteComment(req, res) {
             userRole: currentUser.role
         });
 
-        const handled = handleMissingOrForbidden(req, res, {
-            result,
-            actorId: currentUser.id,
-            commentId,
-            verbEn: 'delete',
-            verbPt: 'excluir'
-        });
-        if (handled) return handled;
+        if (
+            handleMissingOrForbidden(req, res, {
+                result,
+                actorId: currentUser.id,
+                commentId,
+                verbEn: 'delete',
+                verbPt: 'excluir'
+            })
+        ) {
+            return;
+        }
 
         const actorLabel = result.deletedByAdmin ? 'admin' : 'author';
         printSecurityAudit(

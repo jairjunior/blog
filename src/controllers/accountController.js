@@ -17,47 +17,41 @@ const emailService = require('../services/emailService');
 const { setAuthCookie, clearAuthCookie } = require('../utils/authUtils');
 const { maskEmail, accountActivityQuerySchema } = require('../utils/validators');
 const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
-const { printConsoleError, printConsoleWarning, printSecurityAudit } = require('../utils/logger');
+const { respondFromOutcome } = require('../utils/outcomeTranslator');
+const { printConsoleError, printSecurityAudit } = require('../utils/logger');
 
 /* ==========================================================================
- * Shared Response Helpers
+ * Shared Domain Outcome Descriptors
  * ========================================================================== */
 
-/**
- * Sends a standardized HTTP 404 payload when the authenticated user record no
- * longer exists in the database.
- *
- * @param {import('express').Response} res - Express response object.
- * @returns {import('express').Response}
- */
-function sendUserNotFound(res) {
-    return sendError(res, 404, {
+const USER_NOT_FOUND_OUTCOME = Object.freeze({
+    httpStatus: 404,
+    payload: Object.freeze({
         messageEn: 'User account not found.',
         messagePt: 'Conta de usuário não encontrada.'
-    });
-}
+    })
+});
 
 /**
- * Emits a forensic warning log and sends HTTP 401 when a sensitive account
- * mutation fails current-password verification.
+ * Builds the HTTP 401 + forensic warning outcome descriptor when a sensitive
+ * account mutation fails current-password verification.
  *
- * @param {import('express').Request} req - Express request object.
- * @param {import('express').Response} res - Express response object.
  * @param {number} userId - Authenticated user numeric ID.
  * @param {string} actionLabel - Short English description of the rejected action.
- * @returns {import('express').Response}
  */
-function sendInvalidCurrentPassword(req, res, userId, actionLabel) {
-    printConsoleWarning(
-        'ACCOUNT_WARN_INVALID_PASSWORD',
-        `${actionLabel} rejected due to invalid current password for user ID: [${userId}]`,
-        req
-    );
-    return sendError(res, 401, {
-        code: 'INVALID_CURRENT_PASSWORD',
-        messageEn: 'The current password is incorrect.',
-        messagePt: 'A senha atual informada está incorreta.'
-    });
+function buildInvalidPasswordOutcome(userId, actionLabel) {
+    return {
+        httpStatus: 401,
+        warn: {
+            event: 'ACCOUNT_WARN_INVALID_PASSWORD',
+            message: `${actionLabel} rejected due to invalid current password for user ID: [${userId}]`
+        },
+        payload: {
+            code: 'INVALID_CURRENT_PASSWORD',
+            messageEn: 'The current password is incorrect.',
+            messagePt: 'A senha atual informada está incorreta.'
+        }
+    };
 }
 
 /**
@@ -148,29 +142,27 @@ async function updateProfile(req, res) {
             currentPassword
         });
 
-        if (result.status === 'not_found') {
-            return sendUserNotFound(res);
-        }
-
-        if (result.status === 'current_password_required') {
-            return sendError(res, 400, {
-                code: 'CURRENT_PASSWORD_REQUIRED',
-                messageEn: 'Please provide your current password to change your email address.',
-                messagePt: 'Informe sua senha atual para alterar o endereço de e-mail.'
-            });
-        }
-
-        if (result.status === 'invalid_password') {
-            return sendInvalidCurrentPassword(req, res, userId, 'Email change');
-        }
-
-        if (result.status === 'email_in_use') {
-            return sendError(res, 409, {
-                code: 'EMAIL_ALREADY_IN_USE',
-                messageEn: 'This email address is already associated with another account.',
-                messagePt: 'Este endereço de e-mail já está vinculado a outra conta.'
-            });
-        }
+        const handled = respondFromOutcome(req, res, result, {
+            not_found: USER_NOT_FOUND_OUTCOME,
+            current_password_required: {
+                httpStatus: 400,
+                payload: {
+                    code: 'CURRENT_PASSWORD_REQUIRED',
+                    messageEn: 'Please provide your current password to change your email address.',
+                    messagePt: 'Informe sua senha atual para alterar o endereço de e-mail.'
+                }
+            },
+            invalid_password: buildInvalidPasswordOutcome(userId, 'Email change'),
+            email_in_use: {
+                httpStatus: 409,
+                payload: {
+                    code: 'EMAIL_ALREADY_IN_USE',
+                    messageEn: 'This email address is already associated with another account.',
+                    messagePt: 'Este endereço de e-mail já está vinculado a outra conta.'
+                }
+            }
+        });
+        if (handled) return;
 
         setAuthCookie(res, result.user);
 
@@ -238,21 +230,19 @@ async function changePassword(req, res) {
             newPassword
         });
 
-        if (result.status === 'not_found') {
-            return sendUserNotFound(res);
-        }
-
-        if (result.status === 'invalid_password') {
-            return sendInvalidCurrentPassword(req, res, userId, 'Password change');
-        }
-
-        if (result.status === 'same_password') {
-            return sendError(res, 400, {
-                code: 'SAME_PASSWORD',
-                messageEn: 'The new password must be different from your current password.',
-                messagePt: 'A nova senha precisa ser diferente da sua senha atual.'
-            });
-        }
+        const handled = respondFromOutcome(req, res, result, {
+            not_found: USER_NOT_FOUND_OUTCOME,
+            invalid_password: buildInvalidPasswordOutcome(userId, 'Password change'),
+            same_password: {
+                httpStatus: 400,
+                payload: {
+                    code: 'SAME_PASSWORD',
+                    messageEn: 'The new password must be different from your current password.',
+                    messagePt: 'A nova senha precisa ser diferente da sua senha atual.'
+                }
+            }
+        });
+        if (handled) return;
 
         setAuthCookie(res, result.user);
 
@@ -302,22 +292,23 @@ async function uploadAvatar(req, res) {
 
     try {
         const result = await accountService.uploadCustomAvatar(userId, req.file.buffer);
-        if (result.status === 'not_found') {
-            return sendUserNotFound(res);
-        }
-
-        if (result.status === 'invalid_image') {
-            printConsoleWarning(
-                'ACCOUNT_WARN_INVALID_AVATAR',
-                `Rejected invalid avatar image upload from user ID: [${userId}]`,
-                req
-            );
-            return sendError(res, 400, {
-                messageEn: 'The uploaded file is not a valid JPEG, PNG, or WebP image (max 2 MB).',
-                messagePt:
-                    'O arquivo enviado não é uma imagem JPEG, PNG ou WebP válida (máximo 2 MB).'
-            });
-        }
+        const handled = respondFromOutcome(req, res, result, {
+            not_found: USER_NOT_FOUND_OUTCOME,
+            invalid_image: {
+                httpStatus: 400,
+                warn: {
+                    event: 'ACCOUNT_WARN_INVALID_AVATAR',
+                    message: `Rejected invalid avatar image upload from user ID: [${userId}]`
+                },
+                payload: {
+                    messageEn:
+                        'The uploaded file is not a valid JPEG, PNG, or WebP image (max 2 MB).',
+                    messagePt:
+                        'O arquivo enviado não é uma imagem JPEG, PNG ou WebP válida (máximo 2 MB).'
+                }
+            }
+        });
+        if (handled) return;
 
         setAuthCookie(res, result.user);
 
@@ -350,27 +341,30 @@ async function selectPresetAvatar(req, res) {
 
     try {
         const result = await accountService.selectPresetAvatar(userId, presetFilename);
-        if (result.status === 'invalid_preset') {
-            return sendError(res, 400, {
-                messageEn: 'Invalid preset avatar selection.',
-                messagePt: 'Avatar pré-definido inválido.'
-            });
-        }
-        if (result.status === 'not_found') {
-            return sendUserNotFound(res);
-        }
-        if (result.status === 'verification_required') {
-            printConsoleWarning(
-                'ACCOUNT_WARN_PRESET_LOCKED',
-                `Unverified user ID: [${userId}] attempted to select verified-only preset [${presetFilename}].`,
-                req
-            );
-            return sendError(res, 403, {
-                code: 'PRESET_REQUIRES_VERIFICATION',
-                messageEn: 'Email verification is required to use this exclusive preset avatar.',
-                messagePt: 'Confirme seu e-mail para desbloquear e usar este avatar exclusivo.'
-            });
-        }
+        const handled = respondFromOutcome(req, res, result, {
+            invalid_preset: {
+                httpStatus: 400,
+                payload: {
+                    messageEn: 'Invalid preset avatar selection.',
+                    messagePt: 'Avatar pré-definido inválido.'
+                }
+            },
+            not_found: USER_NOT_FOUND_OUTCOME,
+            verification_required: {
+                httpStatus: 403,
+                warn: {
+                    event: 'ACCOUNT_WARN_PRESET_LOCKED',
+                    message: `Unverified user ID: [${userId}] attempted to select verified-only preset [${presetFilename}].`
+                },
+                payload: {
+                    code: 'PRESET_REQUIRES_VERIFICATION',
+                    messageEn:
+                        'Email verification is required to use this exclusive preset avatar.',
+                    messagePt: 'Confirme seu e-mail para desbloquear e usar este avatar exclusivo.'
+                }
+            }
+        });
+        if (handled) return;
 
         setAuthCookie(res, result.user);
 
@@ -403,8 +397,8 @@ async function removeAvatar(req, res) {
 
     try {
         const result = await accountService.removeAccountAvatar(userId);
-        if (result.status === 'not_found') {
-            return sendUserNotFound(res);
+        if (respondFromOutcome(req, res, result, { not_found: USER_NOT_FOUND_OUTCOME })) {
+            return;
         }
 
         setAuthCookie(res, result.user);
@@ -448,38 +442,38 @@ async function deleteAccount(req, res) {
             confirmationText
         });
 
-        if (result.status === 'invalid_confirmation') {
-            return sendError(res, 400, {
-                code: 'INVALID_CONFIRMATION_TEXT',
-                messageEn: 'Please type "OUT OF BOUNDS" exactly to confirm account deletion.',
-                messagePt:
-                    'Digite exatamente "OUT OF BOUNDS" no campo de confirmação para excluir sua conta.'
-            });
-        }
-
-        if (result.status === 'protected_account') {
-            printConsoleWarning(
-                'ACCOUNT_WARN_DELETE_PROTECTED',
-                `Blocked self-deletion for protected ${result.reason} account ID: [${userId}]`,
-                req
-            );
-            return sendError(res, 403, {
-                code: 'PROTECTED_ACCOUNT',
-                messageEn:
-                    'Administrator and author accounts cannot be self-deleted. Please contact the platform administrator.',
-                messagePt:
-                    'Contas de administrador ou autor não podem ser excluídas por esta página para preservar o acervo editorial. Solicite ao administrador através do formulário de Contato.'
-            });
-        }
-
-        if (result.status === 'invalid_password') {
-            return sendInvalidCurrentPassword(req, res, userId, 'Account deletion');
-        }
-
         if (result.status === 'not_found') {
             clearAuthCookie(res);
-            return sendUserNotFound(res);
         }
+
+        const handled = respondFromOutcome(req, res, result, {
+            invalid_confirmation: {
+                httpStatus: 400,
+                payload: {
+                    code: 'INVALID_CONFIRMATION_TEXT',
+                    messageEn: 'Please type "OUT OF BOUNDS" exactly to confirm account deletion.',
+                    messagePt:
+                        'Digite exatamente "OUT OF BOUNDS" no campo de confirmação para excluir sua conta.'
+                }
+            },
+            protected_account: (r) => ({
+                httpStatus: 403,
+                warn: {
+                    event: 'ACCOUNT_WARN_DELETE_PROTECTED',
+                    message: `Blocked self-deletion for protected ${r.reason} account ID: [${userId}]`
+                },
+                payload: {
+                    code: 'PROTECTED_ACCOUNT',
+                    messageEn:
+                        'Administrator and author accounts cannot be self-deleted. Please contact the platform administrator.',
+                    messagePt:
+                        'Contas de administrador ou autor não podem ser excluídas por esta página para preservar o acervo editorial. Solicite ao administrador através do formulário de Contato.'
+                }
+            }),
+            invalid_password: buildInvalidPasswordOutcome(userId, 'Account deletion'),
+            not_found: USER_NOT_FOUND_OUTCOME
+        });
+        if (handled) return;
 
         clearAuthCookie(res);
 
