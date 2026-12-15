@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.7] - 2026-12-15
+
+### Added
+- **Canonical Editorial URL & Cover Asset Helper (`src/utils/editorialUrls.js`):**
+  - Centralized pure path and trusted absolute URL builders (`buildArticlePath`, `buildArticleUrl`, `buildCategoryPath`, `buildCategoryUrl`, `buildTagPath`, `buildTagUrl`, `buildArticleCoverPath`, `buildArticleCoverUrl`) supporting both legacy `/img/` filenames and structured `/content/` editorial asset paths, ready for upcoming `sitemap.xml` generation.
+  - Added unit tests in `tests/unit/editorialUrls.test.js` and DI page-assembly tests in `tests/unit/articleDiscoveryService.test.js` (**191 passing tests across 91 suites**).
+
+### Changed
+- Unified single-article, category-by-slug, and tag-by-slug SSR page assembly inside `articleDiscoveryService` (`getSingleArticlePageData`, `getCategoryPageDataBySlug`, `getTagPageDataBySlug`) while preserving `Promise.all` concurrency for TTFB.
+- Removed all direct `src/models/*`, `commentService`, and `articleEngagementService` imports from `src/controllers/publicViewsController.js`, keeping it strictly an HTTP view controller.
+- Adopted `editorialUrls` across `commentService.js`, `accountService.js`, and `articleDiscoveryService.js`, removing duplicated URL and cover path assembly.
+
 ## [1.9.6] - 2026-12-15
 
 ### Added

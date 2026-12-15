@@ -15,12 +15,7 @@
  *****************************************************************************/
 
 const env = require('../config/env');
-const articleModel = require('../models/articleModel');
-const categoryModel = require('../models/categoryModel');
-const tagModel = require('../models/tagModel');
 const articleDiscoveryService = require('../services/articleDiscoveryService');
-const articleEngagementService = require('../services/articleEngagementService');
-const commentService = require('../services/commentService');
 const { ARTICLE_NOT_FOUND_SSR } = require('../middlewares/validateMiddleware');
 const { slugSchema } = require('../utils/validators');
 const { printConsoleError } = require('../utils/logger');
@@ -101,21 +96,15 @@ async function renderCategoryPage(req, res) {
     }
 
     try {
-        const categorySlug = parsedSlug.data;
-        const category = await categoryModel.getCategoryBySlug(categorySlug);
-        if (!category) {
+        const result = await articleDiscoveryService.getCategoryPageDataBySlug(
+            parsedSlug.data,
+            req.query
+        );
+        if (result.status === 'not_found') {
             return res.status(404).render('error', { ...CATEGORY_NOT_FOUND_SSR });
         }
 
-        const pageData = await articleDiscoveryService.getCategoryPageData(category, req.query);
-        return res.render('category', {
-            ...pageData,
-            isAllArticles: false,
-            categorySlug: category.slug,
-            categoryName: category.name,
-            categoryDescription: category.description,
-            canonicalUrl: `${env.appUrl}/artigos/${category.slug}`
-        });
+        return res.render('category', result.data);
     } catch (error) {
         printConsoleError('VIEW_ERROR_RENDER_CATEGORY_PAGE', error, req);
         return res.status(500).render('error', { statusCode: 500 });
@@ -149,16 +138,15 @@ async function renderTagPage(req, res) {
     }
 
     try {
-        const tag = await tagModel.getTagBySlug(parsedSlug.data);
-        if (!tag) {
+        const result = await articleDiscoveryService.getTagPageDataBySlug(
+            parsedSlug.data,
+            req.query
+        );
+        if (result.status === 'not_found') {
             return res.status(404).render('error', { ...TAG_NOT_FOUND_SSR });
         }
 
-        const pageData = await articleDiscoveryService.getTagPageData(tag, req.query);
-        return res.render('tag', {
-            ...pageData,
-            canonicalUrl: `${env.appUrl}/artigos/tag/${tag.slug}`
-        });
+        return res.render('tag', result.data);
     } catch (error) {
         printConsoleError('VIEW_ERROR_RENDER_TAG_PAGE', error, req);
         return res.status(500).render('error', { statusCode: 500 });
@@ -166,62 +154,24 @@ async function renderTagPage(req, res) {
 }
 
 /**
- * Renders a single published article page (`GET /artigos/:categorySlug/:articleSlug`).
- * Executes independent post-article lookups (hydrated comments, comment cooldown,
- * reactions/bookmark state, tags, and deduplicated view count) concurrently with
- * `Promise.all` to minimize TTFB.
+ * Renders a single published article page (`GET /artigos/:categorySlug/:articleSlug`),
+ * delegating concurrent lookup and SEO assembly to `articleDiscoveryService`.
  */
 async function renderArticleBySlugs(req, res) {
     const { categorySlug, articleSlug } = req.validatedSlugs;
 
     try {
-        const article = await articleModel.getArticleBySlugs(categorySlug, articleSlug);
-        if (!article) {
+        const result = await articleDiscoveryService.getSingleArticlePageData({
+            categorySlug,
+            articleSlug,
+            currentUser: res.locals.currentUser,
+            clientIp: req.ip
+        });
+        if (result.status === 'not_found') {
             return res.status(404).render('error', { ...ARTICLE_NOT_FOUND_SSR });
         }
 
-        const currentUser = res.locals.currentUser;
-        const isVerifiedUser = Boolean(currentUser && currentUser.isVerified === true);
-
-        const [comments, commentPolicy, engagement, tags] = await Promise.all([
-            commentService.getArticleCommentsForView(article.id, currentUser),
-            isVerifiedUser
-                ? commentService.checkCommentCooldown(article.id, currentUser.id)
-                : Promise.resolve({ allowed: true }),
-            articleEngagementService.getArticleEngagementState(
-                article.id,
-                isVerifiedUser ? currentUser.id : null
-            ),
-            tagModel.getTagsByArticleId(article.id),
-            articleDiscoveryService.recordArticleView(article.id, req.ip)
-        ]);
-
-        const commentLimitReached =
-            commentPolicy.allowed === false && commentPolicy.reason === 'limit_reached';
-        const canonicalUrl = commentService.buildArticleUrl(article.category_slug, article.slug);
-        const ogImageUrl = article.cover_image
-            ? `${env.appUrl}/img/${encodeURIComponent(article.cover_image)}`
-            : '';
-        const jsonLd = articleDiscoveryService.buildArticleJsonLd({
-            article,
-            canonicalUrl,
-            ogImageUrl,
-            tags,
-            appUrl: env.appUrl
-        });
-
-        return res.render('article', {
-            article,
-            tags,
-            comments,
-            engagement,
-            reactionCatalog: articleEngagementService.REACTION_CATALOG,
-            canonicalUrl,
-            ogImageUrl,
-            jsonLd,
-            commentLimitReached,
-            maxCommentsPerArticle: commentService.MAX_COMMENTS_PER_USER_PER_ARTICLE
-        });
+        return res.render('article', result.data);
     } catch (error) {
         printConsoleError('VIEW_ERROR_RENDER_SINGLE_ARTICLE_PAGE', error, req);
         return res.status(500).render('error', { statusCode: 500 });

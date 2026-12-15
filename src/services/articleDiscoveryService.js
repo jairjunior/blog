@@ -11,10 +11,21 @@
  * deployments and should move to a shared store (e.g. Redis) when scaling out.
  *****************************************************************************/
 
+const env = require('../config/env');
 const defaultArticleModel = require('../models/articleModel');
 const defaultCategoryModel = require('../models/categoryModel');
 const defaultTagModel = require('../models/tagModel');
+const defaultArticleEngagementService = require('./articleEngagementService');
+const defaultCommentService = require('./commentService');
 const { slugSchema } = require('../utils/validators');
+const {
+    buildArticleUrl,
+    buildArticleCoverUrl,
+    buildCategoryPath,
+    buildTagPath,
+    buildCategoryUrl,
+    buildTagUrl
+} = require('../utils/editorialUrls');
 
 const ARTICLES_PER_PAGE = 9;
 const MAX_SEARCH_QUERY_LENGTH = 120;
@@ -182,11 +193,17 @@ function buildPaginationState({
  * @param {object} [deps.articleModel]
  * @param {object} [deps.categoryModel]
  * @param {object} [deps.tagModel]
+ * @param {object} [deps.commentService]
+ * @param {object} [deps.articleEngagementService]
+ * @param {string} [deps.appUrl]
  */
 function createArticleDiscoveryService({
     articleModel = defaultArticleModel,
     categoryModel = defaultCategoryModel,
-    tagModel = defaultTagModel
+    tagModel = defaultTagModel,
+    commentService = defaultCommentService,
+    articleEngagementService = defaultArticleEngagementService,
+    appUrl = env.appUrl
 } = {}) {
     // Bounded in-memory caches scoped per service instance
     let globalDiscoveryCache = {
@@ -348,7 +365,7 @@ function createArticleDiscoveryService({
      */
     async function getCategoryPageData(category, rawQuery) {
         const previewFilters = normalizeListingFilters(rawQuery);
-        const basePath = `/artigos/${category.slug}`;
+        const basePath = buildCategoryPath(category.slug);
         const showHighlights =
             !previewFilters.author &&
             previewFilters.sort === DEFAULT_SORT_VALUE &&
@@ -378,6 +395,34 @@ function createArticleDiscoveryService({
             ...catalog,
             recommendedHighlight: catalog.catalogTotalArticles >= 2 ? recommendedHighlight : null,
             popularHighlights: catalog.catalogTotalArticles >= 2 ? popularHighlights : []
+        };
+    }
+
+    /**
+     * Resolves a category by slug and assembles the full category SSR view model,
+     * including canonical URL and showcase highlights.
+     *
+     * @param {string} categorySlug - Validated category slug.
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<{ status: 'not_found' } | { status: 'ok', data: object }>}
+     */
+    async function getCategoryPageDataBySlug(categorySlug, rawQuery) {
+        const category = await categoryModel.getCategoryBySlug(categorySlug);
+        if (!category) {
+            return { status: 'not_found' };
+        }
+
+        const pageData = await getCategoryPageData(category, rawQuery);
+        return {
+            status: 'ok',
+            data: {
+                ...pageData,
+                isAllArticles: false,
+                categorySlug: category.slug,
+                categoryName: category.name,
+                categoryDescription: category.description,
+                canonicalUrl: buildCategoryUrl(category.slug, appUrl)
+            }
         };
     }
 
@@ -455,7 +500,7 @@ function createArticleDiscoveryService({
      */
     async function getTagPageData(tag, rawQuery) {
         const filters = normalizeListingFilters(rawQuery);
-        const basePath = `/artigos/tag/${tag.slug}`;
+        const basePath = buildTagPath(tag.slug);
 
         const [listing, popularTags] = await Promise.all([
             fetchClampedListing(
@@ -482,6 +527,98 @@ function createArticleDiscoveryService({
             totalArticles: listing.total,
             pagination,
             relatedTags: popularTags.filter((item) => item.slug !== tag.slug)
+        };
+    }
+
+    /**
+     * Resolves a tag by slug and assembles the full tag SSR view model, including
+     * its canonical URL.
+     *
+     * @param {string} tagSlug - Validated tag slug.
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<{ status: 'not_found' } | { status: 'ok', data: object }>}
+     */
+    async function getTagPageDataBySlug(tagSlug, rawQuery) {
+        const tag = await tagModel.getTagBySlug(tagSlug);
+        if (!tag) {
+            return { status: 'not_found' };
+        }
+
+        const pageData = await getTagPageData(tag, rawQuery);
+        return {
+            status: 'ok',
+            data: {
+                ...pageData,
+                canonicalUrl: buildTagUrl(tag.slug, appUrl)
+            }
+        };
+    }
+
+    /**
+     * Resolves a single published article by category + article slugs and
+     * concurrently assembles all independent reading-page data (hydrated comments,
+     * comment cooldown policy, reactions/bookmark state, tags, view counter,
+     * canonical/OpenGraph URLs, and JSON-LD) via `Promise.all` to minimize TTFB.
+     *
+     * @param {object} params
+     * @param {string} params.categorySlug - Validated category slug.
+     * @param {string} params.articleSlug - Validated article slug.
+     * @param {object | null} [params.currentUser=null] - Authenticated user from `res.locals.currentUser`.
+     * @param {string} [params.clientIp='anonymous'] - Client IP for view deduplication.
+     * @returns {Promise<{ status: 'not_found' } | { status: 'ok', data: object }>}
+     */
+    async function getSingleArticlePageData({
+        categorySlug,
+        articleSlug,
+        currentUser = null,
+        clientIp = 'anonymous'
+    }) {
+        const article = await articleModel.getArticleBySlugs(categorySlug, articleSlug);
+        if (!article) {
+            return { status: 'not_found' };
+        }
+
+        const isVerifiedUser = Boolean(currentUser && currentUser.isVerified === true);
+
+        const [comments, commentPolicy, engagement, tags] = await Promise.all([
+            commentService.getArticleCommentsForView(article.id, currentUser),
+            isVerifiedUser
+                ? commentService.checkCommentCooldown(article.id, currentUser.id)
+                : Promise.resolve({ allowed: true }),
+            articleEngagementService.getArticleEngagementState(
+                article.id,
+                isVerifiedUser ? currentUser.id : null
+            ),
+            tagModel.getTagsByArticleId(article.id),
+            recordArticleView(article.id, clientIp)
+        ]);
+
+        const commentLimitReached =
+            commentPolicy.allowed === false && commentPolicy.reason === 'limit_reached';
+        const canonicalUrl = buildArticleUrl(article.category_slug, article.slug, appUrl);
+        const ogImageUrl = buildArticleCoverUrl(article.cover_image, appUrl);
+        const jsonLd = buildArticleJsonLd({
+            article,
+            canonicalUrl,
+            ogImageUrl,
+            tags,
+            appUrl
+        });
+
+        return {
+            status: 'ok',
+            data: {
+                article,
+                tags,
+                comments,
+                engagement,
+                reactionCatalog: articleEngagementService.REACTION_CATALOG,
+                canonicalUrl,
+                ogImageUrl,
+                jsonLd,
+                commentLimitReached,
+                maxCommentsPerArticle: commentService.MAX_COMMENTS_PER_USER_PER_ARTICLE
+            }
         };
     }
 
@@ -583,9 +720,12 @@ function createArticleDiscoveryService({
     return {
         getHomeShowcaseData,
         getCategoryPageData,
+        getCategoryPageDataBySlug,
         getAllArticlesPageData,
         getSearchPageData,
         getTagPageData,
+        getTagPageDataBySlug,
+        getSingleArticlePageData,
         getSearchModalData,
         resetDiscoveryCaches,
         recordArticleView
@@ -655,7 +795,7 @@ function buildArticleJsonLd({ article, canonicalUrl, ogImageUrl, tags = [], appU
                 '@type': 'ListItem',
                 position: 3,
                 name: article.category_name,
-                item: `${appUrl}/artigos/${article.category_slug}`
+                item: buildCategoryUrl(article.category_slug, appUrl)
             },
             { '@type': 'ListItem', position: 4, name: article.title, item: canonicalUrl }
         ]
