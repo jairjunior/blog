@@ -65,12 +65,27 @@ async function register(req, res) {
     const { email, firstName, lastName, password } = parsed.data;
 
     try {
-        const { user, emailFailed, emailError } = await authService.registerUser({
+        const result = await authService.registerUser({
             email,
             firstName,
             lastName,
             password
         });
+
+        // Anti-enumeration (CWE-204): duplicate email returns the exact same HTTP 201
+        // and redirect flow as a new registration, WITHOUT issuing an `authToken` cookie.
+        if (result.status === 'email_in_use') {
+            printConsoleWarning(
+                'AUTH_WARN_REGISTER_DUPLICATE_EMAIL',
+                `Duplicate registration attempt for existing email: [${maskEmail(email)}]`,
+                req
+            );
+
+            setVerifyContextCookie(res, { firstName, email });
+            return res.status(201).json(REGISTER_SUCCESS_RESPONSE);
+        }
+
+        const { user, emailFailed, emailError } = result;
 
         let redirectUrl = '/informacoes-para-verificar-conta';
         if (emailFailed && emailError) {
@@ -92,19 +107,6 @@ async function register(req, res) {
             redirectUrl
         });
     } catch (error) {
-        // Anti-enumeration (CWE-204): duplicate email returns the exact same HTTP 201
-        // and redirect flow as a new registration, WITHOUT issuing an `authToken` cookie.
-        if (error.code === 'ER_DUP_ENTRY') {
-            printConsoleWarning(
-                'AUTH_WARN_REGISTER_DUPLICATE_EMAIL',
-                `Duplicate registration attempt for existing email: [${maskEmail(email)}]`,
-                req
-            );
-
-            setVerifyContextCookie(res, { firstName, email });
-            return res.status(201).json(REGISTER_SUCCESS_RESPONSE);
-        }
-
         return sendServerError(req, res, 'AUTH_ERROR_REGISTER_NEW_USER', error, {
             messageEn: 'Internal server error. Contact the administrator.',
             messagePt:

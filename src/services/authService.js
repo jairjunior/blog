@@ -44,7 +44,16 @@ const { getSafeRedirectTarget } = require('../utils/validators');
  */
 async function registerUser({ email, firstName, lastName, password }) {
     const hashedPassword = await hashPassword(password);
-    const newUserId = await userModel.createUser(email, firstName, lastName, hashedPassword);
+
+    let newUserId;
+    try {
+        newUserId = await userModel.createUser(email, firstName, lastName, hashedPassword);
+    } catch (error) {
+        if (error && error.code === 'ER_DUP_ENTRY') {
+            return { status: 'email_in_use' };
+        }
+        throw error;
+    }
 
     const verificationToken = signVerificationToken(newUserId, email);
     const verificationUrl = buildVerificationUrl(verificationToken);
@@ -70,7 +79,7 @@ async function registerUser({ email, firstName, lastName, password }) {
         is_verified: false
     };
 
-    return { user, emailFailed, emailError };
+    return { status: 'created', user, emailFailed, emailError };
 }
 
 /**

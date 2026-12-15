@@ -122,5 +122,28 @@ describe('userService.js — Profile Retrieval & Email Re-Verification Rules', (
             assert.equal(result.verificationUrl, null);
             assert.equal('isVerified' in updateSpy.mock.calls[0].arguments[1], false);
         });
+
+        it('translates MySQL ER_DUP_ENTRY into domain status email_in_use', async () => {
+            mock.method(userModel, 'getPublicUserById', async () => ({
+                id: 5,
+                first_name: 'Ana',
+                last_name: 'Souza',
+                email: 'old@test.local',
+                is_verified: 1
+            }));
+            mock.method(userModel, 'updateUserProfileById', async () => {
+                const err = new Error('Duplicate entry');
+                err.code = 'ER_DUP_ENTRY';
+                throw err;
+            });
+
+            const result = await userService.updateUserProfile(5, {
+                firstName: 'Ana',
+                lastName: 'Souza',
+                email: 'taken@test.local'
+            });
+
+            assert.deepEqual(result, { status: 'email_in_use' });
+        });
     });
 });

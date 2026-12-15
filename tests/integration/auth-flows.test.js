@@ -74,12 +74,10 @@ describe('Integration: Authentication, Anti-Enumeration & Account Verification F
             assert.ok(findSetCookie(resNew.headers['set-cookie'], 'verifyContext'));
             mock.restoreAll();
 
-            // 2. Duplicate email registration (ER_DUP_ENTRY)
-            mock.method(authService, 'registerUser', async () => {
-                const dupErr = new Error('Duplicate entry');
-                dupErr.code = 'ER_DUP_ENTRY';
-                throw dupErr;
-            });
+            // 2. Duplicate email registration (domain outcome email_in_use)
+            mock.method(authService, 'registerUser', async () => ({
+                status: 'email_in_use'
+            }));
 
             const resDup = await request(app)
                 .post('/api/auth/register')
