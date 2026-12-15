@@ -271,4 +271,173 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
             assert.deepEqual(listParams.slice(-2), [9, 9]);
         });
     });
+
+    describe('unified page assemblers (getCategoryPageDataBySlug, getTagPageDataBySlug, getSingleArticlePageData)', () => {
+        it('assembles category and tag pages by slug and returns not_found cleanly when missing', async () => {
+            const service = articleDiscoveryService.createArticleDiscoveryService({
+                appUrl: 'https://outofbounds.com.br',
+                categoryModel: {
+                    getCategoryBySlug: async (slug) =>
+                        slug === 'ciberseguranca'
+                            ? {
+                                  id: 2,
+                                  slug: 'ciberseguranca',
+                                  name: 'Cibersegurança',
+                                  description: 'Defesa em profundidade'
+                              }
+                            : null
+                },
+                tagModel: {
+                    getTagBySlug: async (slug) =>
+                        slug === 'owasp' ? { id: 5, slug: 'owasp', name: 'OWASP' } : null,
+                    getPopularTags: async () => [
+                        { id: 5, slug: 'owasp', name: 'OWASP' },
+                        { id: 6, slug: 'http', name: 'HTTP' }
+                    ]
+                },
+                articleModel: {
+                    getPublishedAuthors: async () => [{ slug: 'jair-jr', article_count: 2 }],
+                    listFilteredArticles: async () => ({
+                        items: [
+                            { id: 1, slug: 'a1' },
+                            { id: 2, slug: 'a2' }
+                        ],
+                        total: 2
+                    }),
+                    getRecommendedArticles: async () => [{ id: 1, slug: 'a1' }],
+                    getPopularArticles: async () => [
+                        { id: 1, slug: 'a1' },
+                        { id: 2, slug: 'a2' }
+                    ]
+                }
+            });
+
+            const missingCat = await service.getCategoryPageDataBySlug('nao-existe', {});
+            assert.deepEqual(missingCat, { status: 'not_found' });
+
+            const catResult = await service.getCategoryPageDataBySlug('ciberseguranca', {});
+            assert.equal(catResult.status, 'ok');
+            assert.equal(catResult.data.isAllArticles, false);
+            assert.equal(catResult.data.categoryName, 'Cibersegurança');
+            assert.equal(
+                catResult.data.canonicalUrl,
+                'https://outofbounds.com.br/artigos/ciberseguranca'
+            );
+            assert.equal(catResult.data.recommendedHighlight.slug, 'a1');
+            assert.deepEqual(
+                catResult.data.popularHighlights.map((item) => item.slug),
+                ['a2']
+            );
+
+            const missingTag = await service.getTagPageDataBySlug('desconhecida', {});
+            assert.deepEqual(missingTag, { status: 'not_found' });
+
+            const tagResult = await service.getTagPageDataBySlug('owasp', {});
+            assert.equal(tagResult.status, 'ok');
+            assert.equal(
+                tagResult.data.canonicalUrl,
+                'https://outofbounds.com.br/artigos/tag/owasp'
+            );
+            assert.deepEqual(
+                tagResult.data.relatedTags.map((t) => t.slug),
+                ['http']
+            );
+        });
+
+        it('assembles single-article view data concurrently, supporting both /img/ and /content/ covers and cooldown state', async () => {
+            let cooldownCheckedForUser = null;
+            let engagementCheckedForUser = 'unset';
+            let incrementedArticleId = null;
+
+            const service = articleDiscoveryService.createArticleDiscoveryService({
+                appUrl: 'https://outofbounds.com.br',
+                articleModel: {
+                    getArticleBySlugs: async (cat, slug) =>
+                        cat === 'engenharia-de-software' && slug === 'stack-e-heap'
+                            ? {
+                                  id: 42,
+                                  title: 'Stack e Heap',
+                                  summary: 'Memória em profundidade',
+                                  slug: 'stack-e-heap',
+                                  category_slug: 'engenharia-de-software',
+                                  category_name: 'Engenharia de Software',
+                                  author_name: 'Jair Jr',
+                                  cover_image: '/content/ES-01-stack-e-heap/cover.webp',
+                                  published_at: '2026-04-01T12:00:00.000Z'
+                              }
+                            : null,
+                    incrementArticleViews: async (id) => {
+                        incrementedArticleId = id;
+                    }
+                },
+                tagModel: {
+                    getTagsByArticleId: async () => [{ id: 1, name: 'Memória', slug: 'memoria' }]
+                },
+                commentService: {
+                    MAX_COMMENTS_PER_USER_PER_ARTICLE: 3,
+                    getArticleCommentsForView: async () => [{ id: 100, content: 'Excelente!' }],
+                    checkCommentCooldown: async (_articleId, userId) => {
+                        cooldownCheckedForUser = userId;
+                        return { allowed: false, reason: 'limit_reached' };
+                    }
+                },
+                articleEngagementService: {
+                    REACTION_CATALOG: [{ type: 'like', label: 'Curtir' }],
+                    getArticleEngagementState: async (_articleId, userId) => {
+                        engagementCheckedForUser = userId;
+                        return { saved: true, userReaction: 'like', totalReactions: 5 };
+                    }
+                }
+            });
+
+            const missing = await service.getSingleArticlePageData({
+                categorySlug: 'engenharia-de-software',
+                articleSlug: 'inexistente'
+            });
+            assert.deepEqual(missing, { status: 'not_found' });
+
+            const verifiedResult = await service.getSingleArticlePageData({
+                categorySlug: 'engenharia-de-software',
+                articleSlug: 'stack-e-heap',
+                currentUser: { id: 7, isVerified: true },
+                clientIp: '198.51.100.20'
+            });
+
+            assert.equal(verifiedResult.status, 'ok');
+            assert.equal(cooldownCheckedForUser, 7);
+            assert.equal(engagementCheckedForUser, 7);
+            assert.equal(incrementedArticleId, 42);
+            assert.equal(verifiedResult.data.commentLimitReached, true);
+            assert.equal(verifiedResult.data.maxCommentsPerArticle, 3);
+            assert.equal(
+                verifiedResult.data.canonicalUrl,
+                'https://outofbounds.com.br/artigos/engenharia-de-software/stack-e-heap'
+            );
+            assert.equal(
+                verifiedResult.data.ogImageUrl,
+                'https://outofbounds.com.br/content/ES-01-stack-e-heap/cover.webp'
+            );
+            assert.equal(verifiedResult.data.tags.length, 1);
+            assert.equal(verifiedResult.data.comments.length, 1);
+
+            const parsedJsonLd = JSON.parse(verifiedResult.data.jsonLd);
+            assert.equal(
+                parsedJsonLd['@graph'][0].image[0],
+                'https://outofbounds.com.br/content/ES-01-stack-e-heap/cover.webp'
+            );
+
+            // Anonymous visitor should bypass cooldown check and pass null userId to engagement
+            cooldownCheckedForUser = null;
+            const anonResult = await service.getSingleArticlePageData({
+                categorySlug: 'engenharia-de-software',
+                articleSlug: 'stack-e-heap',
+                currentUser: null,
+                clientIp: '198.51.100.21'
+            });
+            assert.equal(anonResult.status, 'ok');
+            assert.equal(cooldownCheckedForUser, null);
+            assert.equal(engagementCheckedForUser, null);
+            assert.equal(anonResult.data.commentLimitReached, false);
+        });
+    });
 });
