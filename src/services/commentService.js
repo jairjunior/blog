@@ -15,6 +15,7 @@ const defaultArticleModel = require('../models/articleModel');
 const defaultCommentModel = require('../models/commentModel');
 const defaultEmailService = require('./emailService');
 const defaultLexicalFilter = require('../utils/lexicalFilter');
+const { buildArticleUrl } = require('../utils/editorialUrls');
 const { renderSafeCommentMarkdown, formatCommentDatePt } = require('../utils/commentMarkdown');
 
 const MAX_COMMENTS_PER_USER_PER_ARTICLE = 3;
@@ -25,18 +26,6 @@ const PROGRESSIVE_COOLDOWN_SECONDS = Object.freeze({
     1: FIRST_COOLDOWN_SECONDS,
     2: SECOND_COOLDOWN_SECONDS
 });
-
-/**
- * Builds the canonical public URL for an article strictly from `env.appUrl`
- * (preventing Host Header Injection, CWE-640).
- *
- * @param {string} categorySlug - Category URL slug.
- * @param {string} articleSlug - Article URL slug.
- * @returns {string} Absolute article URL.
- */
-function buildArticleUrl(categorySlug, articleSlug) {
-    return `${env.appUrl}/artigos/${encodeURIComponent(categorySlug)}/${encodeURIComponent(articleSlug)}`;
-}
 
 /**
  * Creates a comment domain service with injectable persistence, notification,

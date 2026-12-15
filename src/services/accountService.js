@@ -17,6 +17,7 @@ const articleEngagementModel = require('../models/articleEngagementModel');
 const commentModel = require('../models/commentModel');
 const { REACTION_CATALOG } = require('./articleEngagementService');
 const { signVerificationToken, buildVerificationUrl } = require('../utils/authUtils');
+const { buildArticlePath, buildArticleCoverPath } = require('../utils/editorialUrls');
 const { hashPassword, verifyPassword } = require('../utils/passwordUtils');
 const {
     PRESET_AVATARS,
@@ -378,8 +379,8 @@ function mapArticleActivityBase(row) {
         categorySlug: row.category_slug,
         categoryName: row.category_name,
         summaryExcerpt: buildExcerpt(row.summary, 130),
-        coverImageUrl: row.cover_image ? `/img/${encodeURIComponent(row.cover_image)}` : null,
-        articleUrl: `/artigos/${encodeURIComponent(row.category_slug)}/${encodeURIComponent(row.slug)}`
+        coverImageUrl: buildArticleCoverPath(row.cover_image),
+        articleUrl: buildArticlePath(row.category_slug, row.slug)
     };
 }
 
@@ -467,7 +468,7 @@ async function getUserComments(userId, { page = 1, limit = 5 } = {}) {
                 articleSlug: row.article_slug,
                 categorySlug: row.category_slug,
                 categoryName: row.category_name,
-                articleUrl: `/artigos/${encodeURIComponent(row.category_slug)}/${encodeURIComponent(row.article_slug)}#comments`,
+                articleUrl: buildArticlePath(row.category_slug, row.article_slug, 'comments'),
                 excerpt: buildExcerpt(row.content, 180),
                 isEdited,
                 createdAtIso: row.created_at ? new Date(row.created_at).toISOString() : null,

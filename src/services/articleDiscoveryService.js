@@ -15,6 +15,7 @@ const defaultArticleModel = require('../models/articleModel');
 const defaultCategoryModel = require('../models/categoryModel');
 const defaultTagModel = require('../models/tagModel');
 const { slugSchema } = require('../utils/validators');
+const { buildCategoryPath, buildTagPath, buildCategoryUrl } = require('../utils/editorialUrls');
 
 const ARTICLES_PER_PAGE = 9;
 const MAX_SEARCH_QUERY_LENGTH = 120;
@@ -348,7 +349,7 @@ function createArticleDiscoveryService({
      */
     async function getCategoryPageData(category, rawQuery) {
         const previewFilters = normalizeListingFilters(rawQuery);
-        const basePath = `/artigos/${category.slug}`;
+        const basePath = buildCategoryPath(category.slug);
         const showHighlights =
             !previewFilters.author &&
             previewFilters.sort === DEFAULT_SORT_VALUE &&
@@ -455,7 +456,7 @@ function createArticleDiscoveryService({
      */
     async function getTagPageData(tag, rawQuery) {
         const filters = normalizeListingFilters(rawQuery);
-        const basePath = `/artigos/tag/${tag.slug}`;
+        const basePath = buildTagPath(tag.slug);
 
         const [listing, popularTags] = await Promise.all([
             fetchClampedListing(
@@ -655,7 +656,7 @@ function buildArticleJsonLd({ article, canonicalUrl, ogImageUrl, tags = [], appU
                 '@type': 'ListItem',
                 position: 3,
                 name: article.category_name,
-                item: `${appUrl}/artigos/${article.category_slug}`
+                item: buildCategoryUrl(article.category_slug, appUrl)
             },
             { '@type': 'ListItem', position: 4, name: article.title, item: canonicalUrl }
         ]
