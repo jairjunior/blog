@@ -13,12 +13,17 @@ const {
     requireRole,
     requireSelfOrAdmin
 } = require('../middlewares/authorizeMiddleware');
-const { validateBody } = require('../middlewares/validateMiddleware');
+const { validateBody, validatePositiveIntParam } = require('../middlewares/validateMiddleware');
 const { updateUserSchema } = require('../utils/validators');
 
 const validateUserUpdateBody = validateBody(updateUserSchema, {
     messageEn: 'Please provide valid profile information.',
     messagePt: 'Por favor, informe dados de perfil válidos.'
+});
+
+const validateUserIdParam = validatePositiveIntParam('id', {
+    messageEn: 'Invalid user ID.',
+    messagePt: 'ID de usuário inválido.'
 });
 
 router.get('/', requireAuth, requireRole('admin'), usersController.getAllUsers);
@@ -27,7 +32,8 @@ router.get('/:id', requireAuth, requireSelfOrAdmin('id'), usersController.getUse
 router.put(
     '/:id',
     requireAuth,
-    requireSelfOrAdmin('id'),
+    requireRole('admin'),
+    validateUserIdParam,
     validateUserUpdateBody,
     usersController.updateUser
 );

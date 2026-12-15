@@ -87,6 +87,7 @@ describe('userService.js — Profile Retrieval & Email Re-Verification Rules', (
             assert.equal(result.status, 'updated');
             assert.equal(result.emailChanged, true);
             assert.equal(result.user.is_verified, 0);
+            assert.match(result.verificationUrl, /\/verificar-conta\?verificationToken=/);
             assert.deepEqual(updateSpy.mock.calls[0].arguments, [
                 5,
                 {
@@ -118,6 +119,7 @@ describe('userService.js — Profile Retrieval & Email Re-Verification Rules', (
 
             assert.equal(result.status, 'updated');
             assert.equal(result.emailChanged, false);
+            assert.equal(result.verificationUrl, null);
             assert.equal('isVerified' in updateSpy.mock.calls[0].arguments[1], false);
         });
     });

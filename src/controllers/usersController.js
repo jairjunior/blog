@@ -6,10 +6,11 @@
  *****************************************************************************/
 
 const userService = require('../services/userService');
+const emailService = require('../services/emailService');
 const { setAuthCookie } = require('../utils/authUtils');
 const { maskEmail } = require('../utils/validators');
 const { sendSuccess, sendError, sendServerError } = require('../utils/httpResponses');
-const { printSecurityAudit } = require('../utils/logger');
+const { printSecurityAudit, printError } = require('../utils/logger');
 
 const USER_NOT_FOUND = Object.freeze({
     messageEn: 'User not found.',
@@ -79,7 +80,9 @@ async function getUserById(req, res) {
 }
 
 /**
- * Handles `PUT /api/users/:id` (self or admin via `requireSelfOrAdmin`).
+ * Handles `PUT /api/users/:id` (admin only via `requireRole('admin')`).
+ * Readers update their own profile through `PUT /api/account/profile` with
+ * current-password verification for email changes.
  */
 async function updateUser(req, res) {
     const targetUserId = req.validatedParamId;
@@ -96,9 +99,18 @@ async function updateUser(req, res) {
             return sendError(res, 404, USER_NOT_FOUND);
         }
 
-        // Refresh auth cookie if the authenticated user updated their own profile
+        // Refresh auth cookie if the admin updated their own profile
         if (res.locals.currentUser.id === targetUserId && result.user) {
             setAuthCookie(res, result.user);
+        }
+
+        if (result.emailChanged && result.verificationUrl && result.user) {
+            const fullName = `${result.user.first_name} ${result.user.last_name}`.trim();
+            emailService
+                .sendNewUserVerificationEmail(result.user.email, fullName, result.verificationUrl)
+                .catch((mailErr) => {
+                    printError('USERS_ERROR_VERIFICATION_EMAIL', mailErr, req);
+                });
         }
 
         printSecurityAudit(

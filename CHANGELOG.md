@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.4] - 2026-12-14
+
+### Added
+- **Unified Credential & Session Identity Helpers:**
+  - Added `src/utils/passwordUtils.js` as the single source of truth for canonical `bcrypt` cost (`12`), constant-time login verification (`verifyPasswordConstantTime`, CWE-208), and null-safe password verification ready for future SSO-only accounts.
+  - Added `toSessionUser`, `buildVerificationUrl`, and `buildPasswordResetUrl` in `src/utils/authUtils.js` to normalize camelCase/snake_case session identities and centralize trusted `env.appUrl` action links (CWE-640).
+  - Added 6 new unit and RBAC integration tests in `tests/unit/passwordUtils.test.js`, `tests/unit/userService.test.js`, and `tests/integration/api-rbac-and-limits.test.js` (**179 passing tests across 87 suites**).
+
+### Changed
+- Migrated `src/services/authService.js` and `src/services/accountService.js` to `passwordUtils` and `authUtils.buildVerificationUrl`, eliminating the silent `bcrypt` cost downgrade (`12` vs. `10`) on account password changes.
+
+### Security
+- Restricted `PUT /api/users/:id` to `requireRole('admin')` with explicit `validatePositiveIntParam`, closing the parallel reader email-change bypass and dispatching a fresh verification link whenever an admin updates a user's email address.
+
+### Fixed
+- Added visually hidden `autocomplete="username"` inputs (`sr-only`, `tabindex="-1"`, `aria-hidden="true"`) to `#accountPasswordForm` and `#deleteAccountForm` in `src/views/account.ejs` to resolve Chromium password-manager accessibility warnings.
+
 ## [1.9.3] - 2026-12-14
 
 ### Added

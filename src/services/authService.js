@@ -10,11 +10,18 @@
  * - Idempotent account activation resilient to email-scanner prefetching
  *****************************************************************************/
 
-const bcrypt = require('bcryptjs');
 const env = require('../config/env');
 const userModel = require('../models/userModel');
 const emailService = require('./emailService');
 const {
+    BCRYPT_SALT_ROUNDS,
+    DUMMY_BCRYPT_HASH,
+    hashPassword,
+    verifyPasswordConstantTime
+} = require('../utils/passwordUtils');
+const {
+    buildVerificationUrl,
+    buildPasswordResetUrl,
     signVerificationToken,
     verifyVerificationToken,
     signPasswordResetToken,
@@ -22,34 +29,6 @@ const {
     decodeTokenUnsafe
 } = require('../utils/authUtils');
 const { getSafeRedirectTarget } = require('../utils/validators');
-
-const BCRYPT_SALT_ROUNDS = 12;
-
-/**
- * Valid 60-character bcrypt hash (cost 12) used when a login email is not found,
- * equalizing response latency to mitigate timing-based account enumeration (CWE-208).
- */
-const DUMMY_BCRYPT_HASH = '$2b$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
-
-/**
- * Builds an absolute account-verification URL from trusted `env.appUrl` (CWE-640).
- *
- * @param {string} verificationToken - Signed 24h verification JWT.
- * @returns {string} Trusted verification URL.
- */
-function buildVerificationUrl(verificationToken) {
-    return `${env.appUrl}/verificar-conta?verificationToken=${encodeURIComponent(verificationToken)}`;
-}
-
-/**
- * Builds an absolute password-reset URL from trusted `env.appUrl` (CWE-640).
- *
- * @param {string} resetToken - Signed 15m single-use reset JWT.
- * @returns {string} Trusted password reset URL.
- */
-function buildPasswordResetUrl(resetToken) {
-    return `${env.appUrl}/alterar-senha?resetToken=${encodeURIComponent(resetToken)}`;
-}
 
 /**
  * Registers a new reader account, persists the bcrypt hash, and dispatches the
@@ -64,7 +43,7 @@ function buildPasswordResetUrl(resetToken) {
  * @returns {Promise<{ user: object, emailFailed: boolean, emailError?: Error }>}
  */
 async function registerUser({ email, firstName, lastName, password }) {
-    const hashedPassword = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    const hashedPassword = await hashPassword(password);
     const newUserId = await userModel.createUser(email, firstName, lastName, hashedPassword);
 
     const verificationToken = signVerificationToken(newUserId, email);
@@ -105,13 +84,12 @@ async function registerUser({ email, firstName, lastName, password }) {
  */
 async function authenticateUser({ email, password }) {
     const user = await userModel.getUserByEmail(email);
+    const passwordMatch = await verifyPasswordConstantTime(password, user ? user.password : null);
 
     if (!user) {
-        await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
         return { authenticated: false, reason: 'email_not_found' };
     }
 
-    const passwordMatch = await bcrypt.compare(password, user.password);
     if (!passwordMatch) {
         return { authenticated: false, reason: 'wrong_password', user };
     }
@@ -189,7 +167,7 @@ async function resetUserPassword(resetToken, newPassword) {
         return { success: false, ...validation };
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, BCRYPT_SALT_ROUNDS);
+    const hashedPassword = await hashPassword(newPassword);
     await userModel.updatePasswordById(validation.user.id, hashedPassword);
 
     return { success: true, user: validation.user };

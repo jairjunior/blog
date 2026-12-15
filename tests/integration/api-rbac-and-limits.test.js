@@ -99,6 +99,74 @@ describe('Integration: RBAC, Anti-IDOR, Comment API & Contact Rate Limit', () =>
             assert.equal(selfRes.body.data.id, 10);
         });
 
+        it('restricts PUT /api/users/:id to admins (blocking reader self-update bypass -> 403)', async () => {
+            const readerCookie = makeAuthCookieHeader({ id: 10, role: 'reader', isVerified: true });
+
+            const readerPutRes = await request(app)
+                .put('/api/users/10')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', readerCookie)
+                .send({
+                    first_name: 'Reader',
+                    last_name: 'Bypass',
+                    email: 'bypass@test.local'
+                });
+            assert.equal(readerPutRes.status, 403);
+
+            const adminCookie = makeAuthCookieHeader({ id: 1, role: 'admin', isVerified: true });
+            const badIdRes = await request(app)
+                .put('/api/users/1abc')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', adminCookie)
+                .send({
+                    first_name: 'Admin',
+                    last_name: 'Edit',
+                    email: 'admin@test.local'
+                });
+            assert.equal(badIdRes.status, 400);
+
+            // Admin updating a reader's email succeeds (200) and dispatches verification email
+            mock.method(userService, 'updateUserProfile', async () => ({
+                status: 'updated',
+                emailChanged: true,
+                verificationUrl:
+                    'http://localhost:3000/verificar-conta?verificationToken=signed-tok',
+                user: {
+                    id: 10,
+                    first_name: 'Reader',
+                    last_name: 'Updated',
+                    email: 'novo-email@test.local',
+                    role: 'reader',
+                    is_verified: 0
+                }
+            }));
+            const sendVerifySpy = mock.method(
+                emailService,
+                'sendNewUserVerificationEmail',
+                async () => ({})
+            );
+
+            const adminPutRes = await request(app)
+                .put('/api/users/10')
+                .set('Origin', 'http://localhost:3000')
+                .set('Cookie', adminCookie)
+                .send({
+                    first_name: 'Reader',
+                    last_name: 'Updated',
+                    email: 'novo-email@test.local'
+                });
+
+            assert.equal(adminPutRes.status, 200);
+            assert.equal(adminPutRes.body.emailChanged, true);
+            assert.equal(adminPutRes.body.data.email, 'novo-email@test.local');
+            assert.equal(sendVerifySpy.mock.callCount(), 1);
+            assert.equal(sendVerifySpy.mock.calls[0].arguments[0], 'novo-email@test.local');
+            assert.match(
+                sendVerifySpy.mock.calls[0].arguments[2],
+                /\/verificar-conta\?verificationToken=signed-tok$/
+            );
+        });
+
         it('protects POST /api/articles with RBAC (reader -> 403, verified admin -> 501)', async () => {
             const readerRes = await request(app)
                 .post('/api/articles')
