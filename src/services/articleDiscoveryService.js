@@ -11,9 +11,9 @@
  * deployments and should move to a shared store (e.g. Redis) when scaling out.
  *****************************************************************************/
 
-const articleModel = require('../models/articleModel');
-const categoryModel = require('../models/categoryModel');
-const tagModel = require('../models/tagModel');
+const defaultArticleModel = require('../models/articleModel');
+const defaultCategoryModel = require('../models/categoryModel');
+const defaultTagModel = require('../models/tagModel');
 const { slugSchema } = require('../utils/validators');
 
 const ARTICLES_PER_PAGE = 9;
@@ -58,14 +58,6 @@ const TRENDING_SEARCH_TERMS = Object.freeze([
     'ACID',
     'Linux'
 ]);
-
-// Bounded in-memory caches for global discovery locals and view deduplication
-let globalDiscoveryCache = {
-    tags: [],
-    categories: DEFAULT_SITE_CATEGORIES,
-    expiresAt: 0
-};
-const recentViewsMap = new Map();
 
 /**
  * Checks whether a normalized search string contains any continuous word
@@ -183,307 +175,356 @@ function buildPaginationState({
 }
 
 /**
- * Fetches a paginated article listing and transparently clamps out-of-range
- * page numbers (`?pagina=999`) to the last valid page so `items` always match
- * `pagination.currentPage`.
+ * Creates an article discovery service with injectable persistence adapters
+ * and isolated per-instance discovery/view caches (SOLID DIP).
  *
- * @param {object} queryArgs - Filter arguments forwarded to `articleModel.listFilteredArticles`.
- * @param {number} requestedPage - 1-based page number requested by the caller.
- * @returns {Promise<{ items: object[], total: number, effectivePage: number }>}
+ * @param {object} [deps]
+ * @param {object} [deps.articleModel]
+ * @param {object} [deps.categoryModel]
+ * @param {object} [deps.tagModel]
  */
-async function fetchClampedListing(queryArgs, requestedPage) {
-    const listing = await articleModel.listFilteredArticles({
-        ...queryArgs,
-        limit: ARTICLES_PER_PAGE,
-        offset: (requestedPage - 1) * ARTICLES_PER_PAGE
-    });
+function createArticleDiscoveryService({
+    articleModel = defaultArticleModel,
+    categoryModel = defaultCategoryModel,
+    tagModel = defaultTagModel
+} = {}) {
+    // Bounded in-memory caches scoped per service instance
+    let globalDiscoveryCache = {
+        tags: [],
+        categories: DEFAULT_SITE_CATEGORIES,
+        expiresAt: 0
+    };
+    const recentViewsMap = new Map();
 
-    const totalPages = Math.max(1, Math.ceil(listing.total / ARTICLES_PER_PAGE));
-    if (listing.total > 0 && listing.items.length === 0 && requestedPage > totalPages) {
-        const clampedListing = await articleModel.listFilteredArticles({
+    /**
+     * Fetches a paginated article listing and transparently clamps out-of-range
+     * page numbers (`?pagina=999`) to the last valid page so `items` always match
+     * `pagination.currentPage`.
+     */
+    async function fetchClampedListing(queryArgs, requestedPage) {
+        const listing = await articleModel.listFilteredArticles({
             ...queryArgs,
             limit: ARTICLES_PER_PAGE,
-            offset: (totalPages - 1) * ARTICLES_PER_PAGE
+            offset: (requestedPage - 1) * ARTICLES_PER_PAGE
         });
+
+        const totalPages = Math.max(1, Math.ceil(listing.total / ARTICLES_PER_PAGE));
+        if (listing.total > 0 && listing.items.length === 0 && requestedPage > totalPages) {
+            const clampedListing = await articleModel.listFilteredArticles({
+                ...queryArgs,
+                limit: ARTICLES_PER_PAGE,
+                offset: (totalPages - 1) * ARTICLES_PER_PAGE
+            });
+            return {
+                items: clampedListing.items,
+                total: clampedListing.total,
+                effectivePage: totalPages
+            };
+        }
+
         return {
-            items: clampedListing.items,
-            total: clampedListing.total,
-            effectivePage: totalPages
+            items: listing.items,
+            total: listing.total,
+            effectivePage: Math.min(requestedPage, totalPages)
         };
     }
 
-    return {
-        items: listing.items,
-        total: listing.total,
-        effectivePage: Math.min(requestedPage, totalPages)
-    };
-}
+    /**
+     * Shared loader for filterable catalog views (`/artigos` and `/artigos/:categorySlug`),
+     * returning consistent author lists, filtered/unfiltered totals, and clamped pagination.
+     *
+     * @param {{ categorySlug?: string | null, basePath: string, rawQuery: Record<string, unknown> }} params
+     * @returns {Promise<object>} Base catalog view model.
+     */
+    async function loadFilteredCatalogListing({ categorySlug = null, basePath, rawQuery }) {
+        const filters = normalizeListingFilters(rawQuery);
+        const hasActiveFilters = Boolean(filters.author || filters.sort !== DEFAULT_SORT_VALUE);
 
-/**
- * Shared loader for filterable catalog views (`/artigos` and `/artigos/:categorySlug`),
- * returning consistent author lists, filtered/unfiltered totals, and clamped pagination.
- *
- * @param {{ categorySlug?: string | null, basePath: string, rawQuery: Record<string, unknown> }} params
- * @returns {Promise<object>} Base catalog view model.
- */
-async function loadFilteredCatalogListing({ categorySlug = null, basePath, rawQuery }) {
-    const filters = normalizeListingFilters(rawQuery);
-    const hasActiveFilters = Boolean(filters.author || filters.sort !== DEFAULT_SORT_VALUE);
+        const [authors, listing] = await Promise.all([
+            articleModel.getPublishedAuthors({ categorySlug }),
+            fetchClampedListing(
+                {
+                    categorySlug,
+                    authorSlug: filters.author || null,
+                    sort: filters.modelSort
+                },
+                filters.page
+            )
+        ]);
 
-    const [authors, listing] = await Promise.all([
-        articleModel.getPublishedAuthors({ categorySlug }),
-        fetchClampedListing(
-            {
-                categorySlug,
-                authorSlug: filters.author || null,
-                sort: filters.modelSort
-            },
-            filters.page
-        )
-    ]);
-
-    const pagination = buildPaginationState({
-        page: listing.effectivePage,
-        pageSize: ARTICLES_PER_PAGE,
-        total: listing.total,
-        basePath,
-        filters
-    });
-
-    const authorsTotalCount = authors.reduce(
-        (sum, authorItem) => sum + Number(authorItem.article_count || 0),
-        0
-    );
-    const catalogTotalArticles = hasActiveFilters
-        ? authorsTotalCount || listing.total
-        : listing.total;
-
-    return {
-        articles: listing.items,
-        totalArticles: listing.total,
-        catalogTotalArticles,
-        authors,
-        showAuthorFilter: authors.length > 1,
-        filters,
-        hasActiveFilters,
-        sortOptions: SORT_OPTIONS,
-        basePath,
-        pagination
-    };
-}
-
-/**
- * Builds the canonical empty-result payload for `/artigos/busca` (blank query or
- * rejected oversized word) without hitting the article search query.
- *
- * @param {{ query: string, searchError: string, basePath: string, popularTags: object[] }} params
- * @returns {object} Search view model with discovery suggestions.
- */
-function buildEmptySearchState({ query, searchError, basePath, popularTags }) {
-    return {
-        query,
-        searchError,
-        articles: [],
-        totalArticles: 0,
-        pagination: buildPaginationState({
-            page: 1,
+        const pagination = buildPaginationState({
+            page: listing.effectivePage,
             pageSize: ARTICLES_PER_PAGE,
-            total: 0,
+            total: listing.total,
             basePath,
-            filters: {}
-        }),
-        popularTags,
-        trendingSearches: TRENDING_SEARCH_TERMS
-    };
-}
+            filters
+        });
 
-/**
- * Fetches and partitions editorial showcase data for the Home page (`/`),
- * ensuring distinct visual sections without immediate hero/recent duplication.
- *
- * @returns {Promise<object>} Structured Home page view model.
- */
-async function getHomeShowcaseData() {
-    const [latestPool, mostReadArticles, recommendedArticles, popularTags] = await Promise.all([
-        articleModel.getLatestArticles(11),
-        articleModel.getPopularArticles({ limit: 4 }),
-        articleModel.getRecommendedArticles({ limit: 4 }),
-        tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
-    ]);
+        const authorsTotalCount = authors.reduce(
+            (sum, authorItem) => sum + Number(authorItem.article_count || 0),
+            0
+        );
+        const catalogTotalArticles = hasActiveFilters
+            ? authorsTotalCount || listing.total
+            : listing.total;
 
-    const heroArticle = latestPool[0] || null;
-    const heroSidebarArticles = latestPool.slice(1, 5);
-    const remainingRecent = latestPool.slice(5, 11);
-    // Fallback when the catalog has 5 or fewer articles total
-    const recentArticles = remainingRecent.length > 0 ? remainingRecent : latestPool.slice(0, 6);
-
-    return {
-        heroArticle,
-        heroSidebarArticles,
-        mostReadArticles,
-        recentArticles,
-        recommendedArticles,
-        popularTags
-    };
-}
-
-/**
- * Fetches category showcase highlights (Recommended + Popular) and the
- * filterable/paginated general article listing for `/artigos/:categorySlug`.
- *
- * @param {{ id: number, name: string, slug: string, description: string }} category
- * @param {Record<string, unknown>} rawQuery - Express `req.query`.
- * @returns {Promise<object>} Category page view model.
- */
-async function getCategoryPageData(category, rawQuery) {
-    const previewFilters = normalizeListingFilters(rawQuery);
-    const basePath = `/artigos/${category.slug}`;
-    const showHighlights =
-        !previewFilters.author &&
-        previewFilters.sort === DEFAULT_SORT_VALUE &&
-        previewFilters.page === 1;
-
-    const [catalog, recommendedList, popularList] = await Promise.all([
-        loadFilteredCatalogListing({
-            categorySlug: category.slug,
+        return {
+            articles: listing.items,
+            totalArticles: listing.total,
+            catalogTotalArticles,
+            authors,
+            showAuthorFilter: authors.length > 1,
+            filters,
+            hasActiveFilters,
+            sortOptions: SORT_OPTIONS,
             basePath,
-            rawQuery
-        }),
-        showHighlights
-            ? articleModel.getRecommendedArticles({ categorySlug: category.slug, limit: 1 })
-            : Promise.resolve([]),
-        showHighlights
-            ? articleModel.getPopularArticles({ categorySlug: category.slug, limit: 4 })
-            : Promise.resolve([])
-    ]);
+            pagination
+        };
+    }
 
-    const recommendedHighlight = recommendedList[0] || null;
-    // Avoid repeating the exact recommended highlight inside the compact popular list
-    const popularHighlights = recommendedHighlight
-        ? popularList.filter((item) => item.slug !== recommendedHighlight.slug).slice(0, 3)
-        : popularList.slice(0, 3);
+    /**
+     * Builds the canonical empty-result payload for `/artigos/busca` (blank query or
+     * rejected oversized word) without hitting the article search query.
+     *
+     * @param {{ query: string, searchError: string, basePath: string, popularTags: object[] }} params
+     * @returns {object} Search view model with discovery suggestions.
+     */
+    function buildEmptySearchState({ query, searchError, basePath, popularTags }) {
+        return {
+            query,
+            searchError,
+            articles: [],
+            totalArticles: 0,
+            pagination: buildPaginationState({
+                page: 1,
+                pageSize: ARTICLES_PER_PAGE,
+                total: 0,
+                basePath,
+                filters: {}
+            }),
+            popularTags,
+            trendingSearches: TRENDING_SEARCH_TERMS
+        };
+    }
 
-    return {
-        ...catalog,
-        recommendedHighlight: catalog.catalogTotalArticles >= 2 ? recommendedHighlight : null,
-        popularHighlights: catalog.catalogTotalArticles >= 2 ? popularHighlights : []
-    };
-}
+    /**
+     * Fetches and partitions editorial showcase data for the Home page (`/`),
+     * ensuring distinct visual sections without immediate hero/recent duplication.
+     *
+     * @returns {Promise<object>} Structured Home page view model.
+     */
+    async function getHomeShowcaseData() {
+        const [latestPool, mostReadArticles, recommendedArticles, popularTags] = await Promise.all([
+            articleModel.getLatestArticles(11),
+            articleModel.getPopularArticles({ limit: 4 }),
+            articleModel.getRecommendedArticles({ limit: 4 }),
+            tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
+        ]);
 
-/**
- * Fetches the filterable/paginated master article catalog for `/artigos`.
- *
- * @param {Record<string, unknown>} rawQuery - Express `req.query`.
- * @returns {Promise<object>} All-articles page view model.
- */
-async function getAllArticlesPageData(rawQuery) {
-    return loadFilteredCatalogListing({
-        categorySlug: null,
-        basePath: '/artigos',
-        rawQuery
-    });
-}
+        const heroArticle = latestPool[0] || null;
+        const heroSidebarArticles = latestPool.slice(1, 5);
+        const remainingRecent = latestPool.slice(5, 11);
+        // Fallback when the catalog has 5 or fewer articles total
+        const recentArticles =
+            remainingRecent.length > 0 ? remainingRecent : latestPool.slice(0, 6);
 
-/**
- * Executes a paginated site-wide article search for `/artigos/busca?q=...`.
- *
- * @param {Record<string, unknown>} rawQuery - Express `req.query`.
- * @returns {Promise<object>} Search page view model.
- */
-async function getSearchPageData(rawQuery) {
-    const filters = normalizeListingFilters(rawQuery);
-    const basePath = '/artigos/busca';
-
-    if (!filters.q || hasOversizedSearchWord(filters.q)) {
-        const popularTags = await tagModel.getPopularTags(POPULAR_TAGS_LIMIT);
-        return buildEmptySearchState({
-            query: filters.q,
-            searchError: filters.q ? OVERSIZED_SEARCH_WORD_ERROR : '',
-            basePath,
+        return {
+            heroArticle,
+            heroSidebarArticles,
+            mostReadArticles,
+            recentArticles,
+            recommendedArticles,
             popularTags
+        };
+    }
+
+    /**
+     * Fetches category showcase highlights (Recommended + Popular) and the
+     * filterable/paginated general article listing for `/artigos/:categorySlug`.
+     *
+     * @param {{ id: number, name: string, slug: string, description: string }} category
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<object>} Category page view model.
+     */
+    async function getCategoryPageData(category, rawQuery) {
+        const previewFilters = normalizeListingFilters(rawQuery);
+        const basePath = `/artigos/${category.slug}`;
+        const showHighlights =
+            !previewFilters.author &&
+            previewFilters.sort === DEFAULT_SORT_VALUE &&
+            previewFilters.page === 1;
+
+        const [catalog, recommendedList, popularList] = await Promise.all([
+            loadFilteredCatalogListing({
+                categorySlug: category.slug,
+                basePath,
+                rawQuery
+            }),
+            showHighlights
+                ? articleModel.getRecommendedArticles({ categorySlug: category.slug, limit: 1 })
+                : Promise.resolve([]),
+            showHighlights
+                ? articleModel.getPopularArticles({ categorySlug: category.slug, limit: 4 })
+                : Promise.resolve([])
+        ]);
+
+        const recommendedHighlight = recommendedList[0] || null;
+        // Avoid repeating the exact recommended highlight inside the compact popular list
+        const popularHighlights = recommendedHighlight
+            ? popularList.filter((item) => item.slug !== recommendedHighlight.slug).slice(0, 3)
+            : popularList.slice(0, 3);
+
+        return {
+            ...catalog,
+            recommendedHighlight: catalog.catalogTotalArticles >= 2 ? recommendedHighlight : null,
+            popularHighlights: catalog.catalogTotalArticles >= 2 ? popularHighlights : []
+        };
+    }
+
+    /**
+     * Fetches the filterable/paginated master article catalog for `/artigos`.
+     *
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<object>} All-articles page view model.
+     */
+    async function getAllArticlesPageData(rawQuery) {
+        return loadFilteredCatalogListing({
+            categorySlug: null,
+            basePath: '/artigos',
+            rawQuery
         });
     }
 
-    const [listing, popularTags] = await Promise.all([
-        fetchClampedListing(
-            {
-                searchQuery: filters.q,
-                sort: 'newest'
-            },
-            filters.page
-        ),
-        tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
-    ]);
+    /**
+     * Executes a paginated site-wide article search for `/artigos/busca?q=...`.
+     *
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<object>} Search page view model.
+     */
+    async function getSearchPageData(rawQuery) {
+        const filters = normalizeListingFilters(rawQuery);
+        const basePath = '/artigos/busca';
 
-    const pagination = buildPaginationState({
-        page: listing.effectivePage,
-        pageSize: ARTICLES_PER_PAGE,
-        total: listing.total,
-        basePath,
-        filters
-    });
+        if (!filters.q || hasOversizedSearchWord(filters.q)) {
+            const popularTags = await tagModel.getPopularTags(POPULAR_TAGS_LIMIT);
+            return buildEmptySearchState({
+                query: filters.q,
+                searchError: filters.q ? OVERSIZED_SEARCH_WORD_ERROR : '',
+                basePath,
+                popularTags
+            });
+        }
 
-    return {
-        query: filters.q,
-        searchError: '',
-        articles: listing.items,
-        totalArticles: listing.total,
-        pagination,
-        popularTags,
-        trendingSearches: TRENDING_SEARCH_TERMS
-    };
-}
+        const [listing, popularTags] = await Promise.all([
+            fetchClampedListing(
+                {
+                    searchQuery: filters.q,
+                    sort: 'newest'
+                },
+                filters.page
+            ),
+            tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
+        ]);
 
-/**
- * Fetches paginated published articles associated with a specific tag for
- * `/artigos/tag/:tagSlug`.
- *
- * @param {{ id: number, name: string, slug: string }} tag - Resolved tag record.
- * @param {Record<string, unknown>} rawQuery - Express `req.query`.
- * @returns {Promise<object>} Tag listing page view model.
- */
-async function getTagPageData(tag, rawQuery) {
-    const filters = normalizeListingFilters(rawQuery);
-    const basePath = `/artigos/tag/${tag.slug}`;
+        const pagination = buildPaginationState({
+            page: listing.effectivePage,
+            pageSize: ARTICLES_PER_PAGE,
+            total: listing.total,
+            basePath,
+            filters
+        });
 
-    const [listing, popularTags] = await Promise.all([
-        fetchClampedListing(
-            {
-                tagSlug: tag.slug,
-                sort: 'newest'
-            },
-            filters.page
-        ),
-        tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
-    ]);
+        return {
+            query: filters.q,
+            searchError: '',
+            articles: listing.items,
+            totalArticles: listing.total,
+            pagination,
+            popularTags,
+            trendingSearches: TRENDING_SEARCH_TERMS
+        };
+    }
 
-    const pagination = buildPaginationState({
-        page: listing.effectivePage,
-        pageSize: ARTICLES_PER_PAGE,
-        total: listing.total,
-        basePath,
-        filters: {}
-    });
+    /**
+     * Fetches paginated published articles associated with a specific tag for
+     * `/artigos/tag/:tagSlug`.
+     *
+     * @param {{ id: number, name: string, slug: string }} tag - Resolved tag record.
+     * @param {Record<string, unknown>} rawQuery - Express `req.query`.
+     * @returns {Promise<object>} Tag listing page view model.
+     */
+    async function getTagPageData(tag, rawQuery) {
+        const filters = normalizeListingFilters(rawQuery);
+        const basePath = `/artigos/tag/${tag.slug}`;
 
-    return {
-        tag,
-        articles: listing.items,
-        totalArticles: listing.total,
-        pagination,
-        relatedTags: popularTags.filter((item) => item.slug !== tag.slug)
-    };
-}
+        const [listing, popularTags] = await Promise.all([
+            fetchClampedListing(
+                {
+                    tagSlug: tag.slug,
+                    sort: 'newest'
+                },
+                filters.page
+            ),
+            tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
+        ]);
 
-/**
- * Returns cached popular tags, canonical site categories, and curated trending
- * search terms to hydrate global navigation and `#searchModal` without querying
- * MySQL on every SSR request. Fails open if the database is temporarily unavailable.
- *
- * @returns {Promise<{ popularTags: object[], siteCategories: readonly object[], trendingSearches: readonly string[] }>}
- */
-async function getSearchModalData() {
-    const now = Date.now();
-    if (now < globalDiscoveryCache.expiresAt) {
+        const pagination = buildPaginationState({
+            page: listing.effectivePage,
+            pageSize: ARTICLES_PER_PAGE,
+            total: listing.total,
+            basePath,
+            filters: {}
+        });
+
+        return {
+            tag,
+            articles: listing.items,
+            totalArticles: listing.total,
+            pagination,
+            relatedTags: popularTags.filter((item) => item.slug !== tag.slug)
+        };
+    }
+
+    /**
+     * Returns cached popular tags, canonical site categories, and curated trending
+     * search terms to hydrate global navigation and `#searchModal` without querying
+     * MySQL on every SSR request. Fails open if the database is temporarily unavailable.
+     *
+     * @returns {Promise<{ popularTags: object[], siteCategories: readonly object[], trendingSearches: readonly string[] }>}
+     */
+    async function getSearchModalData() {
+        const now = Date.now();
+        if (now < globalDiscoveryCache.expiresAt) {
+            return {
+                popularTags: globalDiscoveryCache.tags,
+                siteCategories: globalDiscoveryCache.categories,
+                trendingSearches: TRENDING_SEARCH_TERMS
+            };
+        }
+
+        try {
+            const [tags, dbCategories] = await Promise.all([
+                tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
+                categoryModel.getAllCategories().catch(() => [])
+            ]);
+            const siteCategories =
+                Array.isArray(dbCategories) && dbCategories.length > 0
+                    ? dbCategories
+                    : DEFAULT_SITE_CATEGORIES;
+
+            globalDiscoveryCache = {
+                tags,
+                categories: siteCategories,
+                expiresAt: now + DISCOVERY_CACHE_TTL_MS
+            };
+        } catch {
+            globalDiscoveryCache = {
+                tags: [],
+                categories: DEFAULT_SITE_CATEGORIES,
+                expiresAt: now + DISCOVERY_ERROR_TTL_MS
+            };
+        }
+
         return {
             popularTags: globalDiscoveryCache.tags,
             siteCategories: globalDiscoveryCache.categories,
@@ -491,83 +532,67 @@ async function getSearchModalData() {
         };
     }
 
-    try {
-        const [tags, dbCategories] = await Promise.all([
-            tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
-            categoryModel.getAllCategories().catch(() => [])
-        ]);
-        const siteCategories =
-            Array.isArray(dbCategories) && dbCategories.length > 0
-                ? dbCategories
-                : DEFAULT_SITE_CATEGORIES;
-
-        globalDiscoveryCache = {
-            tags,
-            categories: siteCategories,
-            expiresAt: now + DISCOVERY_CACHE_TTL_MS
-        };
-    } catch {
+    /**
+     * Resets internal discovery caches (used by unit/integration tests for determinism).
+     */
+    function resetDiscoveryCaches() {
         globalDiscoveryCache = {
             tags: [],
             categories: DEFAULT_SITE_CATEGORIES,
-            expiresAt: now + DISCOVERY_ERROR_TTL_MS
+            expiresAt: 0
         };
+        recentViewsMap.clear();
     }
 
-    return {
-        popularTags: globalDiscoveryCache.tags,
-        siteCategories: globalDiscoveryCache.categories,
-        trendingSearches: TRENDING_SEARCH_TERMS
-    };
-}
+    /**
+     * Records an article view with short-window per-client deduplication so rapid
+     * page refreshes do not artificially inflate popularity rankings.
+     *
+     * @param {number} articleId - Published article ID.
+     * @param {string} [clientKey='anonymous'] - Client IP or anonymous key.
+     * @returns {Promise<boolean>} True if a database increment was dispatched.
+     */
+    async function recordArticleView(articleId, clientKey = 'anonymous') {
+        const now = Date.now();
+        const dedupKey = `${articleId}:${clientKey || 'anonymous'}`;
+        const expiresAt = recentViewsMap.get(dedupKey);
 
-/**
- * Resets internal discovery caches (used by unit/integration tests for determinism).
- */
-function resetDiscoveryCaches() {
-    globalDiscoveryCache = {
-        tags: [],
-        categories: DEFAULT_SITE_CATEGORIES,
-        expiresAt: 0
-    };
-    recentViewsMap.clear();
-}
+        if (expiresAt && now < expiresAt) {
+            return false;
+        }
 
-/**
- * Records an article view with short-window per-client deduplication so rapid
- * page refreshes do not artificially inflate popularity rankings.
- *
- * @param {number} articleId - Published article ID.
- * @param {string} [clientKey='anonymous'] - Client IP or anonymous key.
- * @returns {Promise<boolean>} True if a database increment was dispatched.
- */
-async function recordArticleView(articleId, clientKey = 'anonymous') {
-    const now = Date.now();
-    const dedupKey = `${articleId}:${clientKey || 'anonymous'}`;
-    const expiresAt = recentViewsMap.get(dedupKey);
+        // Evict oldest entry if the bounded deduplication map reaches capacity
+        if (recentViewsMap.size >= MAX_VIEW_CACHE_ENTRIES) {
+            const oldestKey = recentViewsMap.keys().next().value;
+            if (oldestKey !== undefined) {
+                recentViewsMap.delete(oldestKey);
+            }
+        }
 
-    if (expiresAt && now < expiresAt) {
-        return false;
-    }
+        recentViewsMap.set(dedupKey, now + VIEW_DEDUP_TTL_MS);
 
-    // Evict oldest entry if the bounded deduplication map reaches capacity
-    if (recentViewsMap.size >= MAX_VIEW_CACHE_ENTRIES) {
-        const oldestKey = recentViewsMap.keys().next().value;
-        if (oldestKey !== undefined) {
-            recentViewsMap.delete(oldestKey);
+        try {
+            await articleModel.incrementArticleViews(articleId);
+            return true;
+        } catch {
+            // Non-critical telemetry counter must never fail article rendering
+            return false;
         }
     }
 
-    recentViewsMap.set(dedupKey, now + VIEW_DEDUP_TTL_MS);
-
-    try {
-        await articleModel.incrementArticleViews(articleId);
-        return true;
-    } catch {
-        // Non-critical telemetry counter must never fail article rendering
-        return false;
-    }
+    return {
+        getHomeShowcaseData,
+        getCategoryPageData,
+        getAllArticlesPageData,
+        getSearchPageData,
+        getTagPageData,
+        getSearchModalData,
+        resetDiscoveryCaches,
+        recordArticleView
+    };
 }
+
+const defaultDiscoveryService = createArticleDiscoveryService();
 
 /**
  * Generates an XSS-safe JSON-LD graph (`TechArticle` + `BreadcrumbList`) for
@@ -657,13 +682,7 @@ module.exports = {
     normalizeListingFilters,
     buildListingUrl,
     buildPaginationState,
-    getHomeShowcaseData,
-    getCategoryPageData,
-    getAllArticlesPageData,
-    getSearchPageData,
-    getTagPageData,
-    getSearchModalData,
-    resetDiscoveryCaches,
-    recordArticleView,
+    createArticleDiscoveryService,
+    ...defaultDiscoveryService,
     buildArticleJsonLd
 };
