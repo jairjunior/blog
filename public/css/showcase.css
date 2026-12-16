@@ -11,7 +11,13 @@
  * ========================================================================== */
 
 .main-content--with-banner {
-    margin-top: -2.25rem;
+    margin-top: -2.8rem;
+}
+
+@media (min-width: 1032px) {
+    .main-content--with-banner {
+        margin-top: -2.25rem;
+    }
 }
 
 .page-hero-banner {
@@ -246,10 +252,10 @@
 }
 
 /* ==========================================================================
- * Home & Category Two-Column Showcase Grids
+ * Home Hero Stack, Category Spotlights & Category Showcase Grids
  * ========================================================================== */
 
-.home-hero-grid,
+.home-hero-stack,
 .category-highlights-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -257,8 +263,25 @@
     align-items: stretch;
 }
 
+.home-category-spotlights {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.category-spotlights-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+    .category-spotlights-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .home-hero-main,
-.home-hero-sidebar,
+.home-category-spotlights,
 .category-recommended-col,
 .category-popular-col {
     display: flex;
@@ -270,10 +293,6 @@
 .category-recommended-col .article-card {
     flex: 1;
     height: 100%;
-}
-
-.category-recommended-col .article-cover-link .article-cover {
-    height: 220px;
 }
 
 /* --- Popular Tags Exploration Strip --- */
@@ -649,9 +668,8 @@
 }
 
 @media (min-width: 960px) {
-    .home-hero-grid {
-        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-        gap: 1.75rem;
+    .category-spotlights-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .category-highlights-grid {

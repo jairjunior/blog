@@ -23,7 +23,8 @@
 .article-cover-link .article-cover {
     display: block;
     width: 100%;
-    height: 200px;
+    aspect-ratio: 16 / 9;
+    height: auto;
     object-fit: cover;
     transition: transform 220ms ease-out;
 }
@@ -144,32 +145,110 @@
 }
 
 /* ==========================================================================
- * Variant 1: Hero Spotlight (`hero`)
+ * Variant 1: Hero Spotlight (`hero`) — Split Full-Width Transformative Teal
  * ========================================================================== */
 
 .article-card--hero {
     height: 100%;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
+    border: none;
+    background: linear-gradient(
+        135deg,
+        var(--hero-banner-bg-start) 0%,
+        var(--hero-banner-bg-end) 100%
+    );
+    box-shadow: var(--shadow-md);
+}
+
+.article-card--hero :where(a):focus-visible {
+    outline-color: var(--hero-banner-text);
+}
+
+.article-card--hero .article-cover-link {
+    margin: 1rem 1rem 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--hero-banner-bg-start);
+    align-self: center;
 }
 
 .article-card--hero .article-cover-link .article-cover {
-    height: clamp(220px, 28vw, 340px);
+    border-radius: var(--radius-sm);
 }
 
 .article-card--hero .article-info {
-    padding: clamp(1.25rem, 2.2vw, 1.75rem);
+    padding: clamp(1.25rem, 2.2vw, 1.85rem);
+    justify-content: space-between;
 }
 
 .article-card--hero .article-card-title {
-    font-size: clamp(1.35rem, 1.8vw + 0.75rem, 2rem);
+    font-size: clamp(1.35rem, 1.8vw + 0.75rem, 1.95rem);
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-wrap: balance;
 }
 
+.article-card--hero .article-card-title a {
+    color: var(--hero-banner-text);
+}
+
+.article-card--hero .article-card-title a:hover,
+.article-card--hero .article-card-title a:focus-visible {
+    color: var(--hero-banner-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 .article-card--hero .article-summary {
-    font-size: 1rem;
+    font-size: 0.98rem;
     line-height: 1.6;
+    color: var(--hero-banner-text-muted);
+}
+
+.article-card--hero .article-card-footer {
+    border-top-color: var(--hero-banner-pill-border);
+    padding-top: 0.9rem;
+}
+
+.article-card--hero .article-meta-line,
+.article-card--hero .article-meta-dot {
+    color: var(--hero-banner-text-muted);
+}
+
+.article-card--hero .article-author strong {
+    color: var(--hero-banner-text);
+}
+
+.hero-arrow-link {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--hero-banner-pill-bg);
+    border: 1px solid var(--hero-banner-pill-border);
+    color: var(--hero-banner-text);
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+}
+
+.hero-arrow-icon {
+    display: block;
+    transition: transform 200ms ease-out;
+}
+
+.hero-arrow-link:hover,
+.hero-arrow-link:focus-visible {
+    background-color: var(--hero-banner-pill-border);
+    border-color: var(--hero-banner-text);
+}
+
+.hero-arrow-link:hover .hero-arrow-icon,
+.hero-arrow-link:focus-visible .hero-arrow-icon {
+    transform: translate(2px, -2px);
 }
 
 /* ==========================================================================
@@ -269,10 +348,6 @@
     flex-direction: column;
 }
 
-.article-card--horizontal .article-cover-link .article-cover {
-    height: 185px;
-}
-
 .article-card--horizontal .article-info {
     padding: 1.1rem 1.25rem;
 }
@@ -287,7 +362,8 @@
  * ========================================================================== */
 
 @media (hover: hover) {
-    .article-card:hover .article-cover-link .article-cover {
+    .article-card:not(.article-card--hero):hover .article-cover-link .article-cover,
+    .article-card--hero .article-cover-link:hover .article-cover {
         transform: scale(1.03);
     }
 
@@ -317,6 +393,7 @@
     }
 
     .article-card--horizontal .article-cover-link .article-cover {
+        aspect-ratio: auto;
         height: 100%;
         min-height: 165px;
     }
@@ -327,6 +404,20 @@
 }
 
 @media (min-width: 960px) {
+    .article-card--hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .article-card--hero .article-cover-link {
+        margin: 1.25rem 0 1.25rem 1.25rem;
+    }
+
+    .article-card--hero .article-info {
+        padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+    }
+
     .horizontal-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.35rem;

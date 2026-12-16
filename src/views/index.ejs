@@ -35,27 +35,27 @@
     <main id="main-content" class="container main-content home-showcase">
         <h1 class="sr-only">outOfBounds — Engenharia de Software, Cibersegurança, Infra &amp; Cloud, Inteligência Artificial e DevSecOps</h1>
 
-        <%# 1. Hero Feature + Compact Latest Sidebar %>
+        <%# 1. Hero Feature + 4-Category Most-Read Spotlight Strip %>
         <% if (typeof heroArticle !== 'undefined' && heroArticle) { %>
             <section class="showcase-section home-hero-section" aria-label="Destaque principal">
-                <div class="home-hero-grid">
+                <div class="home-hero-stack">
                     <div class="home-hero-main">
                         <%- include('partials/article-card', {
                             article: heroArticle,
                             variant: 'hero',
-                            showCategory: true,
+                            showCategory: false,
                             isLcp: true
                         }) %>
                     </div>
 
-                    <% if (Array.isArray(heroSidebarArticles) && heroSidebarArticles.length > 0) { %>
-                        <aside class="home-hero-sidebar" aria-label="Recém-publicados">
+                    <% if (Array.isArray(categorySpotlights) && categorySpotlights.length > 0) { %>
+                        <div class="home-category-spotlights" role="region" aria-labelledby="homeCategorySpotlightsTitle">
                             <div class="showcase-rail-header">
-                                <h2 class="showcase-rail-title">Recém-publicados</h2>
+                                <h2 id="homeCategorySpotlightsTitle" class="showcase-rail-title">Mais lidos por categoria</h2>
                                 <a href="/artigos" class="showcase-section-link">Ver todos &rarr;</a>
                             </div>
-                            <div class="compact-cards-stack">
-                                <% heroSidebarArticles.forEach((article) => { %>
+                            <div class="category-spotlights-grid">
+                                <% categorySpotlights.forEach((article) => { %>
                                     <%- include('partials/article-card', {
                                         article,
                                         variant: 'compact',
@@ -63,7 +63,7 @@
                                     }) %>
                                 <% }) %>
                             </div>
-                        </aside>
+                        </div>
                     <% } %>
                 </div>
             </section>

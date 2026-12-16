@@ -236,7 +236,7 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         assert.equal(res.status, 200);
         assert.match(res.text, /fetchpriority="high"/);
         assert.match(res.text, /width="1200"/);
-        assert.match(res.text, /height="630"/);
+        assert.match(res.text, /height="675"/);
         assert.match(res.text, /application\/ld\+json/);
         assert.match(res.text, /"TechArticle"/);
         assert.match(res.text, /href="\/artigos\/tag\/rest"/);

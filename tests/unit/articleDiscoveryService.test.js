@@ -158,8 +158,8 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
     });
 
     describe('getHomeShowcaseData()', () => {
-        it('partitions latest articles into hero (1), sidebar (4), and non-overlapping recent cards (6)', async () => {
-            const fakeArticles = Array.from({ length: 11 }, (_, idx) => ({
+        it('partitions hero (1), 4-category most-read spotlights (skipping hero duplicate), and recent cards (6)', async () => {
+            const fakeArticles = Array.from({ length: 7 }, (_, idx) => ({
                 id: idx + 1,
                 title: `Artigo ${idx + 1}`,
                 slug: `artigo-${idx + 1}`,
@@ -168,9 +168,26 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
             }));
 
             mock.method(articleModel, 'getLatestArticles', async () => fakeArticles);
-            mock.method(articleModel, 'getPopularArticles', async () => fakeArticles.slice(0, 4));
+            mock.method(articleModel, 'getPopularArticles', async ({ categorySlug } = {}) => {
+                if (!categorySlug) {
+                    return fakeArticles.slice(0, 4);
+                }
+                if (categorySlug === 'engenharia-de-software') {
+                    // Simulate hero (id: 1) also being #1 in ES -> should pick #2 to avoid duplicate
+                    return [fakeArticles[0], fakeArticles[1]];
+                }
+                return [
+                    {
+                        id: 100 + categorySlug.length,
+                        title: `Top ${categorySlug}`,
+                        slug: `top-${categorySlug}`,
+                        category_slug: categorySlug,
+                        category_name: categorySlug
+                    }
+                ];
+            });
             mock.method(articleModel, 'getRecommendedArticles', async () =>
-                fakeArticles.slice(4, 8)
+                fakeArticles.slice(2, 6)
             );
             mock.method(tagModel, 'getPopularTags', async () => [
                 { id: 1, name: 'REST', slug: 'rest' }
@@ -180,12 +197,17 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
 
             assert.equal(data.heroArticle.slug, 'artigo-1');
             assert.deepEqual(
-                data.heroSidebarArticles.map((a) => a.slug),
-                ['artigo-2', 'artigo-3', 'artigo-4', 'artigo-5']
+                data.categorySpotlights.map((a) => a.slug),
+                [
+                    'artigo-2',
+                    'top-ciberseguranca',
+                    'top-infra-e-cloud',
+                    'top-devsecops-e-observabilidade'
+                ]
             );
             assert.deepEqual(
                 data.recentArticles.map((a) => a.slug),
-                ['artigo-6', 'artigo-7', 'artigo-8', 'artigo-9', 'artigo-10', 'artigo-11']
+                ['artigo-2', 'artigo-3', 'artigo-4', 'artigo-5', 'artigo-6', 'artigo-7']
             );
             assert.equal(data.mostReadArticles.length, 4);
             assert.equal(data.recommendedArticles.length, 4);

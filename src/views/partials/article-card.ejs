@@ -33,7 +33,8 @@
     const safeAuthorName = article.author_name || 'Equipe outOfBounds';
     const showCover = Boolean(article.cover_image) && (cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'horizontal');
     const showSummary = cardVariant === 'full' || cardVariant === 'hero';
-    const showBadges = cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'horizontal' || cardVariant === 'ranked';
+    const showBadges = cardVariant === 'full' || cardVariant === 'horizontal' || cardVariant === 'ranked';
+    const shouldRenderCategory = shouldShowCategory && cardVariant !== 'hero' && article.category_name && article.category_slug;
     const formattedRank = (typeof rankNumber !== 'undefined' && rankNumber !== null)
         ? String(rankNumber).padStart(2, '0')
         : '';
@@ -56,8 +57,8 @@
                 src="<%= cardCoverSrc %>"
                 alt=""
                 class="article-cover"
-                width="<%= cardVariant === 'hero' ? '1200' : (cardVariant === 'horizontal' ? '320' : '600') %>"
-                height="<%= cardVariant === 'hero' ? '630' : (cardVariant === 'horizontal' ? '200' : '315') %>"
+                width="<%= cardVariant === 'hero' ? '1200' : (cardVariant === 'horizontal' ? '320' : '640') %>"
+                height="<%= cardVariant === 'hero' ? '675' : (cardVariant === 'horizontal' ? '180' : '360') %>"
                 <% if (prioritizeImage) { %>
                     fetchpriority="high"
                 <% } else { %>
@@ -69,7 +70,7 @@
     <% } %>
 
     <div class="article-info">
-        <% if (shouldShowCategory && article.category_name && article.category_slug) { %>
+        <% if (shouldRenderCategory) { %>
             <a href="/artigos/<%= article.category_slug %>" class="article-category-badge">
                 <%= article.category_name %>
             </a>
@@ -98,7 +99,16 @@
                 <% } %>
             </div>
 
-            <% if (showBadges) { %>
+            <% if (cardVariant === 'hero') { %>
+                <a
+                    href="<%= articleHref %>"
+                    class="hero-arrow-link"
+                    aria-label="Ler artigo: <%= article.title %>"
+                    title="Ler artigo"
+                >
+                    <%- include('icon', { name: 'arrow-up-right', className: 'hero-arrow-icon', size: 20, strokeWidth: '2.2' }) %>
+                </a>
+            <% } else if (showBadges) { %>
                 <div class="article-stats-badges" aria-label="Engajamento do artigo">
                     <span
                         class="article-stat-badge"
@@ -120,7 +130,7 @@
             <% } %>
         </div>
 
-        <% if (cardVariant === 'full' || cardVariant === 'hero') { %>
+        <% if (cardVariant === 'full') { %>
             <% const ctaVisibleText = cardVariant === 'hero' ? 'Ler artigo completo' : 'Ler artigo'; %>
             <a href="<%= articleHref %>" class="read-more" aria-label="<%= ctaVisibleText %>: <%= article.title %>">
                 <%= ctaVisibleText %> &rarr;

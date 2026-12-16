@@ -59,6 +59,17 @@ const DEFAULT_SITE_CATEGORIES = Object.freeze([
     Object.freeze({ slug: 'devsecops-e-observabilidade', name: 'DevSecOps e Observabilidade' })
 ]);
 
+/**
+ * Curated 4-category spotlight strip displayed below the Home Hero (most-read
+ * article per category).
+ */
+const HOME_SPOTLIGHT_CATEGORY_SLUGS = Object.freeze([
+    'engenharia-de-software',
+    'ciberseguranca',
+    'infra-e-cloud',
+    'devsecops-e-observabilidade'
+]);
+
 const TRENDING_SEARCH_TERMS = Object.freeze([
     'REST',
     'OWASP',
@@ -326,28 +337,43 @@ function createArticleDiscoveryService({
 
     /**
      * Fetches and partitions editorial showcase data for the Home page (`/`),
-     * ensuring distinct visual sections without immediate hero/recent duplication.
+     * pairing the Hero highlight with a 4-category most-read spotlight strip
+     * (`categorySpotlights`) and non-overlapping recent cards.
      *
      * @returns {Promise<object>} Structured Home page view model.
      */
     async function getHomeShowcaseData() {
-        const [latestPool, mostReadArticles, recommendedArticles, popularTags] = await Promise.all([
-            articleModel.getLatestArticles(11),
-            articleModel.getPopularArticles({ limit: 4 }),
-            articleModel.getRecommendedArticles({ limit: 4 }),
-            tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
-        ]);
+        const [latestPool, mostReadArticles, recommendedArticles, popularTags, ...spotlightPools] =
+            await Promise.all([
+                articleModel.getLatestArticles(7),
+                articleModel.getPopularArticles({ limit: 4 }),
+                articleModel.getRecommendedArticles({ limit: 4 }),
+                tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
+                ...HOME_SPOTLIGHT_CATEGORY_SLUGS.map((categorySlug) =>
+                    articleModel.getPopularArticles({ categorySlug, limit: 2 })
+                )
+            ]);
 
         const heroArticle = latestPool[0] || null;
-        const heroSidebarArticles = latestPool.slice(1, 5);
-        const remainingRecent = latestPool.slice(5, 11);
-        // Fallback when the catalog has 5 or fewer articles total
+        // Prefer the top most-read per spotlight category, skipping the Hero when a 2nd article exists
+        const categorySpotlights = spotlightPools
+            .map((pool) => {
+                if (!Array.isArray(pool) || pool.length === 0) return null;
+                if (heroArticle && pool.length > 1 && pool[0].id === heroArticle.id) {
+                    return pool[1];
+                }
+                return pool[0];
+            })
+            .filter(Boolean);
+
+        const remainingRecent = latestPool.slice(1, 7);
+        // Fallback when the catalog has only 1 article total
         const recentArticles =
             remainingRecent.length > 0 ? remainingRecent : latestPool.slice(0, 6);
 
         return {
             heroArticle,
-            heroSidebarArticles,
+            categorySpotlights,
             mostReadArticles,
             recentArticles,
             recommendedArticles,
@@ -816,6 +842,7 @@ module.exports = {
     MAX_SEARCH_WORD_LENGTH,
     OVERSIZED_SEARCH_WORD_ERROR,
     DEFAULT_SITE_CATEGORIES,
+    HOME_SPOTLIGHT_CATEGORY_SLUGS,
     SORT_OPTIONS,
     TRENDING_SEARCH_TERMS,
     hasOversizedSearchWord,
