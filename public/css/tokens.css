@@ -52,6 +52,7 @@
     --status-warning-bg: #fffbeb;
     --status-warning-text: #92400e;
     --status-warning-border: #fde68a;
+    --status-warning-indicator: #d97706;
 
     --status-danger-bg: #fff1f2;
     --status-danger-text: #9f1239;
@@ -147,6 +148,7 @@
     --status-warning-bg: #29200c;
     --status-warning-text: #fcd34d;
     --status-warning-border: #926817;
+    --status-warning-indicator: #fcd34d;
 
     --status-danger-bg: #2b1218;
     --status-danger-text: #fda4af;

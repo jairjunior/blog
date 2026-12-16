@@ -285,7 +285,7 @@
 }
 
 .password-strength[data-tone='warning'] .password-strength-segment[data-filled='true'] {
-    background-color: var(--status-warning-text);
+    background-color: var(--status-warning-indicator);
 }
 
 .password-strength[data-tone='success'] .password-strength-segment[data-filled='true'] {
