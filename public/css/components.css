@@ -380,11 +380,11 @@
     width: 18px;
     height: 18px;
     display: block;
-    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .theme-toggle-btn:hover .theme-toggle-icon {
-    transform: rotate(-12deg) scale(1.08);
+    transform: rotate(-10deg) scale(1.06);
 }
 
 /* Pure CSS icon swap driven by <html data-theme> (zero JS icon flash) */

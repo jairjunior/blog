@@ -54,22 +54,6 @@
                             </a>
                         </li>
 
-                        <%# Mobile drawer Sign Up and Login actions (guests only) %>
-                        <% if (!safeUser) { %>
-                            <li class="mobile-menu-item">
-                                <a class="btn-mobile-signup" href="/cadastrar" title="Criar Conta">
-                                    <%- include('icon', { name: 'user-plus', className: 'btn-icon' }) %>
-                                    <span>Criar Conta</span>
-                                </a>
-                            </li>
-                            <li class="mobile-menu-item">
-                                <a class="btn-mobile-login" href="<%= loginRedirectUrl %>" title="Entrar">
-                                    <%- include('icon', { name: 'log-in', className: 'btn-icon' }) %>
-                                    <span>Entrar</span>
-                                </a>
-                            </li>
-                        <% } %>
-
                         <%# Mobile drawer Theme Toggle (visible < 576px; >= 576px moves to top bar) %>
                         <li class="mobile-menu-item mobile-theme-item">
                             <button
@@ -86,6 +70,22 @@
                                 <span data-theme-toggle-label>Modo escuro</span>
                             </button>
                         </li>
+
+                        <%# Mobile drawer Sign Up and Login actions (guests only) %>
+                        <% if (!safeUser) { %>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-signup" href="/cadastrar" title="Criar Conta">
+                                    <%- include('icon', { name: 'user-plus', className: 'btn-icon' }) %>
+                                    <span>Criar Conta</span>
+                                </a>
+                            </li>
+                            <li class="mobile-menu-item">
+                                <a class="btn-mobile-login" href="<%= loginRedirectUrl %>" title="Entrar">
+                                    <%- include('icon', { name: 'log-in', className: 'btn-icon' }) %>
+                                    <span>Entrar</span>
+                                </a>
+                            </li>
+                        <% } %>
 
                         <%# Mobile drawer search bar (mobile only) %>
                         <li class="mobile-menu-item search-menu-item">
