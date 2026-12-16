@@ -124,7 +124,7 @@
     border-top: 1px solid var(--border-default);
 }
 
-.home-ranked-section {
+.home-curated-section {
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
@@ -132,11 +132,11 @@
     margin-block: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-.showcase-section + .home-ranked-section {
+.showcase-section + .home-curated-section {
     border-top: 1px solid var(--border-subtle);
 }
 
-.home-ranked-section + .showcase-section {
+.home-curated-section + .showcase-section {
     border-top: none;
     padding-top: 0.5rem;
 }

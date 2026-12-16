@@ -60,6 +60,18 @@ const DEFAULT_SITE_CATEGORIES = Object.freeze([
     Object.freeze({ slug: 'devsecops-e-observabilidade', name: 'DevSecOps e Observabilidade' })
 ]);
 
+/**
+ * Interim Editor-in-Chief curated categories for the Home "Artigos Recomendados"
+ * strip (01–04). Selects the oldest foundational article from each of these 4
+ * pillars until the editorial admin curation panel is built.
+ */
+const CURATED_CATEGORY_SLUGS = Object.freeze([
+    'engenharia-de-software',
+    'ciberseguranca',
+    'infra-e-cloud',
+    'devsecops-e-observabilidade'
+]);
+
 const TRENDING_SEARCH_TERMS = Object.freeze([
     'REST',
     'OWASP',
@@ -333,16 +345,25 @@ function createArticleDiscoveryService({
      * @returns {Promise<object>} Structured Home page view model.
      */
     async function getHomeShowcaseData() {
-        const [latestPool, mostReadArticles, recommendedArticles, popularTags, dbCategories] =
+        const [latestPool, recommendedArticles, popularTags, dbCategories, ...curatedListings] =
             await Promise.all([
                 articleModel.getLatestArticles(7),
-                articleModel.getPopularArticles({ limit: 4 }),
                 articleModel.getRecommendedArticles({ limit: 4 }),
                 tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
                 typeof categoryModel.getAllCategories === 'function'
                     ? categoryModel.getAllCategories().catch(() => [])
-                    : Promise.resolve([])
+                    : Promise.resolve([]),
+                // TODO(editorial-admin): replace with explicit Editor-in-Chief picks once admin panel exists
+                ...CURATED_CATEGORY_SLUGS.map((categorySlug) =>
+                    articleModel
+                        .listFilteredArticles({ categorySlug, sort: 'oldest', limit: 1, offset: 0 })
+                        .catch(() => ({ items: [], total: 0 }))
+                )
             ]);
+
+        const curatedArticles = curatedListings
+            .map((listing) => (listing && Array.isArray(listing.items) ? listing.items[0] : null))
+            .filter(Boolean);
 
         const spotlightCategories =
             Array.isArray(dbCategories) && dbCategories.length > 0
@@ -368,7 +389,7 @@ function createArticleDiscoveryService({
                 heroArticle = { ...heroArticle, reading_time_minutes: readingMinutes };
             }
         }
-        // Prefer the top most-read per spotlight category, skipping the Hero when a 2nd article exists
+        // Prefer the top most-read per category, skipping the Hero when a 2nd article exists
         const categorySpotlights = spotlightPools
             .map((pool) => {
                 if (!Array.isArray(pool) || pool.length === 0) return null;
@@ -387,7 +408,7 @@ function createArticleDiscoveryService({
         return {
             heroArticle,
             categorySpotlights,
-            mostReadArticles,
+            curatedArticles,
             recentArticles,
             recommendedArticles,
             popularTags
@@ -860,6 +881,7 @@ module.exports = {
     MAX_SEARCH_WORD_LENGTH,
     OVERSIZED_SEARCH_WORD_ERROR,
     DEFAULT_SITE_CATEGORIES,
+    CURATED_CATEGORY_SLUGS,
     SORT_OPTIONS,
     TRENDING_SEARCH_TERMS,
     hasOversizedSearchWord,

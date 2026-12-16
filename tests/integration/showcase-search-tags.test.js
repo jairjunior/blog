@@ -70,10 +70,16 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         ]);
         mock.method(articleModel, 'getPopularArticles', async () => [sample]);
         mock.method(articleModel, 'getRecommendedArticles', async () => [sample]);
+        mock.method(articleModel, 'listFilteredArticles', async () => ({
+            items: [sample],
+            total: 1
+        }));
 
         const res = await request(app).get('/');
 
         assert.equal(res.status, 200);
+        assert.match(res.text, /Artigos Recomendados/);
+        assert.match(res.text, /Destaques por engajamento/);
         assert.match(res.text, /article-card--hero/);
         assert.match(res.text, /article-card--compact/);
         assert.match(res.text, /article-card--ranked/);

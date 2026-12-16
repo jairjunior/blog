@@ -51,7 +51,11 @@
                     <% if (Array.isArray(categorySpotlights) && categorySpotlights.length > 0) { %>
                         <div class="home-category-spotlights" role="region" aria-labelledby="homeCategorySpotlightsTitle">
                             <div class="showcase-section-header">
-                                <h2 id="homeCategorySpotlightsTitle">Mais lidos por categoria</h2>
+                                <div>
+                                    <span class="showcase-eyebrow">Em alta no catálogo</span>
+                                    <h2 id="homeCategorySpotlightsTitle">Mais lidos por categoria</h2>
+                                </div>
+                                <a href="/artigos?ordenar=mais-vistos" class="showcase-section-link">Ranking completo &rarr;</a>
                             </div>
                             <div class="horizontal-rail-shell" data-horizontal-rail>
                                 <button
@@ -93,19 +97,18 @@
             </section>
         <% } %>
 
-        <%# 2. Most-Read Ranked Strip (01–04) %>
-        <% if (typeof mostReadArticles !== 'undefined' && Array.isArray(mostReadArticles) && mostReadArticles.length > 0) { %>
-            <section class="showcase-section home-ranked-section" aria-labelledby="homeMostReadHeading">
+        <%# 2. Editorial Curation Strip (01–04) %>
+        <% if (typeof curatedArticles !== 'undefined' && Array.isArray(curatedArticles) && curatedArticles.length > 0) { %>
+            <section class="showcase-section home-curated-section" aria-labelledby="homeCuratedHeading">
                 <div class="showcase-section-header">
                     <div>
-                        <span class="showcase-eyebrow">Em alta no catálogo</span>
-                        <h2 id="homeMostReadHeading">Mais lidos</h2>
+                        <span class="showcase-eyebrow">Curadoria editorial</span>
+                        <h2 id="homeCuratedHeading">Artigos Recomendados</h2>
                     </div>
-                    <a href="/artigos?ordenar=mais-vistos" class="showcase-section-link">Ranking completo &rarr;</a>
                 </div>
 
                 <div class="ranked-cards-grid">
-                    <% mostReadArticles.forEach((article, idx) => { %>
+                    <% curatedArticles.forEach((article, idx) => { %>
                         <%- include('partials/article-card', {
                             article,
                             variant: 'ranked',
@@ -142,13 +145,13 @@
             </div>
         </section>
 
-        <%# 4. Community Recommended (Horizontal Cards) + Popular Tags %>
+        <%# 4. Community Engagement Highlights (Horizontal Cards) + Popular Tags %>
         <% if (typeof recommendedArticles !== 'undefined' && Array.isArray(recommendedArticles) && recommendedArticles.length > 0) { %>
             <section class="showcase-section home-recommended-section" aria-labelledby="homeRecommendedHeading">
                 <div class="showcase-section-header">
                     <div>
-                        <span class="showcase-eyebrow">Destaques por engajamento</span>
-                        <h2 id="homeRecommendedHeading">Recomendados</h2>
+                        <span class="showcase-eyebrow">Preferidos da comunidade</span>
+                        <h2 id="homeRecommendedHeading">Destaques por engajamento</h2>
                     </div>
                     <a href="/artigos?ordenar=mais-reagidos" class="showcase-section-link">Mais reagidos &rarr;</a>
                 </div>

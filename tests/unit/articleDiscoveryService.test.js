@@ -189,6 +189,18 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
             mock.method(articleModel, 'getRecommendedArticles', async () =>
                 fakeArticles.slice(2, 6)
             );
+            mock.method(articleModel, 'listFilteredArticles', async ({ categorySlug } = {}) => ({
+                items: [
+                    {
+                        id: 200 + (categorySlug || '').length,
+                        title: `Curated ${categorySlug}`,
+                        slug: `curated-${categorySlug}`,
+                        category_slug: categorySlug,
+                        category_name: categorySlug
+                    }
+                ],
+                total: 1
+            }));
             mock.method(tagModel, 'getPopularTags', async () => [
                 { id: 1, name: 'REST', slug: 'rest' }
             ]);
@@ -210,7 +222,15 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
                 data.recentArticles.map((a) => a.slug),
                 ['artigo-2', 'artigo-3', 'artigo-4', 'artigo-5', 'artigo-6', 'artigo-7']
             );
-            assert.equal(data.mostReadArticles.length, 4);
+            assert.deepEqual(
+                data.curatedArticles.map((a) => a.slug),
+                [
+                    'curated-engenharia-de-software',
+                    'curated-ciberseguranca',
+                    'curated-infra-e-cloud',
+                    'curated-devsecops-e-observabilidade'
+                ]
+            );
             assert.equal(data.recommendedArticles.length, 4);
         });
     });
