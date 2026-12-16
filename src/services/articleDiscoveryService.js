@@ -26,6 +26,7 @@ const {
     buildCategoryUrl,
     buildTagUrl
 } = require('../utils/editorialUrls');
+const { estimateReadingMinutes } = require('../utils/readingTime');
 
 const ARTICLES_PER_PAGE = 9;
 const MAX_SEARCH_QUERY_LENGTH = 120;
@@ -354,7 +355,19 @@ function createArticleDiscoveryService({
                 )
             ]);
 
-        const heroArticle = latestPool[0] || null;
+        let heroArticle = latestPool[0] || null;
+        if (heroArticle) {
+            let heroContent = heroArticle.content || null;
+            if (!heroContent && typeof articleModel.getArticleContentById === 'function') {
+                heroContent = await articleModel
+                    .getArticleContentById(heroArticle.id)
+                    .catch(() => null);
+            }
+            const readingMinutes = estimateReadingMinutes(heroContent);
+            if (readingMinutes) {
+                heroArticle = { ...heroArticle, reading_time_minutes: readingMinutes };
+            }
+        }
         // Prefer the top most-read per spotlight category, skipping the Hero when a 2nd article exists
         const categorySpotlights = spotlightPools
             .map((pool) => {
@@ -631,10 +644,15 @@ function createArticleDiscoveryService({
             appUrl
         });
 
+        const readingMinutes = estimateReadingMinutes(article.content);
+        const enrichedArticle = readingMinutes
+            ? { ...article, reading_time_minutes: readingMinutes }
+            : article;
+
         return {
             status: 'ok',
             data: {
-                article,
+                article: enrichedArticle,
                 tags,
                 comments,
                 engagement,

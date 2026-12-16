@@ -27,6 +27,10 @@
     <symbol id="icon-check" viewBox="0 0 24 24">
         <polyline points="20 6 9 17 4 12"/>
     </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+    </symbol>
     <symbol id="icon-chevron-left" viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6"/>
     </symbol>

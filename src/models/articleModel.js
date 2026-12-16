@@ -354,6 +354,26 @@ function createArticleModel(db = databasePool) {
         return rows[0] || null;
     }
 
+    /**
+     * Fetches only the `content` column of a single published article by ID
+     * (used to compute reading-time metrics for the Home Hero without loading
+     * `LONGTEXT` bodies for entire catalog listings).
+     *
+     * @param {number} articleId - Published article ID.
+     * @returns {Promise<string | null>} Raw HTML content or `null` if not found.
+     */
+    async function getArticleContentById(articleId) {
+        const query = `
+    SELECT content
+    FROM articles
+    WHERE id = ?
+      AND status = 'published'
+    LIMIT 1
+  `;
+        const [rows] = await db.query(query, [articleId]);
+        return rows[0] ? rows[0].content : null;
+    }
+
     return {
         getLatestArticles,
         getArticlesByCategory,
@@ -363,7 +383,8 @@ function createArticleModel(db = databasePool) {
         listFilteredArticles,
         incrementArticleViews,
         getArticleBySlugs,
-        getArticleIdBySlugs
+        getArticleIdBySlugs,
+        getArticleContentById
     };
 }
 

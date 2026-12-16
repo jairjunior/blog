@@ -77,6 +77,9 @@
         <% } %>
 
         <% if (cardVariant === 'hero') { %>
+            <% if (formattedDate) { %>
+                <time class="hero-date" datetime="<%= new Date(article.published_at).toISOString() %>"><%= formattedDate %></time>
+            <% } %>
             <h2 class="article-card-title">
                 <a href="<%= articleHref %>"><%= article.title %></a>
             </h2>
@@ -93,7 +96,13 @@
         <div class="article-card-footer">
             <div class="article-meta-line">
                 <span class="article-author">Por <strong><%= safeAuthorName %></strong></span>
-                <% if (formattedDate) { %>
+                <% if (cardVariant === 'hero' && article.reading_time_minutes) { %>
+                    <span class="hero-reading-time-badge" title="Tempo estimado de leitura">
+                        <%- include('icon', { name: 'clock', size: 13 }) %>
+                        <span><%= article.reading_time_minutes %> min de leitura</span>
+                    </span>
+                <% } %>
+                <% if (formattedDate && cardVariant !== 'hero') { %>
                     <span class="article-meta-dot" aria-hidden="true">&bull;</span>
                     <time class="article-date" datetime="<%= new Date(article.published_at).toISOString() %>"><%= formattedDate %></time>
                 <% } %>
