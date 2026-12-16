@@ -202,6 +202,7 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
                     'artigo-2',
                     'top-ciberseguranca',
                     'top-infra-e-cloud',
+                    'top-inteligencia-artificial',
                     'top-devsecops-e-observabilidade'
                 ]
             );

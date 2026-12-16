@@ -312,6 +312,32 @@
     background-color: var(--surface-elevated);
 }
 
+.home-category-spotlights .article-card--compact {
+    justify-content: flex-start;
+}
+
+.home-category-spotlights .article-card--compact .article-category-badge {
+    margin-bottom: 0.75rem;
+}
+
+.home-category-spotlights .article-card--compact .article-card-title {
+    font-size: 1.08rem;
+    line-height: 1.32;
+}
+
+.home-category-spotlights .article-card--compact .article-summary {
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: var(--text-secondary);
+    margin: 0.55rem 0 1rem;
+}
+
+.home-category-spotlights .article-card--compact:hover {
+    transform: none;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-default);
+}
+
 .article-card--compact .article-info {
     padding: 0.95rem 1.1rem;
     justify-content: center;

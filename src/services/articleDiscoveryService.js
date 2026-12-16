@@ -60,17 +60,6 @@ const DEFAULT_SITE_CATEGORIES = Object.freeze([
     Object.freeze({ slug: 'devsecops-e-observabilidade', name: 'DevSecOps e Observabilidade' })
 ]);
 
-/**
- * Curated 4-category spotlight strip displayed below the Home Hero (most-read
- * article per category).
- */
-const HOME_SPOTLIGHT_CATEGORY_SLUGS = Object.freeze([
-    'engenharia-de-software',
-    'ciberseguranca',
-    'infra-e-cloud',
-    'devsecops-e-observabilidade'
-]);
-
 const TRENDING_SEARCH_TERMS = Object.freeze([
     'REST',
     'OWASP',
@@ -338,22 +327,33 @@ function createArticleDiscoveryService({
 
     /**
      * Fetches and partitions editorial showcase data for the Home page (`/`),
-     * pairing the Hero highlight with a 4-category most-read spotlight strip
-     * (`categorySpotlights`) and non-overlapping recent cards.
+     * pairing the Hero highlight with a dynamic per-category most-read rail
+     * (`categorySpotlights`, covering all active categories) and recent cards.
      *
      * @returns {Promise<object>} Structured Home page view model.
      */
     async function getHomeShowcaseData() {
-        const [latestPool, mostReadArticles, recommendedArticles, popularTags, ...spotlightPools] =
+        const [latestPool, mostReadArticles, recommendedArticles, popularTags, dbCategories] =
             await Promise.all([
                 articleModel.getLatestArticles(7),
                 articleModel.getPopularArticles({ limit: 4 }),
                 articleModel.getRecommendedArticles({ limit: 4 }),
                 tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
-                ...HOME_SPOTLIGHT_CATEGORY_SLUGS.map((categorySlug) =>
-                    articleModel.getPopularArticles({ categorySlug, limit: 2 })
-                )
+                typeof categoryModel.getAllCategories === 'function'
+                    ? categoryModel.getAllCategories().catch(() => [])
+                    : Promise.resolve([])
             ]);
+
+        const spotlightCategories =
+            Array.isArray(dbCategories) && dbCategories.length > 0
+                ? dbCategories
+                : DEFAULT_SITE_CATEGORIES;
+
+        const spotlightPools = await Promise.all(
+            spotlightCategories.map((cat) =>
+                articleModel.getPopularArticles({ categorySlug: cat.slug, limit: 2 })
+            )
+        );
 
         let heroArticle = latestPool[0] || null;
         if (heroArticle) {
@@ -860,7 +860,6 @@ module.exports = {
     MAX_SEARCH_WORD_LENGTH,
     OVERSIZED_SEARCH_WORD_ERROR,
     DEFAULT_SITE_CATEGORIES,
-    HOME_SPOTLIGHT_CATEGORY_SLUGS,
     SORT_OPTIONS,
     TRENDING_SEARCH_TERMS,
     hasOversizedSearchWord,

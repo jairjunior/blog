@@ -50,18 +50,42 @@
 
                     <% if (Array.isArray(categorySpotlights) && categorySpotlights.length > 0) { %>
                         <div class="home-category-spotlights" role="region" aria-labelledby="homeCategorySpotlightsTitle">
-                            <div class="showcase-rail-header">
-                                <h2 id="homeCategorySpotlightsTitle" class="showcase-rail-title">Mais lidos por categoria</h2>
-                                <a href="/artigos" class="showcase-section-link">Ver todos &rarr;</a>
+                            <div class="showcase-section-header">
+                                <h2 id="homeCategorySpotlightsTitle">Mais lidos por categoria</h2>
                             </div>
-                            <div class="category-spotlights-grid">
-                                <% categorySpotlights.forEach((article) => { %>
-                                    <%- include('partials/article-card', {
-                                        article,
-                                        variant: 'compact',
-                                        showCategory: true
-                                    }) %>
-                                <% }) %>
+                            <div class="horizontal-rail-shell" data-horizontal-rail>
+                                <button
+                                    type="button"
+                                    class="horizontal-rail-btn horizontal-rail-btn--prev is-hidden"
+                                    data-rail-prev
+                                    aria-label="Ver categorias anteriores"
+                                    title="Anterior"
+                                    disabled
+                                >
+                                    <%- include('partials/icon', { name: 'chevron-left', size: 20, strokeWidth: '2.2' }) %>
+                                </button>
+
+                                <div class="category-spotlights-grid" data-rail-track>
+                                    <% categorySpotlights.forEach((article) => { %>
+                                        <%- include('partials/article-card', {
+                                            article,
+                                            variant: 'compact',
+                                            showCategory: true,
+                                            showSummary: true
+                                        }) %>
+                                    <% }) %>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="horizontal-rail-btn horizontal-rail-btn--next is-hidden"
+                                    data-rail-next
+                                    aria-label="Ver próximas categorias"
+                                    title="Próximo"
+                                    disabled
+                                >
+                                    <%- include('partials/icon', { name: 'chevron-right', size: 20, strokeWidth: '2.2' }) %>
+                                </button>
                             </div>
                         </div>
                     <% } %>
