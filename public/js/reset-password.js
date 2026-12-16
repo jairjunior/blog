@@ -13,17 +13,24 @@ import {
 } from './ui/feedback.js';
 import { bindInputReset, validatePasswordPair } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
+import {
+    initPasswordStrengthMeters,
+    initPasswordMatchIndicators,
+    storePasswordCredential
+} from './ui/password-strength.js';
 import { startRedirectCountdown } from './ui/countdown.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const resetPasswordForm = document.getElementById('resetPasswordForm');
     const resetTokenInput = document.getElementById('resetToken');
+    const emailInput = document.getElementById('emailInput');
     const passwordInput = document.getElementById('passwordInput');
     const confirmPasswordInput = document.getElementById('confirmPasswordInput');
     const feedbackMessage = document.getElementById('feedbackMessage');
     const submitBtn = document.getElementById('submitBtn');
     const countdownWrapper = document.getElementById('countdownWrapper');
     const countdownNumber = document.getElementById('countdownNumber');
+    const resetLoginLinkGroup = document.getElementById('resetLoginLinkGroup');
 
     if (
         !resetPasswordForm ||
@@ -43,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bindInputReset(passwordInputs, feedbackMessage);
     initPasswordVisibilityToggles(resetPasswordForm);
+    initPasswordStrengthMeters(resetPasswordForm);
+    initPasswordMatchIndicators(resetPasswordForm);
 
     resetPasswordForm.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -71,14 +80,23 @@ document.addEventListener('DOMContentLoaded', () => {
         let requestSucceeded = false;
 
         try {
+            const newPassword = passwordInput.value;
             const responseData = await postJsonSafe(
                 '/api/auth/reset-password',
-                { resetToken, password: passwordInput.value },
+                { resetToken, password: newPassword },
                 { defaultErrorMessage: 'Não foi possível alterar a senha.' }
             );
 
             requestSucceeded = true;
             lockPasswordFields(passwordInputs, togglePasswordButtons);
+
+            if (resetLoginLinkGroup) {
+                resetLoginLinkGroup.classList.add('hidden');
+                resetLoginLinkGroup.setAttribute('aria-hidden', 'true');
+            }
+
+            // Prompt browser password managers to update immediately instead of waiting for redirect
+            storePasswordCredential(emailInput ? emailInput.value : '', newPassword);
 
             setFeedbackState(
                 feedbackMessage,
@@ -90,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
             startRedirectCountdown({
                 numberEl: countdownNumber,
                 wrapperEl: countdownWrapper,
-                initialSeconds: 20,
+                initialSeconds: 15,
                 redirectPath: '/'
             });
         } catch (error) {
@@ -115,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function lockPasswordFields(passwordInputs, toggleButtons) {
     passwordInputs.forEach((inputElement) => {
         inputElement.value = '';
+        inputElement.dispatchEvent(new Event('input', { bubbles: true }));
         inputElement.disabled = true;
     });
 

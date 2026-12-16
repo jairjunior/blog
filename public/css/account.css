@@ -662,10 +662,12 @@
 
     .account-form-row {
         flex-direction: row;
+        align-items: flex-start;
     }
 
     .account-form-row > * {
         flex: 1;
+        min-width: 0;
     }
 
     .account-submit-btn {

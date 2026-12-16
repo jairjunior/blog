@@ -254,3 +254,95 @@
         transform: scale(1) translateY(0);
     }
 }
+
+/* ==========================================================================
+ * 7. Password Strength Meter (6-Level Segmented Bar)
+ * ========================================================================== */
+
+.password-strength {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.password-strength-track {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.password-strength-segment {
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-subtle);
+    transition: background-color 0.18s ease;
+}
+
+.password-strength[data-tone='danger'] .password-strength-segment[data-filled='true'] {
+    background-color: var(--status-danger-text);
+}
+
+.password-strength[data-tone='warning'] .password-strength-segment[data-filled='true'] {
+    background-color: var(--status-warning-text);
+}
+
+.password-strength[data-tone='success'] .password-strength-segment[data-filled='true'] {
+    background-color: var(--status-success-text);
+}
+
+.password-strength-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.2rem 0.625rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.password-strength-label {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.password-strength[data-tone='danger'] .password-strength-label {
+    color: var(--status-danger-text);
+}
+
+.password-strength[data-tone='warning'] .password-strength-label {
+    color: var(--status-warning-text);
+}
+
+.password-strength[data-tone='success'] .password-strength-label {
+    color: var(--status-success-text);
+}
+
+.password-strength-hint {
+    color: var(--text-muted);
+    overflow-wrap: break-word;
+}
+
+.password-match-feedback {
+    margin: 0.375rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.password-match-feedback[data-state='valid'] {
+    color: var(--status-success-text);
+}
+
+.password-match-feedback[data-state='invalid'] {
+    color: var(--status-danger-text);
+}
+
+.form-input.is-match-valid {
+    border-color: var(--status-success-text);
+}
+
+.form-input.is-match-invalid {
+    border-color: var(--status-danger-text);
+}

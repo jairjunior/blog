@@ -344,7 +344,8 @@
                             minlength: 8,
                             placeholder: 'Mínimo 8 caracteres',
                             describedBy: 'accountPasswordHint',
-                            ariaRequired: true
+                            ariaRequired: true,
+                            showStrengthMeter: true
                         }) %>
 
                         <%- include('partials/password-field', {
@@ -354,7 +355,8 @@
                             autocomplete: 'new-password',
                             minlength: 8,
                             placeholder: 'Repita a nova senha',
-                            ariaRequired: true
+                            ariaRequired: true,
+                            matchTargetId: 'newPasswordInput'
                         }) %>
                     </div>
 

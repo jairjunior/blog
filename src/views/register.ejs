@@ -124,6 +124,7 @@
                     placeholder: 'Escolha uma senha forte',
                     describedBy: 'passwordHint',
                     ariaRequired: true,
+                    showStrengthMeter: true,
                     hintId: 'passwordHint',
                     hintText: 'A senha deve ter no mínimo 8 caracteres, incluindo uma letra maiúscula, uma minúscula, um número e um caractere especial (ex: @, #, $, !).'
                 }) %>
@@ -135,7 +136,8 @@
                     autocomplete: 'new-password',
                     minlength: 8,
                     placeholder: 'Repita a senha escolhida',
-                    ariaRequired: true
+                    ariaRequired: true,
+                    matchTargetId: 'passwordInput'
                 }) %>
 
                 <p id="feedbackMessage" class="feedback-message" role="status" aria-live="polite"></p>

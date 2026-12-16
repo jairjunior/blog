@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-12-15
+
+### Added
+- **6-Level Password Strength Meter & Live Confirmation Match (`public/js/ui/password-strength.js`):**
+  - Added a reusable 6-level segmented password strength meter (`1–2` danger, `3–4` warning with dynamic missing-criteria guidance, `5` success when all minimum criteria are met, `6` success for `>12` chars with strong character variety) across `/cadastrar`, `/redefinir-senha`, and `/conta/informacoes` via `partials/password-field.ejs`.
+  - Added live password confirmation match feedback (`As senhas coincidem.` / `As senhas não coincidem.`) with semantic border styling on the confirmation input across all three forms.
+  - Added progressive-enhancement `storePasswordCredential()` using the native Credential Management API so Chromium password managers prompt to update credentials immediately after password reset or account password change.
+  - Added unit and `jsdom` DOM tests in `tests/unit/clientPasswordStrength.test.js` (**195 passing tests across 92 suites**).
+
+### Changed
+- Aligned client-side `isStrongPassword()` in `public/js/core/validators.js` with backend rules (`src/utils/validators.js`): accepts any printable non-whitespace symbol (`/[^A-Za-z0-9\s]/`), enforces the 72-byte UTF-8 bcrypt ceiling, and rejects ASCII control characters.
+- Polished `/redefinir-senha` post-submit UX: collapses strength/match indicators immediately when clearing fields, hides the "Voltar para o Login" footer link once authenticated, and shortens redirect countdown from 20s to 15s.
+
 ## [1.9.7] - 2026-12-15
 
 ### Added

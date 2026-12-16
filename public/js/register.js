@@ -19,6 +19,7 @@ import {
     getHoneypotValue
 } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
+import { initPasswordStrengthMeters, initPasswordMatchIndicators } from './ui/password-strength.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const registerForm = document.getElementById('registerForm');
@@ -50,6 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
         feedbackMessage
     );
     initPasswordVisibilityToggles(registerForm);
+    initPasswordStrengthMeters(registerForm);
+    initPasswordMatchIndicators(registerForm);
 
     registerForm.addEventListener('submit', async (event) => {
         event.preventDefault();
