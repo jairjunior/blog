@@ -74,9 +74,16 @@
                 data-login-url="<%= loginRedirectHref %>"
             >
                 <% if (article.cover_image) { %>
+                    <%
+                        const articleCoverSrc =
+                            article.cover_image.startsWith('/content/') ||
+                            article.cover_image.startsWith('/img/')
+                                ? article.cover_image
+                                : `/img/${article.cover_image}`;
+                    %>
                     <div class="article-cover-wrapper">
                         <img
-                            src="/img/<%= article.cover_image %>"
+                            src="<%= articleCoverSrc %>"
                             alt="Imagem de capa para o artigo <%= article.title %>"
                             class="article-cover-featured"
                             width="1200"

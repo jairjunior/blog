@@ -183,7 +183,8 @@
 }
 
 .article-body h2,
-.article-body h3 {
+.article-body h3,
+.article-body h4 {
     color: var(--text-primary);
     scroll-margin-top: 96px;
 }
@@ -197,6 +198,12 @@
 .article-body h3 {
     font-size: 1.3rem;
     margin: 25px 0 12px 0;
+    font-weight: 600;
+}
+
+.article-body h4 {
+    font-size: 1.12rem;
+    margin: 22px 0 10px 0;
     font-weight: 600;
 }
 
@@ -225,6 +232,86 @@
     border-radius: var(--radius-md);
     margin: 25px auto;
     display: block;
+}
+
+.article-body code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    padding: 0.14em 0.42em;
+    border-radius: var(--radius-xs);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.article-body pre {
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.article-body pre code {
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-size: inherit;
+    border-radius: 0;
+}
+
+.article-body .article-figure {
+    margin: 2rem 0;
+    text-align: center;
+}
+
+.article-body .article-figure img {
+    margin: 0 auto;
+    border: 1px solid var(--border-subtle);
+}
+
+[data-theme='dark'] .article-body .article-figure img[src$='.svg'] {
+    background-color: var(--hero-banner-text);
+    padding: 1rem;
+}
+
+.article-body .article-figure figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.article-body .article-callout {
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 1rem 1.25rem;
+    margin: 1.75rem 0;
+    font-size: 0.98rem;
+}
+
+.article-body .article-callout p:last-child {
+    margin-bottom: 0;
+}
+
+.article-body .article-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.75rem 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+}
+
+.article-body .article-table-wrapper table {
+    margin: 0;
+    min-width: 560px;
 }
 
 .article-body table {

@@ -44,9 +44,16 @@
     <% } %>
 
     <% if (showCover) { %>
+        <%
+            const cardCoverSrc =
+                article.cover_image.startsWith('/content/') ||
+                article.cover_image.startsWith('/img/')
+                    ? article.cover_image
+                    : `/img/${article.cover_image}`;
+        %>
         <a href="<%= articleHref %>" class="article-cover-link" tabindex="-1" aria-hidden="true">
             <img
-                src="/img/<%= article.cover_image %>"
+                src="<%= cardCoverSrc %>"
                 alt=""
                 class="article-cover"
                 width="<%= cardVariant === 'hero' ? '1200' : (cardVariant === 'horizontal' ? '320' : '600') %>"
