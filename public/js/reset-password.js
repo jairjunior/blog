@@ -13,6 +13,7 @@ import {
 } from './ui/feedback.js';
 import { bindInputReset, validatePasswordPair } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
+import { initPasswordStrengthMeters } from './ui/password-strength.js';
 import { startRedirectCountdown } from './ui/countdown.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -43,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bindInputReset(passwordInputs, feedbackMessage);
     initPasswordVisibilityToggles(resetPasswordForm);
+    initPasswordStrengthMeters(resetPasswordForm);
 
     resetPasswordForm.addEventListener('submit', async (event) => {
         event.preventDefault();

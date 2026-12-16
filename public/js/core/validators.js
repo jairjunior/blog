@@ -10,9 +10,10 @@
 
 export const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-// Requires at least 8 chars: 1 lowercase, 1 uppercase, 1 digit, and 1 special char
-export const PASSWORD_REGEX =
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#.\-_])[A-Za-z\d@$!%*?&#.\-_]{8,}$/;
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_BYTES = 72;
+
+const utf8Encoder = new TextEncoder();
 
 /* ==========================================================================
  * Validation Functions
@@ -29,13 +30,60 @@ export function isValidEmail(email) {
 }
 
 /**
- * Checks whether a password satisfies the minimum complexity requirements.
+ * Checks whether a string contains ASCII control characters (`0x00`–`0x1F` or `0x7F`).
+ * Mirrors backend `hasControlChars()` in `src/utils/validators.js`.
+ *
+ * @param {string} value - Candidate string.
+ * @returns {boolean} True when at least one control character is present.
+ */
+export function hasControlChars(value) {
+    for (let i = 0; i < value.length; i += 1) {
+        const code = value.charCodeAt(i);
+        if (code <= 0x1f || code === 0x7f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Returns the UTF-8 byte length of a string (used to enforce bcrypt's 72-byte ceiling).
+ *
+ * @param {string} value - Input string.
+ * @returns {number} UTF-8 byte count.
+ */
+export function getUtf8ByteLength(value) {
+    return utf8Encoder.encode(value).length;
+}
+
+/**
+ * Checks whether a password satisfies the exact backend complexity and safety rules:
+ * - At least 8 characters and at most 72 UTF-8 bytes (bcrypt ceiling)
+ * - No ASCII control characters
+ * - At least 1 lowercase, 1 uppercase, 1 digit, and 1 non-whitespace symbol
  *
  * @param {string} password - Raw password value from form input.
- * @returns {boolean} True when the password meets complexity rules.
+ * @returns {boolean} True when the password meets all complexity rules.
  */
 export function isStrongPassword(password) {
-    return typeof password === 'string' && PASSWORD_REGEX.test(password);
+    if (typeof password !== 'string') {
+        return false;
+    }
+    if (password.length < PASSWORD_MIN_LENGTH) {
+        return false;
+    }
+    if (getUtf8ByteLength(password) > PASSWORD_MAX_BYTES) {
+        return false;
+    }
+    if (hasControlChars(password)) {
+        return false;
+    }
+    return (
+        /[a-z]/.test(password) &&
+        /[A-Z]/.test(password) &&
+        /\d/.test(password) &&
+        /[^A-Za-z0-9\s]/.test(password)
+    );
 }
 
 /**
