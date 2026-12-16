@@ -52,6 +52,17 @@ const FORM_HTML = `
         <span class="password-strength-hint"></span>
       </div>
     </div>
+    <input id="confirmNewPasswordInput" class="form-input" type="password" value="" />
+    <p
+      id="matchBox"
+      class="password-match-feedback hidden"
+      data-password-match-for="confirmNewPasswordInput"
+      data-password-match-target="newPasswordInput"
+      data-state="empty"
+      role="status"
+      aria-live="polite"
+      aria-hidden="true"
+    ></p>
   </form>
 </body>
 </html>`;
@@ -59,15 +70,15 @@ const FORM_HTML = `
 describe('client password-strength.js & validators.js — 6-Level Meter & Parity', () => {
     let evaluatePasswordStrength;
     let initPasswordStrengthMeters;
+    let initPasswordMatchIndicators;
     let isStrongPassword;
     let dom;
     let cleanup;
 
     beforeEach(async () => {
         ({ dom, cleanup } = setupJsdom(FORM_HTML));
-        ({ evaluatePasswordStrength, initPasswordStrengthMeters } = await import(
-            STRENGTH_MODULE_URL
-        ));
+        ({ evaluatePasswordStrength, initPasswordStrengthMeters, initPasswordMatchIndicators } =
+            await import(STRENGTH_MODULE_URL));
         ({ isStrongPassword } = await import(VALIDATORS_MODULE_URL));
     });
 
@@ -202,5 +213,54 @@ describe('client password-strength.js & validators.js — 6-Level Meter & Parity
         assert.equal(meter.getAttribute('aria-hidden'), 'true');
         assert.equal(meter.dataset.level, '0');
         assert.equal(Array.from(segments).filter((s) => s.dataset.filled === 'true').length, 0);
+    });
+
+    it('shows live confirmation match/mismatch feedback and border state and collapses on reset', () => {
+        const { document, Event } = dom.window;
+        const form = document.getElementById('testPasswordForm');
+        const primary = document.getElementById('newPasswordInput');
+        const confirm = document.getElementById('confirmNewPasswordInput');
+        const matchBox = document.getElementById('matchBox');
+
+        initPasswordMatchIndicators(form);
+
+        // Hidden while confirmation input is empty
+        assert.equal(matchBox.classList.contains('hidden'), true);
+        assert.equal(confirm.classList.contains('is-match-valid'), false);
+        assert.equal(confirm.classList.contains('is-match-invalid'), false);
+
+        // Primary filled, confirm mismatch
+        primary.value = 'Abcdef1!';
+        confirm.value = 'Abcdef1?';
+        confirm.dispatchEvent(new Event('input', { bubbles: true }));
+
+        assert.equal(matchBox.classList.contains('hidden'), false);
+        assert.equal(matchBox.dataset.state, 'invalid');
+        assert.equal(matchBox.textContent, 'As senhas não coincidem.');
+        assert.equal(confirm.classList.contains('is-match-invalid'), true);
+        assert.equal(confirm.classList.contains('is-match-valid'), false);
+
+        // Confirm matches primary
+        confirm.value = 'Abcdef1!';
+        confirm.dispatchEvent(new Event('input', { bubbles: true }));
+
+        assert.equal(matchBox.dataset.state, 'valid');
+        assert.equal(matchBox.textContent, 'As senhas coincidem.');
+        assert.equal(confirm.classList.contains('is-match-valid'), true);
+        assert.equal(confirm.classList.contains('is-match-invalid'), false);
+
+        // Editing primary while confirm is filled flips back to invalid immediately
+        primary.value = 'Abcdef1!X';
+        primary.dispatchEvent(new Event('input', { bubbles: true }));
+
+        assert.equal(matchBox.dataset.state, 'invalid');
+        assert.equal(confirm.classList.contains('is-match-invalid'), true);
+
+        // Form reset collapses indicator and clears border state
+        form.reset();
+        assert.equal(matchBox.classList.contains('hidden'), true);
+        assert.equal(matchBox.dataset.state, 'empty');
+        assert.equal(confirm.classList.contains('is-match-valid'), false);
+        assert.equal(confirm.classList.contains('is-match-invalid'), false);
     });
 });

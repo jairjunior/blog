@@ -6,7 +6,11 @@
 import { putJson, getFriendlyErrorMessage } from '../core/http.js';
 import { isStrongPassword } from '../core/validators.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
-import { initPasswordStrengthMeters } from '../ui/password-strength.js';
+import {
+    initPasswordStrengthMeters,
+    initPasswordMatchIndicators,
+    storePasswordCredential
+} from '../ui/password-strength.js';
 import { setAccountFeedback } from './shared.js';
 
 /**
@@ -24,6 +28,7 @@ export function initPasswordForm() {
     if (!form || !currentInput || !newInput || !confirmInput || !submitBtn) return;
 
     initPasswordStrengthMeters(form);
+    initPasswordMatchIndicators(form);
 
     let isSubmitting = false;
 
@@ -89,6 +94,9 @@ export function initPasswordForm() {
                 );
                 return;
             }
+
+            const usernameInput = form.querySelector('input[name="username"]');
+            storePasswordCredential(usernameInput ? usernameInput.value : '', newInput.value);
 
             form.reset();
             setAccountFeedback(

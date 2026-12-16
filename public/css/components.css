@@ -323,3 +323,26 @@
     color: var(--text-muted);
     overflow-wrap: break-word;
 }
+
+.password-match-feedback {
+    margin: 0.375rem 0 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.password-match-feedback[data-state='valid'] {
+    color: var(--status-success-text);
+}
+
+.password-match-feedback[data-state='invalid'] {
+    color: var(--status-danger-text);
+}
+
+.form-input.is-match-valid {
+    border-color: var(--status-success-text);
+}
+
+.form-input.is-match-invalid {
+    border-color: var(--status-danger-text);
+}

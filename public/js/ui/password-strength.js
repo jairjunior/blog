@@ -266,3 +266,110 @@ export function initPasswordStrengthMeters(root = document) {
         sync();
     });
 }
+
+/**
+ * Updates a single confirmation-match indicator and its input border state.
+ * Hidden when the confirmation field is empty to avoid premature errors.
+ *
+ * @param {HTMLInputElement} primaryInput - First password field.
+ * @param {HTMLInputElement} confirmInput - Confirmation password field.
+ * @param {HTMLElement} feedbackEl - Match feedback `<p>` element.
+ */
+function renderMatchIndicator(primaryInput, confirmInput, feedbackEl) {
+    const confirmValue = confirmInput.value;
+
+    if (confirmValue.length === 0) {
+        feedbackEl.textContent = '';
+        feedbackEl.classList.add('hidden');
+        feedbackEl.setAttribute('aria-hidden', 'true');
+        feedbackEl.dataset.state = 'empty';
+        confirmInput.classList.remove('is-match-valid', 'is-match-invalid');
+        return;
+    }
+
+    const isMatch = confirmValue === primaryInput.value;
+    feedbackEl.classList.remove('hidden');
+    feedbackEl.setAttribute('aria-hidden', 'false');
+    feedbackEl.dataset.state = isMatch ? 'valid' : 'invalid';
+    feedbackEl.textContent = isMatch ? 'As senhas coincidem.' : 'As senhas não coincidem.';
+
+    confirmInput.classList.toggle('is-match-valid', isMatch);
+    confirmInput.classList.toggle('is-match-invalid', !isMatch);
+}
+
+/**
+ * Initializes live password confirmation match indicators within `root`
+ * (`[data-password-match-for][data-password-match-target]`), updating on edits
+ * to either password field and collapsing cleanly on `form.reset()`.
+ *
+ * @param {Document | HTMLElement} [root=document] - Scope containing password forms.
+ */
+export function initPasswordMatchIndicators(root = document) {
+    const indicators = root.querySelectorAll('[data-password-match-for]');
+
+    indicators.forEach((feedbackEl) => {
+        if (feedbackEl.dataset.matchBound === 'true') return;
+
+        const confirmId = feedbackEl.dataset.passwordMatchFor;
+        const primaryId = feedbackEl.dataset.passwordMatchTarget;
+        if (!confirmId || !primaryId) return;
+
+        const confirmInput = document.getElementById(confirmId);
+        const primaryInput = document.getElementById(primaryId);
+        if (!confirmInput || !primaryInput) return;
+
+        feedbackEl.dataset.matchBound = 'true';
+
+        const sync = () => {
+            renderMatchIndicator(primaryInput, confirmInput, feedbackEl);
+        };
+
+        primaryInput.addEventListener('input', sync);
+        confirmInput.addEventListener('input', sync);
+
+        const parentForm = confirmInput.closest('form');
+        if (parentForm) {
+            parentForm.addEventListener('reset', () => {
+                feedbackEl.textContent = '';
+                feedbackEl.classList.add('hidden');
+                feedbackEl.setAttribute('aria-hidden', 'true');
+                feedbackEl.dataset.state = 'empty';
+                confirmInput.classList.remove('is-match-valid', 'is-match-invalid');
+            });
+        }
+
+        sync();
+    });
+}
+
+/**
+ * Prompts Chromium-based password managers to save/update credentials immediately
+ * after an AJAX password change or reset via the standard Credential Management
+ * API (progressive enhancement; no-op in unsupported browsers).
+ *
+ * @param {string} username - Account email / username identifier.
+ * @param {string} password - Newly confirmed password.
+ * @returns {Promise<void>}
+ */
+export async function storePasswordCredential(username, password) {
+    const cleanUsername = typeof username === 'string' ? username.trim() : '';
+    if (!cleanUsername || typeof password !== 'string' || !password) return;
+
+    if (
+        typeof window !== 'undefined' &&
+        typeof window.PasswordCredential === 'function' &&
+        typeof navigator !== 'undefined' &&
+        navigator.credentials &&
+        typeof navigator.credentials.store === 'function'
+    ) {
+        try {
+            const credential = new window.PasswordCredential({
+                id: cleanUsername,
+                password
+            });
+            await navigator.credentials.store(credential);
+        } catch {
+            // Non-critical browser enhancement; never disrupt form completion
+        }
+    }
+}
