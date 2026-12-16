@@ -380,11 +380,23 @@
     width: 18px;
     height: 18px;
     display: block;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: center;
+    will-change: scale, rotate;
+    scale: 1;
+    rotate: 0deg;
+    /* Reverse 2-step exit: un-rotate first, then scale back down */
+    transition:
+        rotate 0.18s ease-out 0s,
+        scale 0.14s ease-out 0.08s;
 }
 
 .theme-toggle-btn:hover .theme-toggle-icon {
-    transform: rotate(-10deg) scale(1.06);
+    scale: 1.08;
+    rotate: -12deg;
+    /* Forward 2-step enter: scale up first, then rotate */
+    transition:
+        scale 0.14s ease-out 0s,
+        rotate 0.18s ease-out 0.08s;
 }
 
 /* Pure CSS icon swap driven by <html data-theme> (zero JS icon flash) */
