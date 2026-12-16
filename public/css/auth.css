@@ -27,6 +27,31 @@ body {
     margin-bottom: 2rem;
 }
 
+.auth-theme-toggle-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: var(--z-header-bar);
+}
+
+@media (max-width: 419px) {
+    body {
+        padding-top: 3.75rem;
+    }
+
+    .auth-theme-toggle-btn {
+        width: 34px;
+        height: 34px;
+        top: 0.75rem;
+        right: 0.75rem;
+    }
+
+    .auth-theme-toggle-btn .theme-toggle-icon {
+        width: 16px;
+        height: 16px;
+    }
+}
+
 .blog-title {
     font-family: var(--font-display);
     font-size: clamp(2.8rem, 3vw, 4.5rem);

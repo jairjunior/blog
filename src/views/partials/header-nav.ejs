@@ -54,6 +54,23 @@
                             </a>
                         </li>
 
+                        <%# Mobile drawer Theme Toggle (visible < 576px; >= 576px moves to top bar) %>
+                        <li class="mobile-menu-item mobile-theme-item">
+                            <button
+                                type="button"
+                                id="mobileThemeToggleBtn"
+                                class="btn-mobile-theme"
+                                data-theme-toggle
+                                aria-label="Ativar modo escuro"
+                                title="Ativar modo escuro"
+                                aria-pressed="false"
+                            >
+                                <%- include('icon', { name: 'moon', className: 'btn-icon theme-icon-moon', size: 18, strokeWidth: '2.1' }) %>
+                                <%- include('icon', { name: 'sun', className: 'btn-icon theme-icon-sun', size: 18, strokeWidth: '2.1' }) %>
+                                <span data-theme-toggle-label>Modo escuro</span>
+                            </button>
+                        </li>
+
                         <%# Mobile drawer Sign Up and Login actions (guests only) %>
                         <% if (!safeUser) { %>
                             <li class="mobile-menu-item">
