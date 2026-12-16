@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0] - 2026-12-16
+
+### Added
+- **Site-Wide OS-First Light/Dark Mode (`public/js/theme-init.js`, `public/js/ui/theme.js`):**
+  - Added CSP-safe pre-paint theme bootstrap (`public/js/theme-init.js`) in `partials/head-base.ejs` to eliminate light-to-dark flash (FOUC) across all pages while respecting `script-src 'self'`.
+  - Added stateless theme controller (`public/js/ui/theme.js`) that follows OS `prefers-color-scheme` automatically on first visit (with live OS updates), switches Light ↔ Dark in 1 click with `localStorage` (`oob-theme`) persistence, and synchronizes open tabs via `storage` events.
+  - Added `sun` and `moon` icons to `public/img/icons.svg`, rounded-square theme toggle buttons in the main header (`>= 576px`), inside the mobile burger drawer (`< 576px`, placed above "Criar Conta"), and in standalone auth/error headers (`partials/auth-header.ejs`), with compact `< 420px` spacing.
+  - Added `color-scheme: light/dark` and `--status-warning-indicator` (`#d97706` Light / `#fcd34d` Dark) to `public/css/tokens.css` for crisp warning-bar contrast in Light Mode.
+  - Added unit and `jsdom` tests in `tests/unit/clientTheme.test.js` (**197 passing tests across 93 suites**).
+
 ## [1.10.0] - 2026-12-15
 
 ### Added
