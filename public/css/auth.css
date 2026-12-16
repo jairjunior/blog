@@ -27,6 +27,13 @@ body {
     margin-bottom: 2rem;
 }
 
+.auth-theme-toggle-btn {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: var(--z-header-bar);
+}
+
 .blog-title {
     font-family: var(--font-display);
     font-size: clamp(2.8rem, 3vw, 4.5rem);

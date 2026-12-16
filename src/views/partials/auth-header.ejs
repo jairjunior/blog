@@ -3,6 +3,18 @@
   Renders the outOfBounds brand title linking back to the Home page.
   ========================================================================== -%>
     <header class="title-box">
+        <button
+            type="button"
+            id="authThemeToggleBtn"
+            class="theme-toggle-btn auth-theme-toggle-btn"
+            data-theme-toggle
+            aria-label="Ativar modo escuro"
+            title="Ativar modo escuro"
+            aria-pressed="false"
+        >
+            <%- include('icon', { name: 'moon', className: 'theme-toggle-icon theme-icon-moon', size: 18, strokeWidth: '2.1' }) %>
+            <%- include('icon', { name: 'sun', className: 'theme-toggle-icon theme-icon-sun', size: 18, strokeWidth: '2.1' }) %>
+        </button>
         <div class="blog-title">
             <a href="/" aria-label="outOfBounds — Página inicial">outOfBounds</a>
         </div>

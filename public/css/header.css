@@ -460,6 +460,38 @@
     display: none; /* Below 420px, search is accessible inside the mobile drawer */
 }
 
+/* --- Header Theme Toggle (hidden < 576px; lives inside mobile burger drawer) --- */
+.header-theme-toggle-btn {
+    display: none;
+}
+
+.btn-mobile-theme {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.btn-mobile-theme:hover {
+    background-color: var(--accent-soft-hover);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
 .top-search-btn-icon {
     width: 18px;
     height: 18px;
@@ -1048,6 +1080,21 @@
         gap: 20px;
     }
 
+    .header-theme-toggle-btn {
+        display: inline-flex;
+        width: 44px;
+        height: 44px;
+    }
+
+    .header-theme-toggle-btn .theme-toggle-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mobile-theme-item {
+        display: none;
+    }
+
     .top-search-btn,
     .top-auth-btn,
     .profile-avatar,
@@ -1123,6 +1170,16 @@
 @media (min-width: 950px) {
     .top-menu-button-wrapper {
         gap: 1.5rem;
+    }
+
+    .header-theme-toggle-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .header-theme-toggle-btn .theme-toggle-icon {
+        width: 22px;
+        height: 22px;
     }
 
     .top-search-btn,

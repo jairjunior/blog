@@ -8,6 +8,8 @@
  */
 
 :root {
+    color-scheme: light;
+
     /* 1. Surfaces */
     --surface-page: #ffffff;
     --surface-subtle: #f8fafc;
@@ -101,6 +103,8 @@
 }
 
 [data-theme='dark'] {
+    color-scheme: dark;
+
     /* 1. Surfaces */
     --surface-page: #0b1116;
     --surface-subtle: #111922;

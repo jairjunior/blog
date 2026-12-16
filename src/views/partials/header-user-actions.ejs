@@ -14,6 +14,21 @@
 %>
                 <div class="top-menu-button-wrapper">
 
+                    <%# Theme Toggle Button (visible >= 576px; below 576px lives inside the mobile burger drawer) %>
+                    <button
+                        type="button"
+                        id="headerThemeToggleBtn"
+                        class="theme-toggle-btn header-theme-toggle-btn"
+                        data-theme-toggle
+                        aria-label="Ativar modo escuro"
+                        title="Ativar modo escuro"
+                        aria-pressed="false"
+                        data-drawer-inert-target
+                    >
+                        <%- include('icon', { name: 'moon', className: 'theme-toggle-icon theme-icon-moon', size: 18, strokeWidth: '2.1' }) %>
+                        <%- include('icon', { name: 'sun', className: 'theme-toggle-icon theme-icon-sun', size: 18, strokeWidth: '2.1' }) %>
+                    </button>
+
                     <% if (safeUser) { %>
                         <%# Search Trigger Button (authenticated) %>
                         <button

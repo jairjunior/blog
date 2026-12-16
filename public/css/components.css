@@ -346,3 +346,60 @@
 .form-input.is-match-invalid {
     border-color: var(--status-danger-text);
 }
+
+/* ==========================================================================
+ * 8. Theme Toggle Button (Light / Dark Mode — Rounded Square Primitive)
+ * ========================================================================== */
+
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-subtle);
+    color: var(--text-primary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    background-color: var(--accent-soft-hover);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.theme-toggle-icon {
+    width: 18px;
+    height: 18px;
+    display: block;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.theme-toggle-btn:hover .theme-toggle-icon {
+    transform: rotate(-12deg) scale(1.08);
+}
+
+/* Pure CSS icon swap driven by <html data-theme> (zero JS icon flash) */
+.theme-icon-sun {
+    display: none;
+}
+
+.theme-icon-moon {
+    display: block;
+}
+
+[data-theme='dark'] .theme-icon-sun {
+    display: block;
+}
+
+[data-theme='dark'] .theme-icon-moon {
+    display: none;
+}
