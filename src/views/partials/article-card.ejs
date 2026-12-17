@@ -5,35 +5,51 @@
   - 'full' (default): cover, optional category pill, title, summary, author +
     date metadata row, reaction/comment count badges, and read-more CTA.
   - 'hero': wide 2-column feature spotlight with LCP-prioritized cover image.
-  - 'compact': clean text-first item (category, title, author + date) for sidebars.
-  - 'ranked': numbered editorial strip ('01'..'04') for most-read rankings.
+  - 'compact': clean text-first item (category, title, optional summary/reading time).
+  - 'ranked': numbered editorial curation cards ('01'..'04') with 16:9 cover,
+    overlay rank badge, category, title, summary, and engagement footer.
   - 'horizontal': medium horizontal card with side thumbnail + engagement badges.
 
   Expected locals:
   - article (required)
   - variant (optional: 'full' | 'hero' | 'compact' | 'ranked' | 'horizontal')
   - showCategory (optional boolean, default true)
+  - showSummary (optional boolean, defaults per variant)
+  - showDate (optional boolean, defaults per variant)
+  - showReadingTime (optional boolean, defaults per variant)
   - rankNumber (optional number for 'ranked' variant)
   - isLcp (optional boolean; sets fetchpriority="high" and omits lazy loading)
   ========================================================================== -%>
 <%
-    const cardVariant = (typeof variant !== 'undefined' && variant) ? variant : 'full';
+    const VARIANT_DEFAULTS = {
+        full: { cover: true, summary: true, date: true, readingTime: false, badges: true, width: '640', height: '360' },
+        hero: { cover: true, summary: true, date: false, readingTime: true, badges: false, width: '1200', height: '675' },
+        compact: { cover: false, summary: false, date: true, readingTime: false, badges: false, width: '640', height: '360' },
+        ranked: { cover: true, summary: true, date: false, readingTime: false, badges: true, width: '640', height: '360' },
+        horizontal: { cover: true, summary: false, date: true, readingTime: false, badges: true, width: '320', height: '180' }
+    };
+    const cardVariant = (typeof variant !== 'undefined' && VARIANT_DEFAULTS[variant]) ? variant : 'full';
+    const defaults = VARIANT_DEFAULTS[cardVariant];
+
     const shouldShowCategory = (typeof showCategory !== 'undefined') ? Boolean(showCategory) : true;
     const prioritizeImage = (typeof isLcp !== 'undefined' && isLcp) || cardVariant === 'hero';
     const articleHref = `/artigos/${article.category_slug}/${article.slug}`;
     const formattedDate = article.published_at
-        ? new Date(article.published_at).toLocaleDateString('pt-BR', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-        })
+        ? new Date(article.published_at).toLocaleDateString(
+              'pt-BR',
+              cardVariant === 'hero'
+                  ? { day: '2-digit', month: 'long', year: 'numeric' }
+                  : { day: '2-digit', month: '2-digit', year: 'numeric' }
+          )
         : '';
     const reactionCount = Number(article.reaction_count || 0);
     const commentCount = Number(article.comment_count || 0);
     const safeAuthorName = article.author_name || 'Equipe outOfBounds';
-    const showCover = Boolean(article.cover_image) && (cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'horizontal');
-    const showSummary = cardVariant === 'full' || cardVariant === 'hero';
-    const showBadges = cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'horizontal' || cardVariant === 'ranked';
+    const showCover = Boolean(article.cover_image) && defaults.cover;
+    const shouldShowSummary = (typeof showSummary !== 'undefined') ? Boolean(showSummary) : defaults.summary;
+    const shouldShowDate = (typeof showDate !== 'undefined') ? Boolean(showDate) : defaults.date;
+    const shouldShowReadingTime = (typeof showReadingTime !== 'undefined') ? Boolean(showReadingTime) : defaults.readingTime;
+    const shouldRenderCategory = shouldShowCategory && cardVariant !== 'hero' && article.category_name && article.category_slug;
     const formattedRank = (typeof rankNumber !== 'undefined' && rankNumber !== null)
         ? String(rankNumber).padStart(2, '0')
         : '';
@@ -44,13 +60,14 @@
     <% } %>
 
     <% if (showCover) { %>
+        <% const cardCoverSrc = buildArticleCoverPath(article.cover_image); %>
         <a href="<%= articleHref %>" class="article-cover-link" tabindex="-1" aria-hidden="true">
             <img
-                src="/img/<%= article.cover_image %>"
+                src="<%= cardCoverSrc %>"
                 alt=""
                 class="article-cover"
-                width="<%= cardVariant === 'hero' ? '1200' : (cardVariant === 'horizontal' ? '320' : '600') %>"
-                height="<%= cardVariant === 'hero' ? '630' : (cardVariant === 'horizontal' ? '200' : '315') %>"
+                width="<%= defaults.width %>"
+                height="<%= defaults.height %>"
                 <% if (prioritizeImage) { %>
                     fetchpriority="high"
                 <% } else { %>
@@ -62,13 +79,16 @@
     <% } %>
 
     <div class="article-info">
-        <% if (shouldShowCategory && article.category_name && article.category_slug) { %>
+        <% if (shouldRenderCategory) { %>
             <a href="/artigos/<%= article.category_slug %>" class="article-category-badge">
                 <%= article.category_name %>
             </a>
         <% } %>
 
         <% if (cardVariant === 'hero') { %>
+            <% if (formattedDate) { %>
+                <time class="hero-date" datetime="<%= new Date(article.published_at).toISOString() %>"><%= formattedDate %></time>
+            <% } %>
             <h2 class="article-card-title">
                 <a href="<%= articleHref %>"><%= article.title %></a>
             </h2>
@@ -78,45 +98,48 @@
             </h3>
         <% } %>
 
-        <% if (showSummary) { %>
+        <% if (shouldShowSummary) { %>
             <p class="article-summary"><%= article.summary || 'Leia o artigo completo…' %></p>
         <% } %>
 
         <div class="article-card-footer">
             <div class="article-meta-line">
                 <span class="article-author">Por <strong><%= safeAuthorName %></strong></span>
-                <% if (formattedDate) { %>
+                <% if (cardVariant === 'hero' && shouldShowReadingTime && article.reading_time_minutes) { %>
+                    <span class="article-meta-dot" aria-hidden="true">&bull;</span>
+                    <span class="reading-time-meta" title="Tempo estimado de leitura">
+                        <%- include('icon', { name: 'clock', size: 13 }) %>
+                        <span><%= article.reading_time_minutes %> min de leitura</span>
+                    </span>
+                <% } %>
+                <% if (formattedDate && shouldShowDate) { %>
                     <span class="article-meta-dot" aria-hidden="true">&bull;</span>
                     <time class="article-date" datetime="<%= new Date(article.published_at).toISOString() %>"><%= formattedDate %></time>
                 <% } %>
             </div>
 
-            <% if (showBadges) { %>
-                <div class="article-stats-badges" aria-label="Engajamento do artigo">
-                    <span
-                        class="article-stat-badge"
-                        title="<%= reactionCount %> <%= reactionCount === 1 ? 'reação' : 'reações' %>"
-                    >
-                        <%- include('icon', { name: 'heart', size: 13 }) %>
-                        <span><%= reactionCount %></span>
-                        <span class="sr-only"><%= reactionCount === 1 ? 'reação' : 'reações' %></span>
-                    </span>
-                    <span
-                        class="article-stat-badge"
-                        title="<%= commentCount %> <%= commentCount === 1 ? 'comentário' : 'comentários' %>"
-                    >
-                        <%- include('icon', { name: 'message-square', size: 13 }) %>
-                        <span><%= commentCount %></span>
-                        <span class="sr-only"><%= commentCount === 1 ? 'comentário' : 'comentários' %></span>
-                    </span>
-                </div>
+            <% if (cardVariant === 'hero') { %>
+                <a
+                    href="<%= articleHref %>"
+                    class="hero-arrow-link"
+                    aria-label="Ler artigo: <%= article.title %>"
+                    title="Ler artigo"
+                >
+                    <%- include('icon', { name: 'arrow-up-right', className: 'hero-arrow-icon', size: 20, strokeWidth: '2.2' }) %>
+                </a>
+            <% } else if (shouldShowReadingTime && article.reading_time_minutes) { %>
+                <span class="reading-time-meta" title="Tempo estimado de leitura">
+                    <%- include('icon', { name: 'clock', size: 13 }) %>
+                    <span><%= article.reading_time_minutes %> min</span>
+                </span>
+            <% } else if (defaults.badges) { %>
+                <%- include('article-stats-badges', { reactionCount, commentCount }) %>
             <% } %>
         </div>
 
-        <% if (cardVariant === 'full' || cardVariant === 'hero') { %>
-            <% const ctaVisibleText = cardVariant === 'hero' ? 'Ler artigo completo' : 'Ler artigo'; %>
-            <a href="<%= articleHref %>" class="read-more" aria-label="<%= ctaVisibleText %>: <%= article.title %>">
-                <%= ctaVisibleText %> &rarr;
+        <% if (cardVariant === 'full') { %>
+            <a href="<%= articleHref %>" class="read-more" aria-label="Ler artigo: <%= article.title %>">
+                Ler artigo &rarr;
             </a>
         <% } %>
     </div>

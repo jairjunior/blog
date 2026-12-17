@@ -1,0 +1,111 @@
+<%# ==========================================================================
+  PARTIAL: Recent Article Accordion Row
+  Renders a single semantic 3-column editorial list row for the Home "Últimos
+  artigos" section:
+  - Column 1: publication date
+  - Column 2: prominent linked article title
+  - Column 3: accordion details toggle ('+') and direct 45-deg arrow link
+  Expanding the '+' button reveals a text-only panel with category badge,
+  article summary, author, and engagement badges (reactions & comments).
+
+  Expected locals:
+  - article (required)
+  - rowIndex (optional number used as fallback ID suffix)
+  ========================================================================== -%>
+<%
+    const articleHref = `/artigos/${article.category_slug}/${article.slug}`;
+    const formattedDate = article.published_at
+        ? new Date(article.published_at).toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        })
+        : '';
+    const reactionCount = Number(article.reaction_count || 0);
+    const commentCount = Number(article.comment_count || 0);
+    const safeAuthorName = article.author_name || 'Equipe outOfBounds';
+    const panelSuffix = article.id || (typeof rowIndex !== 'undefined' ? rowIndex : 'item');
+    const panelId = `recent-article-panel-${panelSuffix}`;
+    const hasCategory = Boolean(article.category_name && article.category_slug);
+%>
+<li class="recent-article-item" data-accordion-item>
+    <article class="recent-article-row">
+        <div class="recent-article-header">
+            <% if (formattedDate) { %>
+                <time
+                    class="recent-article-date"
+                    datetime="<%= new Date(article.published_at).toISOString() %>"
+                >
+                    <%= formattedDate %>
+                </time>
+            <% } else { %>
+                <span class="recent-article-date" aria-hidden="true">&mdash;</span>
+            <% } %>
+
+            <h3 class="recent-article-title">
+                <a href="<%= articleHref %>"><%= article.title %></a>
+            </h3>
+
+            <div class="recent-article-actions">
+                <button
+                    type="button"
+                    class="recent-article-action-btn recent-article-toggle-btn"
+                    data-accordion-trigger
+                    data-article-title="<%= article.title %>"
+                    aria-expanded="false"
+                    aria-controls="<%= panelId %>"
+                    aria-label="Ver detalhes do artigo: <%= article.title %>"
+                    title="Ver detalhes"
+                >
+                    <%- include('icon', { name: 'plus', className: 'recent-article-plus-icon', size: 18, strokeWidth: '2.2' }) %>
+                </button>
+
+                <a
+                    href="<%= articleHref %>"
+                    class="recent-article-action-btn recent-article-arrow-link"
+                    aria-label="Ler artigo: <%= article.title %>"
+                    title="Ler artigo"
+                >
+                    <%- include('icon', { name: 'arrow-up-right', className: 'recent-article-arrow-icon', size: 18, strokeWidth: '2.2' }) %>
+                </a>
+            </div>
+        </div>
+
+        <div
+            id="<%= panelId %>"
+            class="recent-article-panel"
+            data-accordion-panel
+            hidden
+        >
+            <div class="recent-article-panel-inner">
+                <% if (hasCategory) { %>
+                    <a
+                        href="/artigos/<%= article.category_slug %>"
+                        class="article-category-badge recent-article-category"
+                    >
+                        <%= article.category_name %>
+                    </a>
+                <% } %>
+
+                <p class="recent-article-summary">
+                    <%= article.summary || 'Leia o artigo completo…' %>
+                </p>
+
+                <div class="recent-article-panel-footer">
+                    <div class="article-meta-line">
+                        <span class="article-author">Por <strong><%= safeAuthorName %></strong></span>
+                        <% if (article.reading_time_minutes) { %>
+                            <span class="article-meta-dot" aria-hidden="true">&bull;</span>
+                            <span class="reading-time-meta" title="Tempo estimado de leitura">
+                                <%- include('icon', { name: 'clock', size: 13 }) %>
+                                <span><%= article.reading_time_minutes %> min de leitura</span>
+                            </span>
+                        <% } %>
+                    </div>
+
+                    <%- include('article-stats-badges', { reactionCount, commentCount }) %>
+                </div>
+            </div>
+        </div>
+    </article>
+</li>

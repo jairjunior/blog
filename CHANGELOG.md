@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.12.0] - 2026-12-17
+
+### Added
+- **Home Editorial Showcase Redesign (`src/views/index.ejs`, `public/css/home-showcase.css`, `public/css/article-cards.css`):**
+  - Redesigned the Home Hero as a full-width Transformative Teal split card (`1fr` 16:9 cover on the left, `1.4fr` editorial copy on the right) with full-month date, understated monospace reading-time indicator, and 45-degree `arrow-up-right` action link.
+  - Added a dynamic all-category horizontal card rail (`public/js/ui/horizontal-rail.js`) for *"Mais lidos por categoria"* with non-overlapping side-gutter navigation arrows (`>= 640px`), boundary disabled states, and mobile vertical stacking (`< 640px`).
+  - Converted the Home ranked strip into an *"Artigos recomendados"* editorial curation fan (`01`–`04`, stacked left-to-right with `01` on top) featuring 16:9 covers, overlaid rank badges, clamped summaries, keyboard `:focus-within` elevation, and 2×2 tablet / 1-column mobile fallbacks.
+  - Replaced the Home recent cards grid with a 10-item 3-column editorial accordion list (`src/views/partials/recent-article-row.ejs`, `public/js/ui/editorial-accordion.js`) featuring `/date`, `/title`, and `/actions` column labels, single-open expansion, `Escape` key collapse, and full-width summaries.
+- **Canonical 200-WPM Technical Reading-Time Metric (`src/utils/readingTime.js`):**
+  - Added reusable `estimateReadingMinutes()` (`TECHNICAL_READING_WPM = 200`, minimum `1 min`, stripping `<script>`, `<style>`, HTML tags, and entities) and batch-hydrated it across Home Hero, category spotlights, and recent accordion rows via `articleModel.getArticleContentsByIds()` (eliminating N+1 queries on `GET /`).
+- **Accessibility & Rich Editorial Article Rendering (`public/css/article.css`, `public/js/article.js`):**
+  - Styled rich HTML technical articles (figures, callouts, tables, `<pre>` code blocks, and dark-mode SVG diagram readability via `--surface-diagram-canvas`).
+  - Made horizontally scrollable `<pre>` blocks and `.article-table-wrapper` containers keyboard-focusable (`tabindex="0"`, `role="region"`, descriptive `aria-label` — WCAG 2.1.1).
+- Added unit and `jsdom` tests in `tests/unit/readingTime.test.js`, `tests/unit/clientHorizontalRail.test.js`, and `tests/unit/clientEditorialAccordion.test.js` (**203 passing tests across 96 suites**).
+
+### Changed
+- Standardized cover image framing to `16:9` (`1200×675`) across Hero, cards, and single-article views, and exposed canonical `buildArticleCoverPath()` via `app.locals` to support `/content/` and legacy `/img/` paths consistently.
+- Standardized date formatting to full-month prose on the Home Hero and compact `DD/MM/AAAA` across all other cards and recent rows.
+- Renamed Home engagement showcase identifiers and model query from `recommended` to `home-engagement-section`, `engagementHighlights`, and `articleModel.getTopEngagedArticles()` to match *"Destaques por engajamento"*.
+- Extracted shared `src/views/partials/article-stats-badges.ejs`, split Home-only styles out of `public/css/showcase.css` (down to 677 lines), scoped new `:hover` rules under `@media (hover: hover)`, and added `--surface-diagram-canvas` and `--hero-banner-pill-bg-hover` to `public/css/tokens.css`.
+
+### Fixed
+- Fixed `/content/` cover path rendering in `src/views/article.ejs` and `src/views/partials/article-card.ejs` (previously prefixed with `/img/`).
+- Fixed mobile sinusoidal category dock tab overlapping the Hero cover and article breadcrumb (`margin-bottom: 2.8rem` below `1032px`) while syncing `.main-content--with-banner` negative top margin to prevent white gaps on banner pages.
+
 ## [1.11.0] - 2026-12-16
 
 ### Added

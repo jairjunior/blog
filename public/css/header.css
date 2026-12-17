@@ -87,7 +87,7 @@
     position: relative;
     z-index: var(--z-header);
     background-color: var(--surface-elevated);
-    margin-bottom: 2.25rem;
+    margin-bottom: 2.8rem;
 }
 
 /* Full-width top bar sitting above the category dock so it slides underneath */
@@ -1221,6 +1221,10 @@
 
 /* Desktop navigation switch (>= 1032px): inline top nav + two-band category dock */
 @media (min-width: 1032px) {
+    .site-header {
+        margin-bottom: 2.25rem;
+    }
+
     .main-navbar {
         position: static;
         transform: none;

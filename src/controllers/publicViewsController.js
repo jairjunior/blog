@@ -47,8 +47,8 @@ function createStaticPageRenderer(viewName) {
 }
 
 /**
- * Renders the Home showcase (`GET /`) with hero highlight, compact sidebar,
- * most-read ranked strip, recent articles, and community-recommended cards.
+ * Renders the Home showcase (`GET /`) with hero highlight, category rail,
+ * editorial curation fan, 10 recent accordion rows, and engagement highlights.
  */
 async function renderHomePage(req, res) {
     try {

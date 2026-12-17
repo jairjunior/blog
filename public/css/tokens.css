@@ -17,6 +17,7 @@
     --surface-overlay: #ffffff;
     --surface-backdrop: rgb(15 23 42 / 0.45);
     --surface-interactive-hover: #f1f5f9;
+    --surface-diagram-canvas: #ffffff;
 
     /* 2. Typography & Content */
     --text-primary: #111827;
@@ -36,6 +37,7 @@
     --hero-banner-text: #ffffff;
     --hero-banner-text-muted: #d9eef2;
     --hero-banner-pill-bg: rgb(255 255 255 / 0.14);
+    --hero-banner-pill-bg-hover: rgb(255 255 255 / 0.28);
     --hero-banner-pill-border: rgb(255 255 255 / 0.28);
 
     /* 4. Borders & Dividers */
@@ -113,6 +115,7 @@
     --surface-overlay: #18222d;
     --surface-backdrop: rgb(2 6 23 / 0.72);
     --surface-interactive-hover: #18222d;
+    --surface-diagram-canvas: #f1f5f9;
 
     /* 2. Typography & Content */
     --text-primary: #f1f5f9;
@@ -132,6 +135,7 @@
     --hero-banner-text: #f1f5f9;
     --hero-banner-text-muted: #cbd5e1;
     --hero-banner-pill-bg: rgb(92 196 211 / 0.14);
+    --hero-banner-pill-bg-hover: rgb(92 196 211 / 0.32);
     --hero-banner-pill-border: rgb(92 196 211 / 0.32);
 
     /* 4. Borders & Dividers */

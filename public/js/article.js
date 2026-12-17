@@ -39,9 +39,35 @@ function resolveArticleContext() {
     };
 }
 
+/**
+ * Makes horizontally scrollable code blocks and table wrappers keyboard-focusable
+ * (WCAG 2.1.1) so keyboard-only users can scroll wide technical content.
+ */
+function initKeyboardScrollRegions() {
+    const body = document.querySelector('.article-body');
+    if (!body) return;
+
+    body.querySelectorAll('pre').forEach((pre) => {
+        if (!pre.hasAttribute('tabindex')) {
+            pre.setAttribute('tabindex', '0');
+            pre.setAttribute('role', 'region');
+            pre.setAttribute('aria-label', 'Bloco de código rolável');
+        }
+    });
+
+    body.querySelectorAll('.article-table-wrapper').forEach((wrapper) => {
+        if (!wrapper.hasAttribute('tabindex')) {
+            wrapper.setAttribute('tabindex', '0');
+            wrapper.setAttribute('role', 'region');
+            wrapper.setAttribute('aria-label', 'Tabela rolável');
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const articleContext = resolveArticleContext();
 
+    initKeyboardScrollRegions();
     formatLocalCommentDates();
     initArticleToc();
     initArticleSaveButton(articleContext);

@@ -1,10 +1,10 @@
 <%# ==========================================================================
   VIEW: Home Page Showcase (/)
   Editorial landing page with 4 distinct card formats to avoid repetition:
-  1. Hero spotlight (`hero` card) + 4 latest items (`compact` cards)
-  2. Most-read ranking strip (`ranked` cards 01–04)
-  3. Recent articles grid (`full` cards) + link to `/artigos`
-  4. Recommended articles (`horizontal` cards) + popular tags exploration strip
+  1. Hero spotlight (`hero` card) + dynamic all-category horizontal rail (`compact` cards)
+  2. Editorial curation fan (`ranked` cards 01–04)
+  3. Recent articles editorial accordion list (`recent-article-row`) + link to `/artigos`
+  4. Community engagement highlights (`horizontal` cards) + popular tags exploration strip
   ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -22,7 +22,8 @@
             '/css/search-modal.css',
             '/css/account-drawer.css',
             '/css/article-cards.css',
-            '/css/showcase.css'
+            '/css/showcase.css',
+            '/css/home-showcase.css'
         ]
     }) %>
 </head>
@@ -35,53 +36,82 @@
     <main id="main-content" class="container main-content home-showcase">
         <h1 class="sr-only">outOfBounds — Engenharia de Software, Cibersegurança, Infra &amp; Cloud, Inteligência Artificial e DevSecOps</h1>
 
-        <%# 1. Hero Feature + Compact Latest Sidebar %>
+        <%# 1. Hero Feature + Dynamic All-Category Most-Read Horizontal Rail %>
         <% if (typeof heroArticle !== 'undefined' && heroArticle) { %>
             <section class="showcase-section home-hero-section" aria-label="Destaque principal">
-                <div class="home-hero-grid">
+                <div class="home-hero-stack">
                     <div class="home-hero-main">
                         <%- include('partials/article-card', {
                             article: heroArticle,
                             variant: 'hero',
-                            showCategory: true,
+                            showCategory: false,
                             isLcp: true
                         }) %>
                     </div>
 
-                    <% if (Array.isArray(heroSidebarArticles) && heroSidebarArticles.length > 0) { %>
-                        <aside class="home-hero-sidebar" aria-label="Recém-publicados">
-                            <div class="showcase-rail-header">
-                                <h2 class="showcase-rail-title">Recém-publicados</h2>
-                                <a href="/artigos" class="showcase-section-link">Ver todos &rarr;</a>
+                    <% if (Array.isArray(categorySpotlights) && categorySpotlights.length > 0) { %>
+                        <div class="home-category-spotlights" role="region" aria-labelledby="homeCategorySpotlightsTitle">
+                            <div class="showcase-section-header">
+                                <div>
+                                    <span class="showcase-eyebrow">Em alta no catálogo</span>
+                                    <h2 id="homeCategorySpotlightsTitle">Mais lidos por categoria</h2>
+                                </div>
+                                <a href="/artigos?ordenar=mais-vistos" class="showcase-section-link">Ranking completo &rarr;</a>
                             </div>
-                            <div class="compact-cards-stack">
-                                <% heroSidebarArticles.forEach((article) => { %>
-                                    <%- include('partials/article-card', {
-                                        article,
-                                        variant: 'compact',
-                                        showCategory: true
-                                    }) %>
-                                <% }) %>
+                            <div class="horizontal-rail-shell" data-horizontal-rail>
+                                <button
+                                    type="button"
+                                    class="horizontal-rail-btn horizontal-rail-btn--prev is-hidden"
+                                    data-rail-prev
+                                    aria-label="Ver categorias anteriores"
+                                    title="Anterior"
+                                    disabled
+                                >
+                                    <%- include('partials/icon', { name: 'chevron-left', size: 20, strokeWidth: '2.2' }) %>
+                                </button>
+
+                                <div class="category-spotlights-grid" data-rail-track>
+                                    <% categorySpotlights.forEach((article) => { %>
+                                        <%- include('partials/article-card', {
+                                            article,
+                                            variant: 'compact',
+                                            showCategory: true,
+                                            showSummary: true,
+                                            showDate: false,
+                                            showReadingTime: true
+                                        }) %>
+                                    <% }) %>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="horizontal-rail-btn horizontal-rail-btn--next is-hidden"
+                                    data-rail-next
+                                    aria-label="Ver próximas categorias"
+                                    title="Próximo"
+                                    disabled
+                                >
+                                    <%- include('partials/icon', { name: 'chevron-right', size: 20, strokeWidth: '2.2' }) %>
+                                </button>
                             </div>
-                        </aside>
+                        </div>
                     <% } %>
                 </div>
             </section>
         <% } %>
 
-        <%# 2. Most-Read Ranked Strip (01–04) %>
-        <% if (typeof mostReadArticles !== 'undefined' && Array.isArray(mostReadArticles) && mostReadArticles.length > 0) { %>
-            <section class="showcase-section home-ranked-section" aria-labelledby="homeMostReadHeading">
+        <%# 2. Editorial Curation Strip (01–04) %>
+        <% if (typeof curatedArticles !== 'undefined' && Array.isArray(curatedArticles) && curatedArticles.length > 0) { %>
+            <section class="showcase-section home-curated-section" aria-labelledby="homeCuratedHeading">
                 <div class="showcase-section-header">
                     <div>
-                        <span class="showcase-eyebrow">Em alta no catálogo</span>
-                        <h2 id="homeMostReadHeading">Mais lidos</h2>
+                        <span class="showcase-eyebrow">Curadoria editorial</span>
+                        <h2 id="homeCuratedHeading">Artigos recomendados</h2>
                     </div>
-                    <a href="/artigos?ordenar=mais-vistos" class="showcase-section-link">Ranking completo &rarr;</a>
                 </div>
 
                 <div class="ranked-cards-grid">
-                    <% mostReadArticles.forEach((article, idx) => { %>
+                    <% curatedArticles.forEach((article, idx) => { %>
                         <%- include('partials/article-card', {
                             article,
                             variant: 'ranked',
@@ -93,8 +123,8 @@
             </section>
         <% } %>
 
-        <%# 3. Recent Articles Full Cards Grid %>
-        <section class="showcase-section articles-section" aria-labelledby="homeRecentHeading">
+        <%# 3. Recent Articles Editorial Accordion List %>
+        <section class="showcase-section home-recent-section" aria-labelledby="homeRecentHeading">
             <div class="showcase-section-header">
                 <div>
                     <span class="showcase-eyebrow">Atualizações recentes</span>
@@ -103,34 +133,40 @@
                 <a href="/artigos" class="showcase-section-link">Ver todos os artigos &rarr;</a>
             </div>
 
-            <div class="articles-grid">
-                <% if (typeof recentArticles !== 'undefined' && Array.isArray(recentArticles) && recentArticles.length > 0) { %>
-                    <% recentArticles.forEach((article) => { %>
-                        <%- include('partials/article-card', {
+            <% if (typeof recentArticles !== 'undefined' && Array.isArray(recentArticles) && recentArticles.length > 0) { %>
+                <div class="recent-articles-columns" aria-hidden="true">
+                    <span class="recent-col-label recent-col-label--mobile-meta">/date &middot; /title</span>
+                    <span class="recent-col-label recent-col-label--date">/date</span>
+                    <span class="recent-col-label recent-col-label--title">/title</span>
+                    <span class="recent-col-label recent-col-label--actions">/actions</span>
+                </div>
+
+                <ul class="recent-articles-list" data-editorial-accordion>
+                    <% recentArticles.forEach((article, idx) => { %>
+                        <%- include('partials/recent-article-row', {
                             article,
-                            variant: 'full',
-                            showCategory: true
+                            rowIndex: idx + 1
                         }) %>
                     <% }) %>
-                <% } else { %>
-                    <p class="no-articles">Nenhum artigo encontrado no momento.</p>
-                <% } %>
-            </div>
+                </ul>
+            <% } else { %>
+                <p class="no-articles">Nenhum artigo encontrado no momento.</p>
+            <% } %>
         </section>
 
-        <%# 4. Community Recommended (Horizontal Cards) + Popular Tags %>
-        <% if (typeof recommendedArticles !== 'undefined' && Array.isArray(recommendedArticles) && recommendedArticles.length > 0) { %>
-            <section class="showcase-section home-recommended-section" aria-labelledby="homeRecommendedHeading">
+        <%# 4. Community Engagement Highlights (Horizontal Cards) + Popular Tags %>
+        <% if (typeof engagementHighlights !== 'undefined' && Array.isArray(engagementHighlights) && engagementHighlights.length > 0) { %>
+            <section class="showcase-section home-engagement-section" aria-labelledby="homeEngagementHeading">
                 <div class="showcase-section-header">
                     <div>
-                        <span class="showcase-eyebrow">Destaques por engajamento</span>
-                        <h2 id="homeRecommendedHeading">Recomendados</h2>
+                        <span class="showcase-eyebrow">Preferidos da comunidade</span>
+                        <h2 id="homeEngagementHeading">Destaques por engajamento</h2>
                     </div>
                     <a href="/artigos?ordenar=mais-reagidos" class="showcase-section-link">Mais reagidos &rarr;</a>
                 </div>
 
                 <div class="horizontal-cards-grid">
-                    <% recommendedArticles.forEach((article) => { %>
+                    <% engagementHighlights.forEach((article) => { %>
                         <%- include('partials/article-card', {
                             article,
                             variant: 'horizontal',

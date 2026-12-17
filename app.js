@@ -16,6 +16,7 @@
  *****************************************************************************/
 
 const env = require('./src/config/env');
+const { buildArticleCoverPath } = require('./src/utils/editorialUrls');
 
 const express = require('express');
 const helmet = require('helmet');
@@ -48,6 +49,7 @@ function createApp() {
     app.disable('x-powered-by');
     app.set('view engine', 'ejs');
     app.set('views', path.join(__dirname, 'src', 'views'));
+    app.locals.buildArticleCoverPath = buildArticleCoverPath;
     app.set('trust proxy', env.trustProxy ? 1 : false);
 
     // 1. Correlation ID first so every downstream log and response carries X-Request-Id

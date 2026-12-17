@@ -107,7 +107,7 @@ function createInMemoryEditorialStore({
                 .map(toArticleSummary);
         },
 
-        async getRecommendedArticles({ categorySlug = null, limit = 4 } = {}) {
+        async getTopEngagedArticles({ categorySlug = null, limit = 4 } = {}) {
             return getPublishedArticles()
                 .filter((a) => !categorySlug || a.category_slug === categorySlug)
                 .map((a) => ({

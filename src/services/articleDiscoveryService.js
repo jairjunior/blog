@@ -26,8 +26,10 @@ const {
     buildCategoryUrl,
     buildTagUrl
 } = require('../utils/editorialUrls');
+const { estimateReadingMinutes } = require('../utils/readingTime');
 
 const ARTICLES_PER_PAGE = 9;
+const HOME_RECENT_ARTICLES_LIMIT = 10;
 const MAX_SEARCH_QUERY_LENGTH = 120;
 const MAX_SEARCH_WORD_LENGTH = 20;
 const OVERSIZED_SEARCH_WORD_ERROR =
@@ -57,6 +59,18 @@ const DEFAULT_SITE_CATEGORIES = Object.freeze([
     Object.freeze({ slug: 'infra-e-cloud', name: 'Infra & Cloud' }),
     Object.freeze({ slug: 'inteligencia-artificial', name: 'Inteligência Artificial' }),
     Object.freeze({ slug: 'devsecops-e-observabilidade', name: 'DevSecOps e Observabilidade' })
+]);
+
+/**
+ * Interim Editor-in-Chief curated categories for the Home "Artigos Recomendados"
+ * strip (01–04). Selects the oldest foundational article from each of these 4
+ * pillars until the editorial admin curation panel is built.
+ */
+const CURATED_CATEGORY_SLUGS = Object.freeze([
+    'engenharia-de-software',
+    'ciberseguranca',
+    'infra-e-cloud',
+    'devsecops-e-observabilidade'
 ]);
 
 const TRENDING_SEARCH_TERMS = Object.freeze([
@@ -326,31 +340,92 @@ function createArticleDiscoveryService({
 
     /**
      * Fetches and partitions editorial showcase data for the Home page (`/`),
-     * ensuring distinct visual sections without immediate hero/recent duplication.
+     * pairing the Hero highlight with a dynamic per-category most-read rail
+     * (`categorySpotlights`, covering all active categories) and recent cards.
      *
      * @returns {Promise<object>} Structured Home page view model.
      */
     async function getHomeShowcaseData() {
-        const [latestPool, mostReadArticles, recommendedArticles, popularTags] = await Promise.all([
-            articleModel.getLatestArticles(11),
-            articleModel.getPopularArticles({ limit: 4 }),
-            articleModel.getRecommendedArticles({ limit: 4 }),
-            tagModel.getPopularTags(POPULAR_TAGS_LIMIT)
-        ]);
+        const [latestPool, engagementHighlights, popularTags, dbCategories, ...curatedListings] =
+            await Promise.all([
+                articleModel.getLatestArticles(HOME_RECENT_ARTICLES_LIMIT),
+                articleModel.getTopEngagedArticles({ limit: 4 }),
+                tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
+                typeof categoryModel.getAllCategories === 'function'
+                    ? categoryModel.getAllCategories().catch(() => [])
+                    : Promise.resolve([]),
+                // TODO(editorial-admin): replace with explicit Editor-in-Chief picks once admin panel exists
+                ...CURATED_CATEGORY_SLUGS.map((categorySlug) =>
+                    articleModel
+                        .listFilteredArticles({ categorySlug, sort: 'oldest', limit: 1, offset: 0 })
+                        .catch(() => ({ items: [], total: 0 }))
+                )
+            ]);
 
-        const heroArticle = latestPool[0] || null;
-        const heroSidebarArticles = latestPool.slice(1, 5);
-        const remainingRecent = latestPool.slice(5, 11);
-        // Fallback when the catalog has 5 or fewer articles total
-        const recentArticles =
-            remainingRecent.length > 0 ? remainingRecent : latestPool.slice(0, 6);
+        const curatedArticles = curatedListings
+            .map((listing) => (listing && Array.isArray(listing.items) ? listing.items[0] : null))
+            .filter(Boolean);
+
+        const spotlightCategories =
+            Array.isArray(dbCategories) && dbCategories.length > 0
+                ? dbCategories
+                : DEFAULT_SITE_CATEGORIES;
+
+        const spotlightPools = await Promise.all(
+            spotlightCategories.map((cat) =>
+                articleModel.getPopularArticles({ categorySlug: cat.slug, limit: 2 })
+            )
+        );
+
+        const rawHeroArticle = latestPool[0] || null;
+        // Prefer the top most-read per category, skipping the Hero when a 2nd article exists
+        const rawCategorySpotlights = spotlightPools
+            .map((pool) => {
+                if (!Array.isArray(pool) || pool.length === 0) return null;
+                if (rawHeroArticle && pool.length > 1 && pool[0].id === rawHeroArticle.id) {
+                    return pool[1];
+                }
+                return pool[0];
+            })
+            .filter(Boolean);
+        const rawRecentArticles = latestPool.slice(0, HOME_RECENT_ARTICLES_LIMIT);
+
+        // Batch-hydrate reading-time metrics in a single query across all unique Home articles
+        const articlesNeedingContent = [
+            rawHeroArticle,
+            ...rawCategorySpotlights,
+            ...rawRecentArticles
+        ].filter((art) => art && !art.reading_time_minutes && !art.content);
+
+        const missingIds = Array.from(new Set(articlesNeedingContent.map((art) => art.id)));
+        const contentsById =
+            missingIds.length > 0 && typeof articleModel.getArticleContentsByIds === 'function'
+                ? await articleModel.getArticleContentsByIds(missingIds).catch(() => new Map())
+                : new Map();
+
+        /**
+         * Synchronously attaches `reading_time_minutes` from inline or batch-fetched HTML.
+         *
+         * @param {object|null} article
+         * @returns {object|null}
+         */
+        const withReadingTime = (article) => {
+            if (!article || article.reading_time_minutes) return article;
+            const htmlContent = article.content || contentsById.get(article.id) || null;
+            const readingMinutes = estimateReadingMinutes(htmlContent);
+            return readingMinutes ? { ...article, reading_time_minutes: readingMinutes } : article;
+        };
+
+        const heroArticle = withReadingTime(rawHeroArticle);
+        const categorySpotlights = rawCategorySpotlights.map(withReadingTime);
+        const recentArticles = rawRecentArticles.map(withReadingTime);
 
         return {
             heroArticle,
-            heroSidebarArticles,
-            mostReadArticles,
+            categorySpotlights,
+            curatedArticles,
             recentArticles,
-            recommendedArticles,
+            engagementHighlights,
             popularTags
         };
     }
@@ -378,7 +453,7 @@ function createArticleDiscoveryService({
                 rawQuery
             }),
             showHighlights
-                ? articleModel.getRecommendedArticles({ categorySlug: category.slug, limit: 1 })
+                ? articleModel.getTopEngagedArticles({ categorySlug: category.slug, limit: 1 })
                 : Promise.resolve([]),
             showHighlights
                 ? articleModel.getPopularArticles({ categorySlug: category.slug, limit: 4 })
@@ -605,10 +680,15 @@ function createArticleDiscoveryService({
             appUrl
         });
 
+        const readingMinutes = estimateReadingMinutes(article.content);
+        const enrichedArticle = readingMinutes
+            ? { ...article, reading_time_minutes: readingMinutes }
+            : article;
+
         return {
             status: 'ok',
             data: {
-                article,
+                article: enrichedArticle,
                 tags,
                 comments,
                 engagement,
@@ -816,6 +896,7 @@ module.exports = {
     MAX_SEARCH_WORD_LENGTH,
     OVERSIZED_SEARCH_WORD_ERROR,
     DEFAULT_SITE_CATEGORIES,
+    CURATED_CATEGORY_SLUGS,
     SORT_OPTIONS,
     TRENDING_SEARCH_TERMS,
     hasOversizedSearchWord,

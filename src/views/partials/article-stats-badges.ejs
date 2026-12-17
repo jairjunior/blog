@@ -1,0 +1,27 @@
+<%# ==========================================================================
+  PARTIAL: Article Engagement Stats Badges
+  Renders reaction and comment count indicators with accessible screen-reader
+  labels and singular/plural PT-BR tooltips.
+
+  Expected locals:
+  - reactionCount (number)
+  - commentCount (number)
+  ========================================================================== -%>
+<div class="article-stats-badges" aria-label="Engajamento do artigo">
+    <span
+        class="article-stat-badge"
+        title="<%= reactionCount %> <%= reactionCount === 1 ? 'reação' : 'reações' %>"
+    >
+        <%- include('icon', { name: 'heart', size: 13 }) %>
+        <span><%= reactionCount %></span>
+        <span class="sr-only"><%= reactionCount === 1 ? 'reação' : 'reações' %></span>
+    </span>
+    <span
+        class="article-stat-badge"
+        title="<%= commentCount %> <%= commentCount === 1 ? 'comentário' : 'comentários' %>"
+    >
+        <%- include('icon', { name: 'message-square', size: 13 }) %>
+        <span><%= commentCount %></span>
+        <span class="sr-only"><%= commentCount === 1 ? 'comentário' : 'comentários' %></span>
+    </span>
+</div>

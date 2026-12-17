@@ -128,13 +128,13 @@ function createArticleModel(db = databasePool) {
     }
 
     /**
-     * Retrieves recommended published articles ranked by positive reader engagement
+     * Retrieves top-engaged published articles ranked by positive reader engagement
      * (non-dislike reactions + weighted comments), falling back to views and recency.
      *
      * @param {{ categorySlug?: string | null, limit?: number }} [options]
-     * @returns {Promise<object[]>} Recommended article summaries.
+     * @returns {Promise<object[]>} Top-engaged article summaries.
      */
-    async function getRecommendedArticles({ categorySlug = null, limit = 4 } = {}) {
+    async function getTopEngagedArticles({ categorySlug = null, limit = 4 } = {}) {
         const safeLimit = clampLimit(limit, 4);
         const params = [NEGATIVE_REACTION_TYPE];
         let categoryClause = '';
@@ -354,16 +354,54 @@ function createArticleModel(db = databasePool) {
         return rows[0] || null;
     }
 
+    /**
+     * Batch-fetches `id` and `content` for a list of published article IDs in a
+     * single parameterized query (prevents N+1 lookups when hydrating reading-time
+     * metrics across Home showcase sections).
+     *
+     * @param {number[]} articleIds - Candidate published article IDs.
+     * @returns {Promise<Map<number, string>>} Map of article ID to raw HTML content.
+     */
+    async function getArticleContentsByIds(articleIds) {
+        if (!Array.isArray(articleIds) || articleIds.length === 0) {
+            return new Map();
+        }
+        const uniqueIds = Array.from(
+            new Set(
+                articleIds.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0)
+            )
+        );
+        if (uniqueIds.length === 0) {
+            return new Map();
+        }
+        const placeholders = uniqueIds.map(() => '?').join(', ');
+        const query = `
+    SELECT id, content
+    FROM articles
+    WHERE id IN (${placeholders})
+      AND status = 'published'
+  `;
+        const [rows] = await db.query(query, uniqueIds);
+        const contentsById = new Map();
+        for (const row of rows) {
+            if (row && typeof row.content === 'string') {
+                contentsById.set(Number(row.id), row.content);
+            }
+        }
+        return contentsById;
+    }
+
     return {
         getLatestArticles,
         getArticlesByCategory,
         getPopularArticles,
-        getRecommendedArticles,
+        getTopEngagedArticles,
         getPublishedAuthors,
         listFilteredArticles,
         incrementArticleViews,
         getArticleBySlugs,
-        getArticleIdBySlugs
+        getArticleIdBySlugs,
+        getArticleContentsByIds
     };
 }
 
