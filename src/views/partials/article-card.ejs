@@ -6,7 +6,8 @@
     date metadata row, reaction/comment count badges, and read-more CTA.
   - 'hero': wide 2-column feature spotlight with LCP-prioritized cover image.
   - 'compact': clean text-first item (category, title, author + date) for sidebars.
-  - 'ranked': numbered editorial strip ('01'..'04') for most-read rankings.
+  - 'ranked': numbered editorial curation cards ('01'..'04') with 16:9 cover,
+    overlay rank badge, category, title, summary, and engagement footer.
   - 'horizontal': medium horizontal card with side thumbnail + engagement badges.
 
   Expected locals:
@@ -31,11 +32,16 @@
     const reactionCount = Number(article.reaction_count || 0);
     const commentCount = Number(article.comment_count || 0);
     const safeAuthorName = article.author_name || 'Equipe outOfBounds';
-    const showCover = Boolean(article.cover_image) && (cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'horizontal');
+    const showCover =
+        Boolean(article.cover_image) &&
+        (cardVariant === 'full' ||
+            cardVariant === 'hero' ||
+            cardVariant === 'horizontal' ||
+            cardVariant === 'ranked');
     const shouldShowSummary =
         typeof showSummary !== 'undefined'
             ? Boolean(showSummary)
-            : (cardVariant === 'full' || cardVariant === 'hero');
+            : (cardVariant === 'full' || cardVariant === 'hero' || cardVariant === 'ranked');
     const showBadges = cardVariant === 'full' || cardVariant === 'horizontal' || cardVariant === 'ranked';
     const shouldRenderCategory = shouldShowCategory && cardVariant !== 'hero' && article.category_name && article.category_slug;
     const formattedRank = (typeof rankNumber !== 'undefined' && rankNumber !== null)

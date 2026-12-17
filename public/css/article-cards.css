@@ -355,47 +355,87 @@
 }
 
 /* ==========================================================================
- * Variant 3: Numbered Ranked Strip (`ranked`)
+ * Variant 3: Numbered Editorial Curation Fan (`ranked`)
  * ========================================================================== */
 
 .ranked-cards-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: 1.15rem;
 }
 
 .article-card--ranked {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: 0.9rem;
-    padding: 1.1rem 1.15rem;
-    border-radius: var(--radius-md);
+    position: relative;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-overlay);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
 }
 
 .article-rank-number {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    height: 2.1rem;
+    padding: 0 0.55rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--hero-banner-bg-start);
+    border: 1px solid var(--hero-banner-pill-border);
+    color: var(--hero-banner-text);
     font-family: var(--font-display);
-    font-size: 1.9rem;
+    font-size: 1rem;
     font-weight: 800;
     line-height: 1;
-    color: var(--accent-primary);
-    opacity: 0.85;
+    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
-    min-width: 2.3rem;
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+}
+
+/* Graceful fallback when a curated article has no cover image */
+.article-card--ranked:not(:has(.article-cover-link)) .article-rank-number {
+    position: static;
+    align-self: flex-start;
+    margin: 1rem 0 0 1.15rem;
 }
 
 .article-card--ranked .article-info {
-    padding: 0;
+    padding: 1.05rem 1.15rem 1.15rem;
     min-width: 0;
 }
 
-.article-card--ranked .article-card-title {
-    font-size: 1.04rem;
+.article-card--ranked .article-category-badge {
     margin-bottom: 0.65rem;
 }
 
+.article-card--ranked .article-card-title {
+    font-size: 1.06rem;
+    line-height: 1.32;
+    margin-bottom: 0.55rem;
+}
+
+.article-card--ranked .article-summary {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0 0 1rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 .article-card--ranked .article-card-footer {
-    padding-top: 0.5rem;
+    padding-top: 0.75rem;
+    margin-top: auto;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
 }
 
 /* ==========================================================================
@@ -482,6 +522,69 @@
         padding: 1.85rem 2rem 1.85rem 1.5rem;
     }
 
+    /* Subtle fanned overlap deck (01 on top at left -> 04 underneath at right) */
+    .ranked-cards-grid {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        padding: 1.25rem 0.65rem 1.65rem;
+    }
+
+    .article-card--ranked {
+        flex: 1 1 0;
+        min-width: 0;
+        box-shadow: var(--shadow-md);
+        transform-origin: center bottom;
+        transition:
+            transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 220ms ease;
+    }
+
+    .article-card--ranked + .article-card--ranked {
+        margin-left: -24px;
+    }
+
+    .article-card--ranked:nth-child(1) {
+        z-index: 4;
+        transform: rotate(-1.8deg) translateY(8px);
+    }
+
+    .article-card--ranked:nth-child(2) {
+        z-index: 3;
+        transform: rotate(-0.6deg) translateY(1px);
+    }
+
+    .article-card--ranked:nth-child(3) {
+        z-index: 2;
+        transform: rotate(0.6deg) translateY(1px);
+    }
+
+    .article-card--ranked:nth-child(4) {
+        z-index: 1;
+        transform: rotate(1.8deg) translateY(8px);
+    }
+
+    .article-card--ranked:focus-within {
+        z-index: 20;
+        transform: rotate(0deg) translateY(-14px);
+        border-color: var(--accent-primary);
+        box-shadow: var(--shadow-lg);
+    }
+
+    @media (hover: hover) {
+        .article-card--ranked:hover {
+            z-index: 20;
+            transform: rotate(0deg) translateY(-14px);
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .article-card--ranked:hover + .article-card--ranked {
+            transform: translateX(16px);
+        }
+    }
+
     .horizontal-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.35rem;
@@ -489,7 +592,18 @@
 }
 
 @media (min-width: 1200px) {
-    .ranked-cards-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+    .article-card--ranked + .article-card--ranked {
+        margin-left: -34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .article-card--ranked,
+    .article-card--ranked:nth-child(n),
+    .article-card--ranked:hover,
+    .article-card--ranked:hover + .article-card--ranked,
+    .article-card--ranked:focus-within {
+        transform: none;
+        transition: none;
     }
 }
