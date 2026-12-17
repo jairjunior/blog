@@ -29,6 +29,7 @@ const {
 const { estimateReadingMinutes } = require('../utils/readingTime');
 
 const ARTICLES_PER_PAGE = 9;
+const HOME_RECENT_ARTICLES_LIMIT = 10;
 const MAX_SEARCH_QUERY_LENGTH = 120;
 const MAX_SEARCH_WORD_LENGTH = 20;
 const OVERSIZED_SEARCH_WORD_ERROR =
@@ -345,10 +346,10 @@ function createArticleDiscoveryService({
      * @returns {Promise<object>} Structured Home page view model.
      */
     async function getHomeShowcaseData() {
-        const [latestPool, recommendedArticles, popularTags, dbCategories, ...curatedListings] =
+        const [latestPool, engagementHighlights, popularTags, dbCategories, ...curatedListings] =
             await Promise.all([
-                articleModel.getLatestArticles(7),
-                articleModel.getRecommendedArticles({ limit: 4 }),
+                articleModel.getLatestArticles(HOME_RECENT_ARTICLES_LIMIT),
+                articleModel.getTopEngagedArticles({ limit: 4 }),
                 tagModel.getPopularTags(POPULAR_TAGS_LIMIT),
                 typeof categoryModel.getAllCategories === 'function'
                     ? categoryModel.getAllCategories().catch(() => [])
@@ -376,41 +377,65 @@ function createArticleDiscoveryService({
             )
         );
 
-        let heroArticle = latestPool[0] || null;
-        if (heroArticle) {
-            let heroContent = heroArticle.content || null;
-            if (!heroContent && typeof articleModel.getArticleContentById === 'function') {
-                heroContent = await articleModel
-                    .getArticleContentById(heroArticle.id)
-                    .catch(() => null);
+        const readingMinutesPromiseById = new Map();
+
+        /**
+         * Hydrates `reading_time_minutes` on an article summary using its HTML content,
+         * deduplicating concurrent content fetches per article ID within the same request.
+         *
+         * @param {object|null} article
+         * @returns {Promise<object|null>}
+         */
+        const attachReadingTime = async (article) => {
+            if (!article) return null;
+            if (article.reading_time_minutes) return article;
+
+            let minutesPromise = readingMinutesPromiseById.get(article.id);
+            if (!minutesPromise) {
+                minutesPromise = (async () => {
+                    let articleContent = article.content || null;
+                    if (
+                        !articleContent &&
+                        typeof articleModel.getArticleContentById === 'function'
+                    ) {
+                        articleContent = await articleModel
+                            .getArticleContentById(article.id)
+                            .catch(() => null);
+                    }
+                    return estimateReadingMinutes(articleContent);
+                })();
+                readingMinutesPromiseById.set(article.id, minutesPromise);
             }
-            const readingMinutes = estimateReadingMinutes(heroContent);
-            if (readingMinutes) {
-                heroArticle = { ...heroArticle, reading_time_minutes: readingMinutes };
-            }
-        }
+
+            const readingMinutes = await minutesPromise;
+            return readingMinutes ? { ...article, reading_time_minutes: readingMinutes } : article;
+        };
+
+        const rawHeroArticle = latestPool[0] || null;
         // Prefer the top most-read per category, skipping the Hero when a 2nd article exists
-        const categorySpotlights = spotlightPools
+        const rawCategorySpotlights = spotlightPools
             .map((pool) => {
                 if (!Array.isArray(pool) || pool.length === 0) return null;
-                if (heroArticle && pool.length > 1 && pool[0].id === heroArticle.id) {
+                if (rawHeroArticle && pool.length > 1 && pool[0].id === rawHeroArticle.id) {
                     return pool[1];
                 }
                 return pool[0];
             })
             .filter(Boolean);
+        const rawRecentArticles = latestPool.slice(0, HOME_RECENT_ARTICLES_LIMIT);
 
-        const remainingRecent = latestPool.slice(1, 7);
-        // Fallback when the catalog has only 1 article total
-        const recentArticles =
-            remainingRecent.length > 0 ? remainingRecent : latestPool.slice(0, 6);
+        const [heroArticle, categorySpotlights, recentArticles] = await Promise.all([
+            attachReadingTime(rawHeroArticle),
+            Promise.all(rawCategorySpotlights.map((spotlight) => attachReadingTime(spotlight))),
+            Promise.all(rawRecentArticles.map((recent) => attachReadingTime(recent)))
+        ]);
 
         return {
             heroArticle,
             categorySpotlights,
             curatedArticles,
             recentArticles,
-            recommendedArticles,
+            engagementHighlights,
             popularTags
         };
     }
@@ -438,7 +463,7 @@ function createArticleDiscoveryService({
                 rawQuery
             }),
             showHighlights
-                ? articleModel.getRecommendedArticles({ categorySlug: category.slug, limit: 1 })
+                ? articleModel.getTopEngagedArticles({ categorySlug: category.slug, limit: 1 })
                 : Promise.resolve([]),
             showHighlights
                 ? articleModel.getPopularArticles({ categorySlug: category.slug, limit: 4 })

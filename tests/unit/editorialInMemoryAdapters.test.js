@@ -94,9 +94,9 @@ describe('Editorial Dual-Adapter Behavioral Suite (In-Memory Store)', () => {
         assert.equal(added.action, 'added');
         assert.equal(added.counts.rocket, 1);
 
-        // Recommended ranking excludes dislikes -> article 2 (1 positive) outranks article 1 (1 dislike)
+        // Engagement ranking excludes dislikes -> article 2 (1 positive) outranks article 1 (1 dislike)
         const home = await discovery.getHomeShowcaseData();
-        assert.equal(home.recommendedArticles[0].slug, 'csp-estrita');
+        assert.equal(home.engagementHighlights[0].slug, 'csp-estrita');
 
         // Bookmark toggle persists and reads back via SSR state
         await engagement.setArticleSavedState({

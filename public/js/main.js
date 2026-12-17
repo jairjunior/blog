@@ -12,6 +12,7 @@ import { initProfileDropdown } from './header/profile-dropdown.js';
 import { initAccountDrawer } from './header/account-drawer.js';
 import { initAuthButtonsTooltip, highlightActiveCategory } from './header/nav-utils.js';
 import { initHorizontalRails } from './ui/horizontal-rail.js';
+import { initEditorialAccordions } from './ui/editorial-accordion.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const DESKTOP_BREAKPOINT = 1032;
@@ -52,4 +53,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initAuthButtonsTooltip(expandedAuthBtnMediaQuery);
     highlightActiveCategory();
     initHorizontalRails();
+    initEditorialAccordions();
 });

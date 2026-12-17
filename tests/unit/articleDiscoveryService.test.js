@@ -158,8 +158,8 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
     });
 
     describe('getHomeShowcaseData()', () => {
-        it('partitions hero (1), 4-category most-read spotlights (skipping hero duplicate), and recent cards (6)', async () => {
-            const fakeArticles = Array.from({ length: 7 }, (_, idx) => ({
+        it('partitions hero (1), all-category spotlights (skipping hero duplicate), curated picks (4), recent list (10), and engagement highlights (4)', async () => {
+            const fakeArticles = Array.from({ length: 10 }, (_, idx) => ({
                 id: idx + 1,
                 title: `Artigo ${idx + 1}`,
                 slug: `artigo-${idx + 1}`,
@@ -186,7 +186,7 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
                     }
                 ];
             });
-            mock.method(articleModel, 'getRecommendedArticles', async () =>
+            mock.method(articleModel, 'getTopEngagedArticles', async () =>
                 fakeArticles.slice(2, 6)
             );
             mock.method(articleModel, 'listFilteredArticles', async ({ categorySlug } = {}) => ({
@@ -220,7 +220,18 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
             );
             assert.deepEqual(
                 data.recentArticles.map((a) => a.slug),
-                ['artigo-2', 'artigo-3', 'artigo-4', 'artigo-5', 'artigo-6', 'artigo-7']
+                [
+                    'artigo-1',
+                    'artigo-2',
+                    'artigo-3',
+                    'artigo-4',
+                    'artigo-5',
+                    'artigo-6',
+                    'artigo-7',
+                    'artigo-8',
+                    'artigo-9',
+                    'artigo-10'
+                ]
             );
             assert.deepEqual(
                 data.curatedArticles.map((a) => a.slug),
@@ -231,7 +242,7 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
                     'curated-devsecops-e-observabilidade'
                 ]
             );
-            assert.equal(data.recommendedArticles.length, 4);
+            assert.equal(data.engagementHighlights.length, 4);
         });
     });
 
@@ -347,7 +358,7 @@ describe('articleDiscoveryService.js — Phase 4.5 Discovery & SEO Contracts', (
                         ],
                         total: 2
                     }),
-                    getRecommendedArticles: async () => [{ id: 1, slug: 'a1' }],
+                    getTopEngagedArticles: async () => [{ id: 1, slug: 'a1' }],
                     getPopularArticles: async () => [
                         { id: 1, slug: 'a1' },
                         { id: 2, slug: 'a2' }

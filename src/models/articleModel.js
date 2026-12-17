@@ -128,13 +128,13 @@ function createArticleModel(db = databasePool) {
     }
 
     /**
-     * Retrieves recommended published articles ranked by positive reader engagement
+     * Retrieves top-engaged published articles ranked by positive reader engagement
      * (non-dislike reactions + weighted comments), falling back to views and recency.
      *
      * @param {{ categorySlug?: string | null, limit?: number }} [options]
-     * @returns {Promise<object[]>} Recommended article summaries.
+     * @returns {Promise<object[]>} Top-engaged article summaries.
      */
-    async function getRecommendedArticles({ categorySlug = null, limit = 4 } = {}) {
+    async function getTopEngagedArticles({ categorySlug = null, limit = 4 } = {}) {
         const safeLimit = clampLimit(limit, 4);
         const params = [NEGATIVE_REACTION_TYPE];
         let categoryClause = '';
@@ -378,7 +378,7 @@ function createArticleModel(db = databasePool) {
         getLatestArticles,
         getArticlesByCategory,
         getPopularArticles,
-        getRecommendedArticles,
+        getTopEngagedArticles,
         getPublishedAuthors,
         listFilteredArticles,
         incrementArticleViews,

@@ -56,7 +56,7 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         await databasePool.end();
     });
 
-    it('renders GET / with hero, compact, ranked, full, and horizontal card variants plus author/engagement badges', async () => {
+    it('renders GET / with hero, compact, ranked, recent accordion rows, and horizontal card variants plus author/engagement badges', async () => {
         const sample = buildSampleArticle();
         mock.method(tagModel, 'getPopularTags', async () => [
             { id: 1, name: 'REST', slug: 'rest', article_count: 4 }
@@ -69,7 +69,7 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
             buildSampleArticle({ id: 14, title: 'SOLID na Prática', slug: 'solid-na-pratica' })
         ]);
         mock.method(articleModel, 'getPopularArticles', async () => [sample]);
-        mock.method(articleModel, 'getRecommendedArticles', async () => [sample]);
+        mock.method(articleModel, 'getTopEngagedArticles', async () => [sample]);
         mock.method(articleModel, 'listFilteredArticles', async () => ({
             items: [sample],
             total: 1
@@ -83,7 +83,14 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         assert.match(res.text, /article-card--hero/);
         assert.match(res.text, /article-card--compact/);
         assert.match(res.text, /article-card--ranked/);
-        assert.match(res.text, /article-card--full/);
+        assert.match(res.text, /home-engagement-section/);
+        assert.match(res.text, /recent-articles-columns/);
+        assert.match(res.text, /\/date/);
+        assert.match(res.text, /\/title/);
+        assert.match(res.text, /\/actions/);
+        assert.match(res.text, /recent-articles-list/);
+        assert.match(res.text, /data-editorial-accordion/);
+        assert.match(res.text, /recent-article-row/);
         assert.match(res.text, /article-card--horizontal/);
         assert.match(res.text, /Por <strong>Jair Junior<\/strong>/);
         assert.match(res.text, /14 reações/);
@@ -155,7 +162,7 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
             items: [first, second],
             total: 2
         }));
-        mock.method(articleModel, 'getRecommendedArticles', async () => [first]);
+        mock.method(articleModel, 'getTopEngagedArticles', async () => [first]);
         mock.method(articleModel, 'getPopularArticles', async () => [first, second]);
 
         const res = await request(app).get('/artigos/engenharia-de-software');

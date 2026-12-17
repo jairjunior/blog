@@ -3,8 +3,8 @@
   Editorial landing page with 4 distinct card formats to avoid repetition:
   1. Hero spotlight (`hero` card) + 4 latest items (`compact` cards)
   2. Editorial curation fan (`ranked` cards 01–04)
-  3. Recent articles grid (`full` cards) + link to `/artigos`
-  4. Recommended articles (`horizontal` cards) + popular tags exploration strip
+  3. Recent articles editorial accordion list (`recent-article-row`) + link to `/artigos`
+  4. Community engagement highlights (`horizontal` cards) + popular tags exploration strip
   ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -75,7 +75,9 @@
                                             article,
                                             variant: 'compact',
                                             showCategory: true,
-                                            showSummary: true
+                                            showSummary: true,
+                                            showDate: false,
+                                            showReadingTime: true
                                         }) %>
                                     <% }) %>
                                 </div>
@@ -120,8 +122,8 @@
             </section>
         <% } %>
 
-        <%# 3. Recent Articles Full Cards Grid %>
-        <section class="showcase-section articles-section" aria-labelledby="homeRecentHeading">
+        <%# 3. Recent Articles Editorial Accordion List %>
+        <section class="showcase-section home-recent-section" aria-labelledby="homeRecentHeading">
             <div class="showcase-section-header">
                 <div>
                     <span class="showcase-eyebrow">Atualizações recentes</span>
@@ -130,34 +132,40 @@
                 <a href="/artigos" class="showcase-section-link">Ver todos os artigos &rarr;</a>
             </div>
 
-            <div class="articles-grid">
-                <% if (typeof recentArticles !== 'undefined' && Array.isArray(recentArticles) && recentArticles.length > 0) { %>
-                    <% recentArticles.forEach((article) => { %>
-                        <%- include('partials/article-card', {
+            <% if (typeof recentArticles !== 'undefined' && Array.isArray(recentArticles) && recentArticles.length > 0) { %>
+                <div class="recent-articles-columns" aria-hidden="true">
+                    <span class="recent-col-label recent-col-label--mobile-meta">/date &middot; /title</span>
+                    <span class="recent-col-label recent-col-label--date">/date</span>
+                    <span class="recent-col-label recent-col-label--title">/title</span>
+                    <span class="recent-col-label recent-col-label--actions">/actions</span>
+                </div>
+
+                <ul class="recent-articles-list" data-editorial-accordion>
+                    <% recentArticles.forEach((article, idx) => { %>
+                        <%- include('partials/recent-article-row', {
                             article,
-                            variant: 'full',
-                            showCategory: true
+                            rowIndex: idx + 1
                         }) %>
                     <% }) %>
-                <% } else { %>
-                    <p class="no-articles">Nenhum artigo encontrado no momento.</p>
-                <% } %>
-            </div>
+                </ul>
+            <% } else { %>
+                <p class="no-articles">Nenhum artigo encontrado no momento.</p>
+            <% } %>
         </section>
 
         <%# 4. Community Engagement Highlights (Horizontal Cards) + Popular Tags %>
-        <% if (typeof recommendedArticles !== 'undefined' && Array.isArray(recommendedArticles) && recommendedArticles.length > 0) { %>
-            <section class="showcase-section home-recommended-section" aria-labelledby="homeRecommendedHeading">
+        <% if (typeof engagementHighlights !== 'undefined' && Array.isArray(engagementHighlights) && engagementHighlights.length > 0) { %>
+            <section class="showcase-section home-engagement-section" aria-labelledby="homeEngagementHeading">
                 <div class="showcase-section-header">
                     <div>
                         <span class="showcase-eyebrow">Preferidos da comunidade</span>
-                        <h2 id="homeRecommendedHeading">Destaques por engajamento</h2>
+                        <h2 id="homeEngagementHeading">Destaques por engajamento</h2>
                     </div>
                     <a href="/artigos?ordenar=mais-reagidos" class="showcase-section-link">Mais reagidos &rarr;</a>
                 </div>
 
                 <div class="horizontal-cards-grid">
-                    <% recommendedArticles.forEach((article) => { %>
+                    <% engagementHighlights.forEach((article) => { %>
                         <%- include('partials/article-card', {
                             article,
                             variant: 'horizontal',

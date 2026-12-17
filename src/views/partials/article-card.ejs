@@ -23,12 +23,21 @@
     const prioritizeImage = (typeof isLcp !== 'undefined' && isLcp) || cardVariant === 'hero';
     const articleHref = `/artigos/${article.category_slug}/${article.slug}`;
     const formattedDate = article.published_at
-        ? new Date(article.published_at).toLocaleDateString('pt-BR', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric'
-        })
+        ? new Date(article.published_at).toLocaleDateString(
+              'pt-BR',
+              cardVariant === 'hero'
+                  ? { day: '2-digit', month: 'long', year: 'numeric' }
+                  : { day: '2-digit', month: '2-digit', year: 'numeric' }
+          )
         : '';
+    const shouldShowDate =
+        typeof showDate !== 'undefined'
+            ? Boolean(showDate)
+            : cardVariant !== 'hero' && cardVariant !== 'ranked';
+    const shouldShowReadingTime =
+        typeof showReadingTime !== 'undefined'
+            ? Boolean(showReadingTime)
+            : cardVariant === 'hero';
     const reactionCount = Number(article.reaction_count || 0);
     const commentCount = Number(article.comment_count || 0);
     const safeAuthorName = article.author_name || 'Equipe outOfBounds';
@@ -105,13 +114,14 @@
         <div class="article-card-footer">
             <div class="article-meta-line">
                 <span class="article-author">Por <strong><%= safeAuthorName %></strong></span>
-                <% if (cardVariant === 'hero' && article.reading_time_minutes) { %>
-                    <span class="hero-reading-time-badge" title="Tempo estimado de leitura">
+                <% if (cardVariant === 'hero' && shouldShowReadingTime && article.reading_time_minutes) { %>
+                    <span class="article-meta-dot" aria-hidden="true">&bull;</span>
+                    <span class="reading-time-meta" title="Tempo estimado de leitura">
                         <%- include('icon', { name: 'clock', size: 13 }) %>
                         <span><%= article.reading_time_minutes %> min de leitura</span>
                     </span>
                 <% } %>
-                <% if (formattedDate && cardVariant !== 'hero') { %>
+                <% if (formattedDate && shouldShowDate) { %>
                     <span class="article-meta-dot" aria-hidden="true">&bull;</span>
                     <time class="article-date" datetime="<%= new Date(article.published_at).toISOString() %>"><%= formattedDate %></time>
                 <% } %>
@@ -126,6 +136,11 @@
                 >
                     <%- include('icon', { name: 'arrow-up-right', className: 'hero-arrow-icon', size: 20, strokeWidth: '2.2' }) %>
                 </a>
+            <% } else if (cardVariant !== 'hero' && shouldShowReadingTime && article.reading_time_minutes) { %>
+                <span class="reading-time-meta" title="Tempo estimado de leitura">
+                    <%- include('icon', { name: 'clock', size: 13 }) %>
+                    <span><%= article.reading_time_minutes %> min</span>
+                </span>
             <% } else if (showBadges) { %>
                 <div class="article-stats-badges" aria-label="Engajamento do artigo">
                     <span
