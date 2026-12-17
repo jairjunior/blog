@@ -1,7 +1,7 @@
 <%# ==========================================================================
   VIEW: Home Page Showcase (/)
   Editorial landing page with 4 distinct card formats to avoid repetition:
-  1. Hero spotlight (`hero` card) + 4 latest items (`compact` cards)
+  1. Hero spotlight (`hero` card) + dynamic all-category horizontal rail (`compact` cards)
   2. Editorial curation fan (`ranked` cards 01–04)
   3. Recent articles editorial accordion list (`recent-article-row`) + link to `/artigos`
   4. Community engagement highlights (`horizontal` cards) + popular tags exploration strip
@@ -22,7 +22,8 @@
             '/css/search-modal.css',
             '/css/account-drawer.css',
             '/css/article-cards.css',
-            '/css/showcase.css'
+            '/css/showcase.css',
+            '/css/home-showcase.css'
         ]
     }) %>
 </head>
@@ -35,7 +36,7 @@
     <main id="main-content" class="container main-content home-showcase">
         <h1 class="sr-only">outOfBounds — Engenharia de Software, Cibersegurança, Infra &amp; Cloud, Inteligência Artificial e DevSecOps</h1>
 
-        <%# 1. Hero Feature + 4-Category Most-Read Spotlight Strip %>
+        <%# 1. Hero Feature + Dynamic All-Category Most-Read Horizontal Rail %>
         <% if (typeof heroArticle !== 'undefined' && heroArticle) { %>
             <section class="showcase-section home-hero-section" aria-label="Destaque principal">
                 <div class="home-hero-stack">
@@ -105,7 +106,7 @@
                 <div class="showcase-section-header">
                     <div>
                         <span class="showcase-eyebrow">Curadoria editorial</span>
-                        <h2 id="homeCuratedHeading">Artigos Recomendados</h2>
+                        <h2 id="homeCuratedHeading">Artigos recomendados</h2>
                     </div>
                 </div>
 

@@ -275,7 +275,7 @@
 }
 
 [data-theme='dark'] .article-body .article-figure img[src$='.svg'] {
-    background-color: var(--hero-banner-text);
+    background-color: var(--surface-diagram-canvas);
     padding: 1rem;
 }
 

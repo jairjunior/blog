@@ -78,7 +78,7 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         const res = await request(app).get('/');
 
         assert.equal(res.status, 200);
-        assert.match(res.text, /Artigos Recomendados/);
+        assert.match(res.text, /Artigos recomendados/);
         assert.match(res.text, /Destaques por engajamento/);
         assert.match(res.text, /article-card--hero/);
         assert.match(res.text, /article-card--compact/);

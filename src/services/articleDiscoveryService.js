@@ -377,40 +377,6 @@ function createArticleDiscoveryService({
             )
         );
 
-        const readingMinutesPromiseById = new Map();
-
-        /**
-         * Hydrates `reading_time_minutes` on an article summary using its HTML content,
-         * deduplicating concurrent content fetches per article ID within the same request.
-         *
-         * @param {object|null} article
-         * @returns {Promise<object|null>}
-         */
-        const attachReadingTime = async (article) => {
-            if (!article) return null;
-            if (article.reading_time_minutes) return article;
-
-            let minutesPromise = readingMinutesPromiseById.get(article.id);
-            if (!minutesPromise) {
-                minutesPromise = (async () => {
-                    let articleContent = article.content || null;
-                    if (
-                        !articleContent &&
-                        typeof articleModel.getArticleContentById === 'function'
-                    ) {
-                        articleContent = await articleModel
-                            .getArticleContentById(article.id)
-                            .catch(() => null);
-                    }
-                    return estimateReadingMinutes(articleContent);
-                })();
-                readingMinutesPromiseById.set(article.id, minutesPromise);
-            }
-
-            const readingMinutes = await minutesPromise;
-            return readingMinutes ? { ...article, reading_time_minutes: readingMinutes } : article;
-        };
-
         const rawHeroArticle = latestPool[0] || null;
         // Prefer the top most-read per category, skipping the Hero when a 2nd article exists
         const rawCategorySpotlights = spotlightPools
@@ -424,11 +390,35 @@ function createArticleDiscoveryService({
             .filter(Boolean);
         const rawRecentArticles = latestPool.slice(0, HOME_RECENT_ARTICLES_LIMIT);
 
-        const [heroArticle, categorySpotlights, recentArticles] = await Promise.all([
-            attachReadingTime(rawHeroArticle),
-            Promise.all(rawCategorySpotlights.map((spotlight) => attachReadingTime(spotlight))),
-            Promise.all(rawRecentArticles.map((recent) => attachReadingTime(recent)))
-        ]);
+        // Batch-hydrate reading-time metrics in a single query across all unique Home articles
+        const articlesNeedingContent = [
+            rawHeroArticle,
+            ...rawCategorySpotlights,
+            ...rawRecentArticles
+        ].filter((art) => art && !art.reading_time_minutes && !art.content);
+
+        const missingIds = Array.from(new Set(articlesNeedingContent.map((art) => art.id)));
+        const contentsById =
+            missingIds.length > 0 && typeof articleModel.getArticleContentsByIds === 'function'
+                ? await articleModel.getArticleContentsByIds(missingIds).catch(() => new Map())
+                : new Map();
+
+        /**
+         * Synchronously attaches `reading_time_minutes` from inline or batch-fetched HTML.
+         *
+         * @param {object|null} article
+         * @returns {object|null}
+         */
+        const withReadingTime = (article) => {
+            if (!article || article.reading_time_minutes) return article;
+            const htmlContent = article.content || contentsById.get(article.id) || null;
+            const readingMinutes = estimateReadingMinutes(htmlContent);
+            return readingMinutes ? { ...article, reading_time_minutes: readingMinutes } : article;
+        };
+
+        const heroArticle = withReadingTime(rawHeroArticle);
+        const categorySpotlights = rawCategorySpotlights.map(withReadingTime);
+        const recentArticles = rawRecentArticles.map(withReadingTime);
 
         return {
             heroArticle,

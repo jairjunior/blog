@@ -206,7 +206,6 @@
     color: var(--hero-banner-text);
 }
 
-.article-card--hero .article-card-title a:hover,
 .article-card--hero .article-card-title a:focus-visible {
     color: var(--hero-banner-text-muted);
     text-decoration: none;
@@ -272,22 +271,20 @@
     color: var(--hero-banner-text);
     text-decoration: none;
     transition:
-        background-color 180ms ease,
-        border-color 180ms ease;
+        background-color 150ms ease-out,
+        border-color 150ms ease-out;
 }
 
 .hero-arrow-icon {
     display: block;
-    transition: transform 200ms ease-out;
+    transition: transform 150ms ease-out;
 }
 
-.hero-arrow-link:hover,
 .hero-arrow-link:focus-visible {
-    background-color: var(--hero-banner-pill-border);
+    background-color: var(--hero-banner-pill-bg-hover);
     border-color: var(--hero-banner-text);
 }
 
-.hero-arrow-link:hover .hero-arrow-icon,
 .hero-arrow-link:focus-visible .hero-arrow-icon {
     transform: translate(2px, -2px);
 }
@@ -333,12 +330,6 @@
     line-height: 1.58;
     color: var(--text-secondary);
     margin: 0.55rem 0 1rem;
-}
-
-.home-category-spotlights .article-card--compact:hover {
-    transform: none;
-    background-color: var(--surface-elevated);
-    border-color: var(--border-default);
 }
 
 .article-card--compact .article-info {
@@ -487,9 +478,29 @@
         color: var(--accent-primary);
     }
 
+    .article-card--hero .article-card-title a:hover {
+        color: var(--hero-banner-text-muted);
+        text-decoration: none;
+    }
+
+    .hero-arrow-link:hover {
+        background-color: var(--hero-banner-pill-bg-hover);
+        border-color: var(--hero-banner-text);
+    }
+
+    .hero-arrow-link:hover .hero-arrow-icon {
+        transform: translate(2px, -2px);
+    }
+
     .article-card--compact:hover {
         transform: translateY(-2px);
         background-color: var(--surface-elevated);
+    }
+
+    .home-category-spotlights .article-card--compact:hover {
+        transform: none;
+        background-color: var(--surface-elevated);
+        border-color: var(--border-default);
     }
 }
 
@@ -545,7 +556,7 @@
         transition:
             transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
             box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 220ms ease;
+            border-color 150ms ease-out;
     }
 
     .article-card--ranked + .article-card--ranked {

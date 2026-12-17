@@ -46,8 +46,12 @@ function setAccordionItemState(item, isOpen) {
  * @param {HTMLElement} container - Accordion list container.
  */
 function setupEditorialAccordion(container) {
+    if (container.dataset.accordionBound === 'true') return;
+
     const items = Array.from(container.querySelectorAll('[data-accordion-item]'));
     if (items.length === 0) return;
+
+    container.dataset.accordionBound = 'true';
 
     /**
      * Collapses every item inside this accordion except an optional excluded item.

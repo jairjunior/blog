@@ -355,23 +355,40 @@ function createArticleModel(db = databasePool) {
     }
 
     /**
-     * Fetches only the `content` column of a single published article by ID
-     * (used to compute reading-time metrics for the Home Hero without loading
-     * `LONGTEXT` bodies for entire catalog listings).
+     * Batch-fetches `id` and `content` for a list of published article IDs in a
+     * single parameterized query (prevents N+1 lookups when hydrating reading-time
+     * metrics across Home showcase sections).
      *
-     * @param {number} articleId - Published article ID.
-     * @returns {Promise<string | null>} Raw HTML content or `null` if not found.
+     * @param {number[]} articleIds - Candidate published article IDs.
+     * @returns {Promise<Map<number, string>>} Map of article ID to raw HTML content.
      */
-    async function getArticleContentById(articleId) {
+    async function getArticleContentsByIds(articleIds) {
+        if (!Array.isArray(articleIds) || articleIds.length === 0) {
+            return new Map();
+        }
+        const uniqueIds = Array.from(
+            new Set(
+                articleIds.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0)
+            )
+        );
+        if (uniqueIds.length === 0) {
+            return new Map();
+        }
+        const placeholders = uniqueIds.map(() => '?').join(', ');
         const query = `
-    SELECT content
+    SELECT id, content
     FROM articles
-    WHERE id = ?
+    WHERE id IN (${placeholders})
       AND status = 'published'
-    LIMIT 1
   `;
-        const [rows] = await db.query(query, [articleId]);
-        return rows[0] ? rows[0].content : null;
+        const [rows] = await db.query(query, uniqueIds);
+        const contentsById = new Map();
+        for (const row of rows) {
+            if (row && typeof row.content === 'string') {
+                contentsById.set(Number(row.id), row.content);
+            }
+        }
+        return contentsById;
     }
 
     return {
@@ -384,7 +401,7 @@ function createArticleModel(db = databasePool) {
         incrementArticleViews,
         getArticleBySlugs,
         getArticleIdBySlugs,
-        getArticleContentById
+        getArticleContentsByIds
     };
 }
 

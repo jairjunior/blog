@@ -53,6 +53,8 @@ describe('client editorial accordion (public/js/ui/editorial-accordion.js)', () 
         cleanupDom = cleanup;
 
         const { initEditorialAccordions } = await import(MODULE_URL);
+        // Calling twice verifies idempotency (no duplicate click listeners)
+        initEditorialAccordions(dom.window.document);
         initEditorialAccordions(dom.window.document);
 
         const [item1, item2] = dom.window.document.querySelectorAll('[data-accordion-item]');
