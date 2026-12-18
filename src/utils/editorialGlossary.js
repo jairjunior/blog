@@ -22,14 +22,12 @@ const HTML_ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')
 const INLINE_FORMATTING_TAG_RE = /<\/?(?:em|strong|code)>/gi;
 
 /**
- * Editorial length ceilings for glossary tooltip copy (protecting mobile
- * `375px` readability). Measured on visible text after stripping allowed
- * inline formatting tags (`<em>`, `<strong>`, `<code>`).
+ * Editorial length ceiling for glossary tooltip copy (protecting mobile
+ * `375px` readability). Measured on visible characters (including spaces)
+ * after stripping allowed inline formatting tags (`<em>`, `<strong>`, `<code>`).
  */
 const GLOSSARY_TEXT_LIMITS = Object.freeze({
-    maxWords: 60,
-    maxCharsWithSpaces: 370,
-    maxCharsWithoutSpaces: 310
+    maxChars: 330
 });
 
 let cachedGlossary = null;
@@ -292,49 +290,32 @@ function hydrateEditorialTipArticlesHtml(html, articlesBySlug = new Map(), optio
 }
 
 /**
- * Measures visible words and character counts of a glossary definition after
- * stripping allowed inline HTML tags (`<em>`, `<strong>`, `<code>`).
+ * Measures visible character count (including spaces) of a glossary definition
+ * after stripping allowed inline HTML tags (`<em>`, `<strong>`, `<code>`).
  *
  * @param {string} rawText - Glossary `acronym` or `concept` string.
- * @returns {{ words: number, charsWithSpaces: number, charsWithoutSpaces: number }}
+ * @returns {{ chars: number }}
  */
 function measureGlossaryText(rawText) {
     if (typeof rawText !== 'string') {
-        return { words: 0, charsWithSpaces: 0, charsWithoutSpaces: 0 };
+        return { chars: 0 };
     }
     const visible = rawText.replace(INLINE_FORMATTING_TAG_RE, '').replace(/\s+/g, ' ').trim();
-    if (!visible) {
-        return { words: 0, charsWithSpaces: 0, charsWithoutSpaces: 0 };
-    }
-    return {
-        words: visible.split(' ').length,
-        charsWithSpaces: visible.length,
-        charsWithoutSpaces: visible.replace(/\s+/g, '').length
-    };
+    return { chars: visible.length };
 }
 
 /**
- * Validates a glossary entry text against `GLOSSARY_TEXT_LIMITS`.
+ * Validates a glossary entry text against `GLOSSARY_TEXT_LIMITS.maxChars`.
  *
  * @param {string} rawText - Glossary `acronym` or `concept` string.
- * @returns {{ valid: boolean, metrics: { words: number, charsWithSpaces: number, charsWithoutSpaces: number }, violations: string[] }}
+ * @returns {{ valid: boolean, metrics: { chars: number }, violations: string[] }}
  */
 function validateGlossaryEntryText(rawText) {
     const metrics = measureGlossaryText(rawText);
     const violations = [];
 
-    if (metrics.words > GLOSSARY_TEXT_LIMITS.maxWords) {
-        violations.push(`words ${metrics.words}/${GLOSSARY_TEXT_LIMITS.maxWords}`);
-    }
-    if (metrics.charsWithSpaces > GLOSSARY_TEXT_LIMITS.maxCharsWithSpaces) {
-        violations.push(
-            `charsWithSpaces ${metrics.charsWithSpaces}/${GLOSSARY_TEXT_LIMITS.maxCharsWithSpaces}`
-        );
-    }
-    if (metrics.charsWithoutSpaces > GLOSSARY_TEXT_LIMITS.maxCharsWithoutSpaces) {
-        violations.push(
-            `charsWithoutSpaces ${metrics.charsWithoutSpaces}/${GLOSSARY_TEXT_LIMITS.maxCharsWithoutSpaces}`
-        );
+    if (metrics.chars > GLOSSARY_TEXT_LIMITS.maxChars) {
+        violations.push(`chars ${metrics.chars}/${GLOSSARY_TEXT_LIMITS.maxChars}`);
     }
 
     return { valid: violations.length === 0, metrics, violations };

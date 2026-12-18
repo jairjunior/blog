@@ -1,6 +1,6 @@
 {
     "access-violation": {
-        "concept": "O <em>Access Violation</em> (Violação de Acesso) é uma exceção de tempo de execução disparada pela Unidade de Gerenciamento de Memória (MMU) em arquiteturas como o Windows quando um processo tenta ler, escrever ou executar código em um endereço de memória virtual inválido ou protegido, resultando na interrupção abrupta da execução para preservar a integridade do sistema."
+        "concept": "<em>Access Violation</em> (Violação de Acesso) é o erro crítico disparado no Windows quando o <em>hardware</em> de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em um endereço não alocado ou protegido, causando encerramento imediato da aplicação para preservar o sistema."
     },
     "api": {
         "acronym": "<em>Application Programming Interface</em> (Interface de Programação de Aplicações).",
@@ -11,15 +11,15 @@
     },
     "jvm": {
         "acronym": "<em>Java Virtual Machine</em> (Máquina Virtual Java).",
-        "concept": "A JVM (<em>Java Virtual Machine</em>, ou Máquina Virtual Java) é uma máquina computacional abstrata que fornece um ambiente de execução independente de plataforma. Ela interpreta ou compila dinamicamente código intermediário (<em>bytecode</em>) para instruções nativas do sistema, gerenciando o ciclo de vida das <em>threads</em> e a alocação automática de memória via <em>Garbage Collector</em>."
+        "concept": "A JVM (<em>Java Virtual Machine</em>, ou Máquina Virtual Java) é uma máquina abstrata que fornece um ambiente de execução independente de plataforma. Ela interpreta ou compila dinamicamente código intermediário (<em>bytecode</em>) para instruções nativas do sistema, gerenciando o ciclo de vida das <em>threads</em> e a alocação automática de memória."
     },
     "memoria-ram": {
         "aliases": ["ram"],
         "acronym": "<em>Random Access Memory</em> (Memória de Acesso Aleatório).",
-        "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena as instruções executáveis e os dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para mitigar o gargalo de acesso ao armazenamento secundário."
+        "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena instruções executáveis e dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para aumentar a performance."
     },
     "segfault": {
-        "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é um erro crítico detectado pelo <em>hardware</em> de gerenciamento de memória e sinalizado pelo sistema operacional (via sinal SIGSEGV em sistemas Unix-like). Ocorre quando um processo tenta acessar um endereço não alocado ou violar permissões de leitura, escrita ou execução, provocando o encerramento imediato da aplicação."
+        "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é o erro crítico disparado em sistemas Unix-like (via SIGSEGV) quando o <em>hardware</em> de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em endereço não alocado ou protegido, causando encerramento imediato da aplicação."
     },
     "thread": {
         "concept": "<em>Thread</em> (ou linha de execução) é a menor unidade de execução gerenciada pelo escalonador de um sistema operacional dentro de um processo. Cada <em>thread</em> possui sua própria <strong>Stack</strong>, mas compartilha o mesmo <strong>Heap</strong> com as demais <em>threads</em> do processo."

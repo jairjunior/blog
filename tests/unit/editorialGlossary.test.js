@@ -160,24 +160,15 @@ describe('editorialGlossary.js — Centralized Editorial Glossary & SSR Hydratio
         assert.deepEqual(missing, ['nao-publicado', '../bad']);
     });
 
-    it('enforces glossary length limits on visible text (ignoring inline HTML tags)', () => {
+    it('enforces glossary maxChars limit on visible text (ignoring inline HTML tags)', () => {
         const taggedShort = '<strong>Stack</strong> e <em>Heap</em> em <code>RAM</code>.';
         const shortCheck = validateGlossaryEntryText(taggedShort);
         assert.equal(shortCheck.valid, true);
-        assert.equal(shortCheck.metrics.words, 5);
-        assert.equal(shortCheck.metrics.charsWithSpaces, 'Stack e Heap em RAM.'.length);
+        assert.equal(shortCheck.metrics.chars, 'Stack e Heap em RAM.'.length);
 
-        const tooManyWords = Array.from(
-            { length: GLOSSARY_TEXT_LIMITS.maxWords + 1 },
-            () => 'a'
-        ).join(' ');
-        const wordFail = validateGlossaryEntryText(tooManyWords);
-        assert.equal(wordFail.valid, false);
-        assert.match(wordFail.violations[0], /words 61\/60/);
-
-        const tooManyChars = 'a'.repeat(GLOSSARY_TEXT_LIMITS.maxCharsWithoutSpaces + 1);
-        const charFail = validateGlossaryEntryText(tooManyChars);
+        const tooLong = 'a'.repeat(GLOSSARY_TEXT_LIMITS.maxChars + 1);
+        const charFail = validateGlossaryEntryText(tooLong);
         assert.equal(charFail.valid, false);
-        assert.match(charFail.violations.join(', '), /charsWithoutSpaces 311\/310/);
+        assert.match(charFail.violations[0], /chars 331\/330/);
     });
 });
