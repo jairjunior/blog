@@ -6,6 +6,9 @@
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
+    "dev:editorial": "NODE_ENV=development EDITORIAL_PREVIEW=true nodemon --ignore drafts/ app.js",
+    "article:pull": "node scripts/editorial-draft.js pull",
+    "article:push": "node scripts/editorial-draft.js push",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

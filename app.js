@@ -17,7 +17,9 @@
 
 const env = require('./src/config/env');
 const { buildArticleCoverPath } = require('./src/utils/editorialUrls');
+const { DRAFTS_DIR, resolveDraftFilePath } = require('./src/utils/editorialDrafts');
 
+const fs = require('node:fs');
 const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
@@ -97,6 +99,50 @@ function createApp() {
     });
     app.get('/favicon.ico', (_req, res) => res.status(204).end());
     app.get('/health', (_req, res) => res.status(200).json({ status: 'ok' }));
+
+    // Dev-only SSE live-reload endpoint for `npm run dev:editorial` (strictly disabled outside development)
+    if (env.editorialPreview) {
+        app.get('/dev/editorial-reload', (req, res) => {
+            const resolved = resolveDraftFilePath(req.query.slug);
+            if (!resolved) {
+                return res.status(400).end();
+            }
+
+            const targetFilename = path.basename(resolved.filePath);
+            fs.mkdirSync(DRAFTS_DIR, { recursive: true });
+
+            res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, no-transform');
+            res.setHeader('Connection', 'keep-alive');
+            res.flushHeaders();
+            res.write(': connected\n\n');
+
+            let debounceTimer = null;
+            let watcher = null;
+            try {
+                watcher = fs.watch(DRAFTS_DIR, (_eventType, filename) => {
+                    if (filename && filename !== targetFilename) return;
+                    if (debounceTimer) clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        res.write(`event: reload\ndata: ${Date.now()}\n\n`);
+                    }, 120);
+                });
+            } catch {
+                // Fail silently in dev if OS watcher limit is reached; manual F5 still works
+            }
+
+            const keepAliveTimer = setInterval(() => {
+                res.write(': keepalive\n\n');
+            }, 25_000);
+
+            req.on('close', () => {
+                clearInterval(keepAliveTimer);
+                if (debounceTimer) clearTimeout(debounceTimer);
+                if (watcher) watcher.close();
+            });
+            return undefined;
+        });
+    }
 
     app.use(
         express.static(path.join(__dirname, 'public'), {

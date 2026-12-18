@@ -74,6 +74,12 @@
                 data-auth-state="<%= authState %>"
                 data-login-url="<%= loginRedirectHref %>"
             >
+                <% if (typeof editorialPreview !== 'undefined' && editorialPreview && editorialPreview.active) { %>
+                    <div class="editorial-preview-banner" role="status">
+                        <span class="editorial-preview-badge">DEV EDITORIAL</span>
+                        <span>Preview local ativo — lendo <code><%= editorialPreview.relativePath %></code> (auto-reload ligado)</span>
+                    </div>
+                <% } %>
                 <% if (article.cover_image) { %>
                     <% const articleCoverSrc = buildArticleCoverPath(article.cover_image); %>
                     <div class="article-cover-wrapper">
@@ -100,6 +106,13 @@
                         <span class="article-meta-item">
                             ✍️ Por <strong><%= article.author_name || 'Autor Desconhecido' %></strong>
                         </span>
+                        <% if (article.reading_time_minutes) { %>
+                            <span class="article-meta-divider" aria-hidden="true">•</span>
+                            <span class="article-meta-item article-reading-time" title="Tempo estimado de leitura">
+                                <%- include('partials/icon', { name: 'clock', size: 14 }) %>
+                                <span><%= article.reading_time_minutes %> min de leitura</span>
+                            </span>
+                        <% } %>
                     </div>
 
                     <div class="article-top-actions" role="group" aria-label="Compartilhar e salvar artigo">
@@ -213,5 +226,8 @@
 
     <script type="module" src="/js/main.js"></script>
     <script type="module" src="/js/article.js"></script>
+    <% if (typeof editorialPreview !== 'undefined' && editorialPreview) { %>
+        <script type="module" src="/js/article/editorial-preview-reload.js"></script>
+    <% } %>
 </body>
 </html>
