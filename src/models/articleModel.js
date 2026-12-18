@@ -391,6 +391,48 @@ function createArticleModel(db = databasePool) {
         return contentsById;
     }
 
+    /**
+     * Batch-fetches lightweight preview metadata (`slug`, `title`, `cover_image`,
+     * `category_slug`, `category_name`) for published articles referenced by
+     * `<editorial-tip article="slug">` tags in a single parameterized query.
+     *
+     * @param {string[]} slugs - Candidate article slugs.
+     * @returns {Promise<Map<string, object>>} Map of article slug to preview metadata.
+     */
+    async function getArticlePreviewsBySlugs(slugs) {
+        if (!Array.isArray(slugs) || slugs.length === 0) {
+            return new Map();
+        }
+        const uniqueSlugs = Array.from(
+            new Set(
+                slugs
+                    .filter((s) => typeof s === 'string')
+                    .map((s) => s.trim().toLowerCase())
+                    .filter(Boolean)
+            )
+        );
+        if (uniqueSlugs.length === 0) {
+            return new Map();
+        }
+
+        const placeholders = uniqueSlugs.map(() => '?').join(', ');
+        const query = `
+    SELECT a.slug, a.title, a.cover_image, c.slug AS category_slug, c.name AS category_name
+    FROM articles a
+    JOIN categories c ON a.category_id = c.id
+    WHERE a.slug IN (${placeholders})
+      AND a.status = 'published'
+  `;
+        const [rows] = await db.query(query, uniqueSlugs);
+        const previewsBySlug = new Map();
+        for (const row of rows) {
+            if (row && row.slug) {
+                previewsBySlug.set(String(row.slug).toLowerCase(), row);
+            }
+        }
+        return previewsBySlug;
+    }
+
     return {
         getLatestArticles,
         getArticlesByCategory,
@@ -401,7 +443,8 @@ function createArticleModel(db = databasePool) {
         incrementArticleViews,
         getArticleBySlugs,
         getArticleIdBySlugs,
-        getArticleContentsByIds
+        getArticleContentsByIds,
+        getArticlePreviewsBySlugs
     };
 }
 

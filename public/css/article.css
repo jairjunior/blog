@@ -203,6 +203,7 @@
 .article-body h4 {
     color: var(--text-primary);
     scroll-margin-top: 1.5rem;
+    clear: both;
 }
 
 .article-body h2 {
@@ -230,6 +231,7 @@
 
 .article-body li {
     margin-bottom: 8px;
+    text-align: justify;
 }
 
 .article-body blockquote {
@@ -287,6 +289,45 @@
 .article-body .article-figure img {
     margin: 0 auto;
     border: 1px solid var(--border-subtle);
+}
+
+.article-body .article-figure svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.article-body .article-figure--float-right,
+.article-body .article-figure--float-left {
+    width: min(280px, 80%);
+    margin: 1.25rem auto;
+}
+
+.article-body .article-figure--float-right img,
+.article-body .article-figure--float-left img,
+.article-body .article-figure--float-right svg,
+.article-body .article-figure--float-left svg {
+    width: 100%;
+    height: auto;
+    border: none;
+    border-radius: var(--radius-md);
+}
+
+@media (min-width: 640px) {
+    .article-body .article-figure--float-right {
+        float: right;
+        width: 30%;
+        max-width: 260px;
+        margin: 0.25rem 0 1rem 1.5rem;
+    }
+
+    .article-body .article-figure--float-left {
+        float: left;
+        width: 30%;
+        max-width: 260px;
+        margin: 0.25rem 1.5rem 1rem 0;
+    }
 }
 
 [data-theme='dark'] .article-body .article-figure img[src$='.svg'] {

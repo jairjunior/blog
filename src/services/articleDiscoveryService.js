@@ -28,6 +28,7 @@ const {
 } = require('../utils/editorialUrls');
 const { estimateReadingMinutes } = require('../utils/readingTime');
 const { readEditorialDraft } = require('../utils/editorialDrafts');
+const { hydrateEditorialArticleContent } = require('../utils/editorialContentPipeline');
 
 const ARTICLES_PER_PAGE = 9;
 const HOME_RECENT_ARTICLES_LIMIT = 10;
@@ -702,7 +703,22 @@ function createArticleDiscoveryService({
             }
         }
 
-        const readingMinutes = estimateReadingMinutes(effectiveArticle.content);
+        const { content: hydratedContent, readingMinutes } = await hydrateEditorialArticleContent(
+            effectiveArticle.content,
+            {
+                articleSlug: article.slug,
+                isProduction: env.isProduction,
+                fetchArticlePreviewsBySlugs:
+                    typeof articleModel.getArticlePreviewsBySlugs === 'function'
+                        ? (slugs) => articleModel.getArticlePreviewsBySlugs(slugs)
+                        : undefined
+            }
+        );
+
+        if (hydratedContent !== effectiveArticle.content) {
+            effectiveArticle = { ...effectiveArticle, content: hydratedContent };
+        }
+
         const enrichedArticle = readingMinutes
             ? { ...effectiveArticle, reading_time_minutes: readingMinutes }
             : effectiveArticle;

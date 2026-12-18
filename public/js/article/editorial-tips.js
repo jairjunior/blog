@@ -17,8 +17,33 @@ const HIDE_DELAY_MS = 120;
 const KIND_LABELS = Object.freeze({
     concept: 'Conceito',
     acronym: 'Sigla',
-    sarcasm: 'Nota irônica'
+    explanation: 'Explicação',
+    'author-note': 'Nota do autor',
+    sarcasm: 'Nota irônica',
+    article: 'Mais detalhes sobre esse tema em:'
 });
+
+/**
+ * Validates that an internal article href starts strictly with `/artigos/` (CWE-601/CWE-79).
+ *
+ * @param {string | null} rawHref
+ * @returns {string} Safe internal path or empty string.
+ */
+function sanitizeArticleHref(rawHref) {
+    const trimmed = typeof rawHref === 'string' ? rawHref.trim() : '';
+    return trimmed.startsWith('/artigos/') ? trimmed : '';
+}
+
+/**
+ * Validates that an internal article cover path starts strictly with `/content/` or `/img/`.
+ *
+ * @param {string | null} rawCover
+ * @returns {string} Safe internal asset path or empty string.
+ */
+function sanitizeCoverPath(rawCover) {
+    const trimmed = typeof rawCover === 'string' ? rawCover.trim() : '';
+    return trimmed.startsWith('/content/') || trimmed.startsWith('/img/') ? trimmed : '';
+}
 
 /**
  * Matches only attribute-free inline formatting tags (`<em>`, `<strong>`, `<code>`)
@@ -80,20 +105,25 @@ function renderSafeTipContent(targetEl, rawText, doc) {
 
 /**
  * Normalizes the optional `kind` attribute against the strict allowlist.
+ * Omitting `kind` defaults to `'concept'`; any unrecognized explicit value
+ * returns `null` so the tag degrades cleanly to plain prose.
  *
  * @param {string | null} rawKind - Value from the `kind` HTML attribute.
- * @returns {'concept' | 'acronym' | 'sarcasm'} Normalized kind key.
+ * @returns {string | null} Normalized kind key, or `null` when invalid.
  */
 function normalizeTipKind(rawKind) {
+    if (rawKind === null || rawKind === undefined) return 'concept';
     const normalized = typeof rawKind === 'string' ? rawKind.trim().toLowerCase() : '';
-    return Object.prototype.hasOwnProperty.call(KIND_LABELS, normalized) ? normalized : 'concept';
+    if (!normalized) return 'concept';
+    if (normalized === 'article') return null;
+    return Object.prototype.hasOwnProperty.call(KIND_LABELS, normalized) ? normalized : null;
 }
 
 /**
  * Creates or reuses the single shared floating tooltip popover in `doc.body`.
  *
  * @param {Document} doc
- * @returns {{ root: HTMLElement, kindEl: HTMLElement, textEl: HTMLElement }}
+ * @returns {{ root: HTMLElement, kindEl: HTMLElement, textEl: HTMLElement, articleCardEl: HTMLAnchorElement, articleCoverEl: HTMLImageElement, articleCategoryEl: HTMLElement, articleTitleEl: HTMLElement }}
  */
 function ensurePopover(doc) {
     let root = doc.getElementById(POPOVER_ID);
@@ -114,15 +144,50 @@ function ensurePopover(doc) {
         const textEl = doc.createElement('p');
         textEl.className = 'editorial-tip-popover-text';
 
+        const articleCardEl = doc.createElement('a');
+        articleCardEl.className = 'editorial-tip-article-card';
+        articleCardEl.setAttribute('target', '_blank');
+        articleCardEl.setAttribute('rel', 'noopener noreferrer');
+        articleCardEl.setAttribute('hidden', '');
+
+        const articleCoverEl = doc.createElement('img');
+        articleCoverEl.className = 'editorial-tip-article-cover';
+        articleCoverEl.setAttribute('alt', '');
+        articleCoverEl.setAttribute('loading', 'lazy');
+        articleCoverEl.setAttribute('decoding', 'async');
+        articleCoverEl.setAttribute('width', '320');
+        articleCoverEl.setAttribute('height', '180');
+        articleCoverEl.setAttribute('hidden', '');
+
+        const articleMetaEl = doc.createElement('div');
+        articleMetaEl.className = 'editorial-tip-article-meta';
+
+        const articleCategoryEl = doc.createElement('span');
+        articleCategoryEl.className = 'editorial-tip-article-category';
+        articleCategoryEl.setAttribute('hidden', '');
+
+        const articleTitleEl = doc.createElement('span');
+        articleTitleEl.className = 'editorial-tip-article-title';
+
+        articleMetaEl.appendChild(articleCategoryEl);
+        articleMetaEl.appendChild(articleTitleEl);
+        articleCardEl.appendChild(articleCoverEl);
+        articleCardEl.appendChild(articleMetaEl);
+
         root.appendChild(header);
         root.appendChild(textEl);
+        root.appendChild(articleCardEl);
         doc.body.appendChild(root);
     }
 
     return {
         root,
         kindEl: root.querySelector('.editorial-tip-popover-kind'),
-        textEl: root.querySelector('.editorial-tip-popover-text')
+        textEl: root.querySelector('.editorial-tip-popover-text'),
+        articleCardEl: root.querySelector('.editorial-tip-article-card'),
+        articleCoverEl: root.querySelector('.editorial-tip-article-cover'),
+        articleCategoryEl: root.querySelector('.editorial-tip-article-category'),
+        articleTitleEl: root.querySelector('.editorial-tip-article-title')
     };
 }
 
@@ -177,8 +242,12 @@ export function initEditorialTips(doc = document) {
     if (!articleBody) return;
 
     const tipElements = Array.from(articleBody.querySelectorAll('editorial-tip')).filter((el) => {
-        const tipText = (el.getAttribute('text') || '').trim();
-        return tipText.length > 0 && el.dataset.tipBound !== 'true';
+        if (el.dataset.tipBound === 'true') return false;
+        const hasText = (el.getAttribute('text') || '').trim().length > 0;
+        const hasArticle =
+            Boolean(sanitizeArticleHref(el.dataset.articleHref)) &&
+            Boolean((el.dataset.articleTitle || '').trim());
+        return hasText || hasArticle;
     });
 
     if (tipElements.length === 0) return;
@@ -217,8 +286,43 @@ export function initEditorialTips(doc = document) {
         }
 
         const kind = trigger.dataset.tipKind || 'concept';
-        const text = (trigger.getAttribute('text') || '').trim();
-        if (!text) return;
+
+        if (kind === 'article') {
+            const href = sanitizeArticleHref(trigger.dataset.articleHref);
+            const title = (trigger.dataset.articleTitle || '').trim();
+            if (!href || !title) return;
+
+            const category = (trigger.dataset.articleCategory || '').trim();
+            const cover = sanitizeCoverPath(trigger.dataset.articleCover);
+
+            popover.textEl.setAttribute('hidden', '');
+            popover.articleCardEl.setAttribute('href', href);
+            popover.articleTitleEl.textContent = title;
+
+            if (category) {
+                popover.articleCategoryEl.textContent = category;
+                popover.articleCategoryEl.removeAttribute('hidden');
+            } else {
+                popover.articleCategoryEl.setAttribute('hidden', '');
+            }
+
+            if (cover) {
+                popover.articleCoverEl.setAttribute('src', cover);
+                popover.articleCoverEl.removeAttribute('hidden');
+            } else {
+                popover.articleCoverEl.removeAttribute('src');
+                popover.articleCoverEl.setAttribute('hidden', '');
+            }
+
+            popover.articleCardEl.removeAttribute('hidden');
+        } else {
+            const text = (trigger.getAttribute('text') || '').trim();
+            if (!text) return;
+
+            popover.articleCardEl.setAttribute('hidden', '');
+            popover.textEl.removeAttribute('hidden');
+            renderSafeTipContent(popover.textEl, text, doc);
+        }
 
         activeTrigger = trigger;
         trigger.setAttribute('aria-expanded', 'true');
@@ -226,7 +330,6 @@ export function initEditorialTips(doc = document) {
 
         popover.root.dataset.tipKind = kind;
         popover.kindEl.textContent = KIND_LABELS[kind] || KIND_LABELS.concept;
-        renderSafeTipContent(popover.textEl, text, doc);
         popover.root.removeAttribute('hidden');
 
         const schedulePosition = () => {
@@ -247,13 +350,16 @@ export function initEditorialTips(doc = document) {
         hideTimer = win.setTimeout(closeTooltip, HIDE_DELAY_MS);
     };
 
-    // Keep tooltip open while pointer moves onto the popover itself
+    // Keep tooltip open while pointer or keyboard focus moves onto the popover itself
     if (popover.root.dataset.tipPopoverBound !== 'true') {
         popover.root.dataset.tipPopoverBound = 'true';
         popover.root.addEventListener('mouseenter', clearHideTimer);
         popover.root.addEventListener('mouseleave', () => {
             if (canHover()) scheduleClose();
         });
+        popover.root.addEventListener('focusin', clearHideTimer);
+        popover.root.addEventListener('focusout', scheduleClose);
+        popover.articleCardEl.addEventListener('click', closeTooltip);
 
         doc.addEventListener('click', (event) => {
             if (!activeTrigger) return;
@@ -275,7 +381,14 @@ export function initEditorialTips(doc = document) {
     }
 
     tipElements.forEach((tip) => {
-        const kind = normalizeTipKind(tip.getAttribute('kind'));
+        if (tip.dataset.tipInvalid === 'true') return;
+
+        const isArticleTip =
+            Boolean(sanitizeArticleHref(tip.dataset.articleHref)) &&
+            Boolean((tip.dataset.articleTitle || '').trim());
+        const kind = isArticleTip ? 'article' : normalizeTipKind(tip.getAttribute('kind'));
+        if (!kind) return;
+
         tip.dataset.tipBound = 'true';
         tip.dataset.tipKind = kind;
         tip.setAttribute('tabindex', '0');

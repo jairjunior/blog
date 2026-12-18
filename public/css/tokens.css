@@ -32,6 +32,7 @@
     --accent-primary-hover: #15454f;
     --accent-soft: #eef7f9;
     --accent-soft-hover: #dceef2;
+    --editorial-underline-important: #0e8a9c;
     --hero-banner-bg-start: #123a44;
     --hero-banner-bg-end: #1d5b68;
     --hero-banner-text: #ffffff;
@@ -130,6 +131,7 @@
     --accent-primary-hover: #7dd6e3;
     --accent-soft: #122b32;
     --accent-soft-hover: #173841;
+    --editorial-underline-important: var(--accent-primary);
     --hero-banner-bg-start: #0c1f26;
     --hero-banner-bg-end: #143640;
     --hero-banner-text: #f1f5f9;
