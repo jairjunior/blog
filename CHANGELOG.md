@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-18
+
+### Added
+- **Centralized Editorial Glossary & SSR Hydration (`src/data/editorial-glossary.json`, `src/utils/editorialGlossary.js`):**
+  - Added single-source-of-truth editorial glossary (strictly alphabetized, accent/case-insensitive key lookup with alias support) powering `<editorial-tip term="..." kind="acronym|concept">`, defaulting to `concept` when `kind` is omitted and enforcing a **330 visible-character ceiling** (ignoring inline `<em>`/`<strong>`/`<code>` tags) via automated tests.
+  - Added `<editorial-tip>` kinds `explanation` (*Explicação*, verdant) and `author-note` (*Nota do autor*, neutral slate), plus batch-hydrated cross-article preview cards via `<editorial-tip article="slug">` (`articleModel.getArticlePreviewsBySlugs()`, opening published articles in a new tab).
+  - Degraded unknown terms, unknown/unpublished article slugs, and invalid explicit `kind` values to plain prose with dev-only console warnings (`EDITORIAL_WARN_GLOSSARY_TERM_NOT_FOUND`, `EDITORIAL_WARN_ARTICLE_TIP_NOT_FOUND`, `EDITORIAL_WARN_TIP_INVALID_KIND`).
+- **Theme-Adaptive Inline SVG Hydrator & Floating Editorial Figures (`src/utils/editorialInlineSvg.js`, `public/css/article.css`):**
+  - Added CWE-22/CWE-79-safe SSR inlining for `<img src="/content/...svg" data-inline-svg>` so vector illustrations inherit Light/Dark CSS tokens with a transparent background.
+  - Added borderless `.article-figure--float-right` / `.article-figure--float-left` editorial figure utilities and `.article-anchor-link` in-page reference chips.
+- **Unified Editorial SSR Content Pipeline (`src/utils/editorialContentPipeline.js`):**
+  - Extracted article HTML hydration passes (glossary tips, article preview cards, 200-WPM reading-time calculation, and inline SVGs) out of `articleDiscoveryService.js`, keeping the service below 950 lines and ready for upcoming editorial components.
+- Added unit tests in `tests/unit/editorialGlossary.test.js` and `tests/unit/editorialInlineSvg.test.js` (**219 passing tests across 100 suites**).
+
+### Changed
+- Improved Light-Mode contrast for `<underline-important>` via dedicated `--editorial-underline-important` token (`#0e8a9c` Light / `var(--accent-primary)` Dark), justified `.article-body li` and `.editorial-tip-popover-text` (with viewport-safe vertical scroll), and disabled hyphenation (`hyphens: none`) on `editorial-tip`, `[lang='en']`, `code`, and `em`.
+- Upgraded Table of Contents and in-page anchor navigation (`public/js/article/toc.js`) with agile `easeOutCubic` smooth scrolling (`180–340ms`, honoring `scroll-margin-top`, `prefers-reduced-motion: reduce`, and instant manual scroll cancellation).
+
+### Fixed
+- Fixed TOC scrollspy (`public/js/article/toc.js`) failing to highlight clicked headings immediately by aligning `IntersectionObserver` `rootMargin` (`-16px 0px -65% 0px`) with `scroll-margin-top: 1.5rem` and setting the active heading on click.
+
 ## [1.14.0] - 2026-12-17
 
 ### Added
