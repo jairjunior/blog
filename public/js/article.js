@@ -6,6 +6,7 @@
  */
 
 import { initArticleToc } from './article/toc.js';
+import { initEditorialTips } from './article/editorial-tips.js';
 import { initArticleSaveButton, initArticleReactions } from './article/engagement.js';
 import { formatLocalCommentDates, initEditedBadgeTooltips } from './article/comment-dates.js';
 import { initCommentComposer } from './article/comment-composer.js';
@@ -68,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const articleContext = resolveArticleContext();
 
     initKeyboardScrollRegions();
+    initEditorialTips();
     formatLocalCommentDates();
     initArticleToc();
     initArticleSaveButton(articleContext);
