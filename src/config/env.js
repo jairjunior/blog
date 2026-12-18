@@ -96,7 +96,8 @@ const envSchema = z
         LOG_FORMAT: z.enum(['pretty', 'json']).optional(),
 
         COMMENT_BLOCKLIST_PATH: optionalTrimmedString,
-        AVATARS_DIR: optionalTrimmedString
+        AVATARS_DIR: optionalTrimmedString,
+        EDITORIAL_PREVIEW: optionalTrimmedString
     })
     .superRefine((data, ctx) => {
         const isProd = data.NODE_ENV === 'production';
@@ -180,9 +181,14 @@ function loadEnvConfig(rawEnv = process.env) {
             ? data.TRUST_PROXY === 'true' || data.TRUST_PROXY === '1'
             : isProduction;
 
+    const editorialPreview =
+        data.NODE_ENV === 'development' &&
+        (data.EDITORIAL_PREVIEW === 'true' || data.EDITORIAL_PREVIEW === '1');
+
     return Object.freeze({
         nodeEnv: data.NODE_ENV,
         isProduction,
+        editorialPreview,
         port: data.PORT,
         appUrl,
         appOrigin,

@@ -56,3 +56,7 @@ config/comment-blocklist*.txt
 
 # Local AI agent rules & workflows
 .agents/
+
+# Local editorial HTML drafts (never committed)
+drafts/*
+!drafts/.gitkeep

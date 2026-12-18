@@ -1,11 +1,14 @@
 {
   "name": "blog-jairjr",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "description": "Blog for my personal website www.jairjr.com.br using node.js.",
   "main": "index.js",
   "scripts": {
     "start": "node app.js",
     "dev": "nodemon app.js",
+    "dev:editorial": "NODE_ENV=development EDITORIAL_PREVIEW=true nodemon --ignore drafts/ app.js",
+    "article:pull": "node scripts/editorial-draft.js pull",
+    "article:push": "node scripts/editorial-draft.js push",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

@@ -27,6 +27,7 @@ const {
     buildTagUrl
 } = require('../utils/editorialUrls');
 const { estimateReadingMinutes } = require('../utils/readingTime');
+const { readEditorialDraft } = require('../utils/editorialDrafts');
 
 const ARTICLES_PER_PAGE = 9;
 const HOME_RECENT_ARTICLES_LIMIT = 10;
@@ -680,15 +681,37 @@ function createArticleDiscoveryService({
             appUrl
         });
 
-        const readingMinutes = estimateReadingMinutes(article.content);
+        let effectiveArticle = article;
+        let editorialPreview = null;
+
+        if (env.editorialPreview) {
+            const localDraft = await readEditorialDraft(article.slug).catch(() => null);
+            if (localDraft) {
+                effectiveArticle = { ...article, content: localDraft.content };
+                editorialPreview = {
+                    active: true,
+                    slug: article.slug,
+                    relativePath: localDraft.relativePath
+                };
+            } else {
+                editorialPreview = {
+                    active: false,
+                    slug: article.slug,
+                    relativePath: `drafts/${article.slug}.html`
+                };
+            }
+        }
+
+        const readingMinutes = estimateReadingMinutes(effectiveArticle.content);
         const enrichedArticle = readingMinutes
-            ? { ...article, reading_time_minutes: readingMinutes }
-            : article;
+            ? { ...effectiveArticle, reading_time_minutes: readingMinutes }
+            : effectiveArticle;
 
         return {
             status: 'ok',
             data: {
                 article: enrichedArticle,
+                editorialPreview,
                 tags,
                 comments,
                 engagement,

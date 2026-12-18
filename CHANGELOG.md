@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.0] - 2026-12-17
+
+### Added
+- **Local Editorial Preview Mode & Draft Sync CLIs (`src/utils/editorialDrafts.js`, `scripts/editorial-draft.js`):**
+  - Added dev-only `EDITORIAL_PREVIEW` mode (`npm run dev:editorial`, strictly locked to `NODE_ENV === 'development'`) that overrides `article.content` from gitignored `drafts/<slug>.html` without restarting the server, recalculates reading time live, and displays a discreet dev preview banner.
+  - Added native `fs.watch` SSE live-reload endpoint (`GET /dev/editorial-reload`) and client module (`public/js/article/editorial-preview-reload.js`) with 120ms debounce and clean watcher teardown on disconnect.
+  - Added parameterized CLI scripts `npm run article:pull -- <slug>` and `npm run article:push -- <slug>` (CWE-22 path checks + CWE-89 prepared statements) and quick-reference docs in `README.md` and `docs/notes/editorial-workflow.md`.
+  - Added unit tests in `tests/unit/editorialDrafts.test.js` (**206 passing tests across 98 suites**).
+- Displayed the estimated reading time (`200 WPM`, monospace with clock icon) next to the author name in the single-article header (`src/views/article.ejs`, `public/css/article.css`).
+
+### Changed
+- Justified article body paragraphs (`.article-body p`) with `text-align: justify`, `text-align-last: left`, and `hyphens: auto` for clean PT-BR margins across desktop and mobile.
+
+### Fixed
+- Fixed desktop sticky Table of Contents (`.article-toc`) sitting near the bottom of the viewport by adjusting `top` from `92px` to `1.5rem` (`max-height: calc(100vh - 3rem)`) and heading `scroll-margin-top` to `1.5rem` to match the non-sticky site header.
+
 ## [1.13.0] - 2026-12-17
 
 ### Added
