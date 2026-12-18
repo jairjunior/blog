@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.13.0] - 2026-12-17
+
+### Added
+- **Editorial Custom Inline Underline Tags (`public/css/editorial-inline.css`):**
+  - Added zero-JS HTML5 custom underline tags scoped to `.article-body` (`<underline-important>`, `<underline-warning>`, `<underline-remember>`, `<underline-danger>`, `<underline-tip>`, `<underline-double>`) using semantic Light/Dark tokens from `tokens.css`, differentiated by both color and stroke style (`solid`, `wavy`, `dashed`, `dotted`, `double`) with `text-decoration-skip-ink: auto` and inherited prose weight.
+- **Accessible Inline Editorial Tooltips (`public/js/article/editorial-tips.js`, `public/css/editorial-inline.css`):**
+  - Added `<editorial-tip text="..." kind="concept|acronym|sarcasm">` progressive enhancement powered by a single shared viewport-clamped `role="tooltip"` popover in `document.body` (`Courier New` normal weight, semantic pill header, dynamic pointer arrow with top/bottom auto-flip).
+  - Supports pointer hover (`@media (hover: hover)`), keyboard navigation (`Tab`, `Enter`, `Space`, `Escape` with focus restoration), and mobile touch toggling with outside-click and scroll dismissal.
+  - Implemented strict attribute-free inline HTML allowlist rendering (`<em>`, `<strong>`, `<code>`) via `createElement`/`createTextNode` without `innerHTML` (CWE-79 XSS protection).
+- Added unit and `jsdom` tests in `tests/unit/clientEditorialTips.test.js` (**204 passing tests across 97 suites**).
+
 ## [1.12.0] - 2026-12-17
 
 ### Added
