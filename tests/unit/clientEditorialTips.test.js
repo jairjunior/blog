@@ -28,6 +28,8 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
             <div class="article-body">
                 <p>
                     Use <editorial-tip kind="acronym" text="Significa <em>Application</em> <strong>Programming</strong> <code>Interface</code>">API</editorial-tip>,
+                    leia <editorial-tip kind="explanation" text="Resumo rápido em <em>contexto</em>.">explicação</editorial-tip>,
+                    note <editorial-tip kind="author-note" text="Uso <em>o heap</em> como opção estilística.">o heap</editorial-tip>,
                     evite <editorial-tip kind="sarcasm" text="<img src=x onerror=alert(1)> <em onclick=alert(1)>sexta</em>">deploy</editorial-tip>,
                     entenda <editorial-tip kind="unknown" text="Regra padrão">conceito</editorial-tip>
                     e ignore <editorial-tip text="   ">vazio</editorial-tip>.
@@ -41,7 +43,7 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         initEditorialTips(dom.window.document);
         initEditorialTips(dom.window.document);
 
-        const [apiTip, sarcasmTip, fallbackTip, emptyTip] =
+        const [apiTip, explanationTip, authorNoteTip, sarcasmTip, fallbackTip, emptyTip] =
             dom.window.document.querySelectorAll('editorial-tip');
         const popover = dom.window.document.getElementById('editorial-tip-popover');
 
@@ -50,6 +52,8 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         assert.equal(popover.hasAttribute('hidden'), true);
 
         assert.equal(apiTip.dataset.tipKind, 'acronym');
+        assert.equal(explanationTip.dataset.tipKind, 'explanation');
+        assert.equal(authorNoteTip.dataset.tipKind, 'author-note');
         assert.equal(apiTip.getAttribute('tabindex'), '0');
         assert.equal(apiTip.getAttribute('role'), 'button');
         assert.equal(sarcasmTip.dataset.tipKind, 'sarcasm');
@@ -81,6 +85,20 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
             'Interface'
         );
 
+        explanationTip.click();
+        assert.equal(
+            popover.querySelector('.editorial-tip-popover-kind').textContent,
+            'Explicação'
+        );
+        assert.equal(popover.dataset.tipKind, 'explanation');
+
+        authorNoteTip.click();
+        assert.equal(
+            popover.querySelector('.editorial-tip-popover-kind').textContent,
+            'Nota do autor'
+        );
+        assert.equal(popover.dataset.tipKind, 'author-note');
+
         // Clicking sarcasm tip switches active tooltip (single-open) and blocks unsafe/attributed tags (CWE-79)
         sarcasmTip.click();
         assert.equal(apiTip.getAttribute('aria-expanded'), 'false');
@@ -93,7 +111,7 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
             popover.querySelector('.editorial-tip-popover-text').textContent,
             '<img src=x onerror=alert(1)> <em onclick=alert(1)>sexta</em>'
         );
-        assert.equal(popover.querySelector('img'), null);
+        assert.equal(popover.querySelector('.editorial-tip-popover-text img'), null);
         assert.equal(popover.querySelector('.editorial-tip-popover-text em'), null);
 
         // Pressing Escape closes tooltip and restores focus to active trigger
@@ -114,5 +132,61 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         dom.window.document.body.click();
         assert.equal(fallbackTip.getAttribute('aria-expanded'), 'false');
         assert.equal(popover.hasAttribute('hidden'), true);
+    });
+
+    it('renders clickable article mini-card preview opening in a new tab and rejects unsafe hrefs', async () => {
+        const { dom, cleanup } = setupJsdom(`<!DOCTYPE html><html lang="pt-BR"><body>
+            <div class="article-body">
+                <p>
+                    Veja <editorial-tip
+                        article="cliente-servidor"
+                        data-article-href="/artigos/engenharia-de-software/cliente-servidor"
+                        data-article-title="Arquitetura Cliente-Servidor"
+                        data-article-category="Engenharia de Software"
+                        data-article-cover="/content/ES-02/cover.webp"
+                    >cliente-servidor</editorial-tip>
+                    e ignore <editorial-tip
+                        article="xss"
+                        data-article-href="javascript:alert(1)"
+                        data-article-title="Malicioso"
+                    >xss</editorial-tip>.
+                </p>
+            </div>
+        </body></html>`);
+        cleanupDom = cleanup;
+
+        const { initEditorialTips } = await import(MODULE_URL);
+        initEditorialTips(dom.window.document);
+
+        const [validTip, unsafeTip] = dom.window.document.querySelectorAll('editorial-tip');
+        const popover = dom.window.document.getElementById('editorial-tip-popover');
+        const card = popover.querySelector('.editorial-tip-article-card');
+
+        assert.equal(validTip.dataset.tipKind, 'article');
+        assert.equal(unsafeTip.dataset.tipBound, undefined);
+
+        validTip.click();
+        assert.equal(popover.hasAttribute('hidden'), false);
+        assert.equal(popover.dataset.tipKind, 'article');
+        assert.equal(
+            popover.querySelector('.editorial-tip-popover-kind').textContent,
+            'Mais detalhes sobre esse tema em:'
+        );
+        assert.equal(card.hasAttribute('hidden'), false);
+        assert.equal(card.getAttribute('href'), '/artigos/engenharia-de-software/cliente-servidor');
+        assert.equal(card.getAttribute('target'), '_blank');
+        assert.equal(card.getAttribute('rel'), 'noopener noreferrer');
+        assert.equal(
+            card.querySelector('.editorial-tip-article-title').textContent,
+            'Arquitetura Cliente-Servidor'
+        );
+        assert.equal(
+            card.querySelector('.editorial-tip-article-category').textContent,
+            'Engenharia de Software'
+        );
+        assert.equal(
+            card.querySelector('.editorial-tip-article-cover').getAttribute('src'),
+            '/content/ES-02/cover.webp'
+        );
     });
 });

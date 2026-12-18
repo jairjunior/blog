@@ -28,6 +28,13 @@ const {
 } = require('../utils/editorialUrls');
 const { estimateReadingMinutes } = require('../utils/readingTime');
 const { readEditorialDraft } = require('../utils/editorialDrafts');
+const {
+    loadEditorialGlossary,
+    hydrateEditorialTipsHtml,
+    extractEditorialTipArticleSlugs,
+    hydrateEditorialTipArticlesHtml
+} = require('../utils/editorialGlossary');
+const { printConsoleWarning } = require('../utils/logger');
 
 const ARTICLES_PER_PAGE = 9;
 const HOME_RECENT_ARTICLES_LIMIT = 10;
@@ -699,6 +706,47 @@ function createArticleDiscoveryService({
                     slug: article.slug,
                     relativePath: `drafts/${article.slug}.html`
                 };
+            }
+        }
+
+        if (typeof effectiveArticle.content === 'string') {
+            let hydratedContent = hydrateEditorialTipsHtml(
+                effectiveArticle.content,
+                loadEditorialGlossary(),
+                {
+                    onMissingTerm: !env.isProduction
+                        ? (missingTerm) => {
+                              printConsoleWarning(
+                                  'EDITORIAL_WARN_GLOSSARY_TERM_NOT_FOUND',
+                                  `Unknown <editorial-tip term="${missingTerm}"> in article "${article.slug}".`
+                              );
+                          }
+                        : undefined
+                }
+            );
+
+            const referencedSlugs = extractEditorialTipArticleSlugs(hydratedContent);
+            if (referencedSlugs.length > 0) {
+                const previewsBySlug =
+                    typeof articleModel.getArticlePreviewsBySlugs === 'function'
+                        ? await articleModel
+                              .getArticlePreviewsBySlugs(referencedSlugs)
+                              .catch(() => new Map())
+                        : new Map();
+                hydratedContent = hydrateEditorialTipArticlesHtml(hydratedContent, previewsBySlug, {
+                    onMissingArticle: !env.isProduction
+                        ? (missingSlug) => {
+                              printConsoleWarning(
+                                  'EDITORIAL_WARN_ARTICLE_TIP_NOT_FOUND',
+                                  `Unknown or unpublished <editorial-tip article="${missingSlug}"> in article "${article.slug}".`
+                              );
+                          }
+                        : undefined
+                });
+            }
+
+            if (hydratedContent !== effectiveArticle.content) {
+                effectiveArticle = { ...effectiveArticle, content: hydratedContent };
             }
         }
 

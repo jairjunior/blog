@@ -1,0 +1,27 @@
+{
+    "access-violation": {
+        "concept": "O <em>Access Violation</em> (Violação de Acesso) é uma exceção de tempo de execução disparada pela Unidade de Gerenciamento de Memória (MMU) em arquiteturas como o Windows quando um processo tenta ler, escrever ou executar código em um endereço de memória virtual inválido ou protegido, resultando na interrupção abrupta da execução para preservar a integridade do sistema."
+    },
+    "api": {
+        "acronym": "<em>Application Programming Interface</em> (Interface de Programação de Aplicações).",
+        "concept": "Contrato padronizado de entrada e saída que permite que dois sistemas ou módulos de software se comuniquem sem expor sua implementação interna."
+    },
+    "closure": {
+        "concept": "<em>Closures</em> (ou fechamento léxico) é a combinação de uma função com as referências das variáveis do escopo externo onde ela foi criada, permitindo que ela continue acessando ou modificando esses dados mesmo depois que a função externa já terminou de executar."
+    },
+    "jvm": {
+        "acronym": "<em>Java Virtual Machine</em> (Máquina Virtual Java).",
+        "concept": "A JVM (<em>Java Virtual Machine</em>, ou Máquina Virtual Java) é uma máquina computacional abstrata que fornece um ambiente de execução independente de plataforma. Ela interpreta ou compila dinamicamente código intermediário (<em>bytecode</em>) para instruções nativas do sistema, gerenciando o ciclo de vida das <em>threads</em> e a alocação automática de memória via <em>Garbage Collector</em>."
+    },
+    "memoria-ram": {
+        "aliases": ["ram"],
+        "acronym": "<em>Random Access Memory</em> (Memória de Acesso Aleatório).",
+        "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena as instruções executáveis e os dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para mitigar o gargalo de acesso ao armazenamento secundário."
+    },
+    "segfault": {
+        "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é um erro crítico detectado pelo <em>hardware</em> de gerenciamento de memória e sinalizado pelo sistema operacional (via sinal SIGSEGV em sistemas Unix-like). Ocorre quando um processo tenta acessar um endereço não alocado ou violar permissões de leitura, escrita ou execução, provocando o encerramento imediato da aplicação."
+    },
+    "thread": {
+        "concept": "<em>Thread</em> (ou linha de execução) é a menor unidade de execução gerenciada pelo escalonador de um sistema operacional dentro de um processo. Cada <em>thread</em> possui sua própria <strong>Stack</strong>, mas compartilha o mesmo <strong>Heap</strong> com as demais <em>threads</em> do processo."
+    }
+}
