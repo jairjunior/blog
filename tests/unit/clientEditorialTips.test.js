@@ -31,7 +31,8 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
                     leia <editorial-tip kind="explanation" text="Resumo rápido em <em>contexto</em>.">explicação</editorial-tip>,
                     note <editorial-tip kind="author-note" text="Uso <em>o heap</em> como opção estilística.">o heap</editorial-tip>,
                     evite <editorial-tip kind="sarcasm" text="<img src=x onerror=alert(1)> <em onclick=alert(1)>sexta</em>">deploy</editorial-tip>,
-                    entenda <editorial-tip kind="unknown" text="Regra padrão">conceito</editorial-tip>
+                    entenda <editorial-tip text="Regra padrão">conceito</editorial-tip>,
+                    degrade <editorial-tip kind="unknown" text="Ignorado">inválido</editorial-tip>
                     e ignore <editorial-tip text="   ">vazio</editorial-tip>.
                 </p>
             </div>
@@ -43,8 +44,15 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         initEditorialTips(dom.window.document);
         initEditorialTips(dom.window.document);
 
-        const [apiTip, explanationTip, authorNoteTip, sarcasmTip, fallbackTip, emptyTip] =
-            dom.window.document.querySelectorAll('editorial-tip');
+        const [
+            apiTip,
+            explanationTip,
+            authorNoteTip,
+            sarcasmTip,
+            defaultConceptTip,
+            invalidKindTip,
+            emptyTip
+        ] = dom.window.document.querySelectorAll('editorial-tip');
         const popover = dom.window.document.getElementById('editorial-tip-popover');
 
         assert.ok(popover, 'shared tooltip popover should be mounted');
@@ -57,7 +65,9 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         assert.equal(apiTip.getAttribute('tabindex'), '0');
         assert.equal(apiTip.getAttribute('role'), 'button');
         assert.equal(sarcasmTip.dataset.tipKind, 'sarcasm');
-        assert.equal(fallbackTip.dataset.tipKind, 'concept');
+        assert.equal(defaultConceptTip.dataset.tipKind, 'concept');
+        assert.equal(invalidKindTip.dataset.tipBound, undefined);
+        assert.equal(invalidKindTip.hasAttribute('tabindex'), false);
         assert.equal(emptyTip.dataset.tipBound, undefined);
         assert.equal(emptyTip.hasAttribute('tabindex'), false);
 
@@ -123,14 +133,14 @@ describe('client editorial tips (public/js/article/editorial-tips.js)', () => {
         assert.equal(dom.window.document.activeElement, sarcasmTip);
 
         // Keyboard Enter toggles open and outside click closes it
-        fallbackTip.dispatchEvent(
+        defaultConceptTip.dispatchEvent(
             new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
         );
-        assert.equal(fallbackTip.getAttribute('aria-expanded'), 'true');
+        assert.equal(defaultConceptTip.getAttribute('aria-expanded'), 'true');
         assert.equal(popover.hasAttribute('hidden'), false);
 
         dom.window.document.body.click();
-        assert.equal(fallbackTip.getAttribute('aria-expanded'), 'false');
+        assert.equal(defaultConceptTip.getAttribute('aria-expanded'), 'false');
         assert.equal(popover.hasAttribute('hidden'), true);
     });
 

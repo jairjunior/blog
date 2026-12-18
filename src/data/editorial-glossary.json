@@ -1,10 +1,16 @@
 {
     "access-violation": {
-        "concept": "<em>Access Violation</em> (Violação de Acesso) é o erro crítico disparado no Windows quando o <em>hardware</em> de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em um endereço não alocado ou protegido, causando encerramento imediato da aplicação para preservar o sistema."
+        "concept": "<em>Access Violation</em> (Violação de Acesso) é o erro crítico disparado no Windows quando o hardware de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em um endereço não alocado ou protegido, causando encerramento imediato da aplicação para preservar o sistema."
     },
     "api": {
         "acronym": "<em>Application Programming Interface</em> (Interface de Programação de Aplicações).",
         "concept": "Contrato padronizado de entrada e saída que permite que dois sistemas ou módulos de software se comuniquem sem expor sua implementação interna."
+    },
+    "big-o": {
+        "concept": "Complexidade de algoritmos mede como o consumo de recursos (tempo de execução ou memória), cresce conforme o volume de dados de entrada aumenta. Independente do hardware, ela avalia a escalabilidade do código na pior hipótese e costuma ser expressa na notação Big O, como O(1), O(n) ou O(n²), para comparar eficiência."
+    },
+    "cache-l1-l2": {
+        "concept": "<em>Caches</em> L1 e L2 são memórias ultrarrápidas integradas ao processador para evitar o gargalo da RAM. A L1 é minúscula e quase instantânea; a L2 oferece mais espaço com leve latência extra. No software, manter dados contíguos e previsíveis (como na <em>Stack</em>) eleva a taxa de acerto (<em>cache hit</em>) e multiplica a performance real."
     },
     "closure": {
         "concept": "<em>Closures</em> (ou fechamento léxico) é a combinação de uma função com as referências das variáveis do escopo externo onde ela foi criada, permitindo que ela continue acessando ou modificando esses dados mesmo depois que a função externa já terminou de executar."
@@ -13,13 +19,20 @@
         "acronym": "<em>Java Virtual Machine</em> (Máquina Virtual Java).",
         "concept": "A JVM (<em>Java Virtual Machine</em>, ou Máquina Virtual Java) é uma máquina abstrata que fornece um ambiente de execução independente de plataforma. Ela interpreta ou compila dinamicamente código intermediário (<em>bytecode</em>) para instruções nativas do sistema, gerenciando o ciclo de vida das <em>threads</em> e a alocação automática de memória."
     },
+    "lifo": {
+        "acronym": "<em>Last-In, First-Out</em> (Último a Entrar, Primeiro a Sair).",
+        "concept": "A regra LIFO (<em>Last-In, First-Out</em>, ou Último a Entrar, Primeiro a Sair) define a ordem de acesso a elementos em uma estrutura de dados do tipo pilha. O último elemento adicionado à pilha será o primeiro a ser removido, garantindo que a execução siga uma sequência reversa à ordem de inserção."
+    },
     "memoria-ram": {
         "aliases": ["ram"],
         "acronym": "<em>Random Access Memory</em> (Memória de Acesso Aleatório).",
         "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena instruções executáveis e dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para aumentar a performance."
     },
     "segfault": {
-        "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é o erro crítico disparado em sistemas Unix-like (via SIGSEGV) quando o <em>hardware</em> de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em endereço não alocado ou protegido, causando encerramento imediato da aplicação."
+        "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é o erro crítico disparado em sistemas Unix-like (via SIGSEGV) quando o hardware de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em endereço não alocado ou protegido, causando encerramento imediato da aplicação."
+    },
+    "stack-pointer": {
+        "concept": "<em>Stack Pointer</em> (ou ponteiro de pilha) é um registrador da CPU que aponta para o topo da pilha de execução (<strong><em>Stack</em></strong>) do processo em execução. Ele é atualizado automaticamente pelo hardware a cada chamada de função ou retorno, garantindo que a pilha seja manipulada corretamente."
     },
     "thread": {
         "concept": "<em>Thread</em> (ou linha de execução) é a menor unidade de execução gerenciada pelo escalonador de um sistema operacional dentro de um processo. Cada <em>thread</em> possui sua própria <strong>Stack</strong>, mas compartilha o mesmo <strong>Heap</strong> com as demais <em>threads</em> do processo."

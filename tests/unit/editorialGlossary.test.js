@@ -171,4 +171,28 @@ describe('editorialGlossary.js — Centralized Editorial Glossary & SSR Hydratio
         assert.equal(charFail.valid, false);
         assert.match(charFail.violations[0], /chars 331\/330/);
     });
+
+    it('degrades <editorial-tip> with an invalid kind to plain prose and invokes onInvalidKind', () => {
+        const glossary = buildGlossaryIndex({
+            api: {
+                acronym: 'Application Programming Interface',
+                concept: 'Contrato de comunicação.'
+            }
+        });
+        const invalidKinds = [];
+        const html = [
+            '<p><editorial-tip term="api" kind="invalido">API</editorial-tip></p>',
+            '<p><editorial-tip kind="foo" text="Texto qualquer">Termo</editorial-tip></p>'
+        ].join('\n');
+
+        const output = hydrateEditorialTipsHtml(html, glossary, {
+            onInvalidKind: (kind) => invalidKinds.push(kind)
+        });
+
+        assert.deepEqual(invalidKinds, ['invalido', 'foo']);
+        assert.ok(output.includes('<editorial-tip data-tip-invalid="true">API</editorial-tip>'));
+        assert.ok(output.includes('<editorial-tip data-tip-invalid="true">Termo</editorial-tip>'));
+        assert.ok(!output.includes('Contrato de comunicação.'));
+        assert.ok(!output.includes('Texto qualquer'));
+    });
 });

@@ -105,13 +105,18 @@ function renderSafeTipContent(targetEl, rawText, doc) {
 
 /**
  * Normalizes the optional `kind` attribute against the strict allowlist.
+ * Omitting `kind` defaults to `'concept'`; any unrecognized explicit value
+ * returns `null` so the tag degrades cleanly to plain prose.
  *
  * @param {string | null} rawKind - Value from the `kind` HTML attribute.
- * @returns {'concept' | 'acronym' | 'sarcasm'} Normalized kind key.
+ * @returns {string | null} Normalized kind key, or `null` when invalid.
  */
 function normalizeTipKind(rawKind) {
+    if (rawKind === null || rawKind === undefined) return 'concept';
     const normalized = typeof rawKind === 'string' ? rawKind.trim().toLowerCase() : '';
-    return Object.prototype.hasOwnProperty.call(KIND_LABELS, normalized) ? normalized : 'concept';
+    if (!normalized) return 'concept';
+    if (normalized === 'article') return null;
+    return Object.prototype.hasOwnProperty.call(KIND_LABELS, normalized) ? normalized : null;
 }
 
 /**
@@ -376,10 +381,14 @@ export function initEditorialTips(doc = document) {
     }
 
     tipElements.forEach((tip) => {
+        if (tip.dataset.tipInvalid === 'true') return;
+
         const isArticleTip =
             Boolean(sanitizeArticleHref(tip.dataset.articleHref)) &&
             Boolean((tip.dataset.articleTitle || '').trim());
         const kind = isArticleTip ? 'article' : normalizeTipKind(tip.getAttribute('kind'));
+        if (!kind) return;
+
         tip.dataset.tipBound = 'true';
         tip.dataset.tipKind = kind;
         tip.setAttribute('tabindex', '0');

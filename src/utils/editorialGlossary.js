@@ -22,6 +22,20 @@ const HTML_ATTR_RE = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')
 const INLINE_FORMATTING_TAG_RE = /<\/?(?:em|strong|code)>/gi;
 
 /**
+ * Strict allowlist of author-facing `kind` attribute values accepted on
+ * `<editorial-tip>` tags. Omitting `kind` defaults to `"concept"`; any other
+ * explicit value degrades gracefully to plain prose and logs a dev warning.
+ */
+const VALID_EDITORIAL_TIP_KINDS = Object.freeze([
+    'concept',
+    'acronym',
+    'explanation',
+    'author-note',
+    'sarcasm'
+]);
+const VALID_EDITORIAL_TIP_KIND_SET = new Set(VALID_EDITORIAL_TIP_KINDS);
+
+/**
  * Editorial length ceiling for glossary tooltip copy (protecting mobile
  * `375px` readability). Measured on visible characters (including spaces)
  * after stripping allowed inline formatting tags (`<em>`, `<strong>`, `<code>`).
@@ -176,10 +190,19 @@ function hydrateEditorialTipsHtml(html, glossary = loadEditorialGlossary(), opti
         return html;
     }
 
-    const { onMissingTerm } = options;
+    const { onMissingTerm, onInvalidKind } = options;
 
     return html.replace(EDITORIAL_TIP_OPEN_TAG_RE, (fullMatch, attrString) => {
         const attrs = parseTagAttributes(attrString);
+        const rawKind = typeof attrs.kind === 'string' ? attrs.kind.trim() : '';
+
+        if (rawKind && !VALID_EDITORIAL_TIP_KIND_SET.has(rawKind.toLowerCase())) {
+            if (typeof onInvalidKind === 'function') {
+                onInvalidKind(rawKind);
+            }
+            return '<editorial-tip data-tip-invalid="true">';
+        }
+
         const rawTerm = typeof attrs.term === 'string' ? attrs.term.trim() : '';
         const hasExplicitText = typeof attrs.text === 'string' && attrs.text.trim().length > 0;
 
@@ -195,7 +218,7 @@ function hydrateEditorialTipsHtml(html, glossary = loadEditorialGlossary(), opti
             return fullMatch;
         }
 
-        const requestedKind = (attrs.kind || 'concept').trim().toLowerCase();
+        const requestedKind = (rawKind || 'concept').toLowerCase();
         const resolvedText =
             requestedKind === 'acronym'
                 ? entry.acronym || entry.concept

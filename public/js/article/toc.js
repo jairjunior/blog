@@ -1,8 +1,146 @@
 /**
- * @fileoverview Dynamic Table of Contents generator and scrollspy controller
- * for article reading pages. Builds unique heading anchors for `h2`/`h3`
- * sections and tracks the currently visible section via `IntersectionObserver`.
+ * @fileoverview Dynamic Table of Contents generator, scrollspy controller,
+ * and snappy smooth-scroll handler for article reading pages. Builds unique
+ * heading anchors for `h2`/`h3` sections, tracks the currently visible section
+ * via `IntersectionObserver`, and animates in-page anchor navigation cleanly.
  */
+
+const MIN_SCROLL_DURATION_MS = 180;
+const MAX_SCROLL_DURATION_MS = 340;
+const SCROLL_DURATION_PER_PX = 0.18;
+const DEFAULT_SCROLL_OFFSET_PX = 24;
+
+let activeScrollFrameId = null;
+
+/**
+ * Cancels any in-flight smooth scroll animation so manual user input
+ * immediately regains control.
+ */
+function cancelSmoothScroll() {
+    if (activeScrollFrameId !== null) {
+        window.cancelAnimationFrame(activeScrollFrameId);
+        activeScrollFrameId = null;
+    }
+}
+
+/**
+ * Scrolls the viewport to `targetEl` with a fast, agile ease-out animation
+ * (180–340ms), honoring CSS `scroll-margin-top` and `prefers-reduced-motion`.
+ *
+ * @param {HTMLElement} targetEl - Destination element inside the article.
+ */
+function smoothScrollToTarget(targetEl) {
+    if (!targetEl) return;
+
+    cancelSmoothScroll();
+
+    const computedMarginTop = Number.parseFloat(window.getComputedStyle(targetEl).scrollMarginTop);
+    const offsetTop = Number.isFinite(computedMarginTop)
+        ? computedMarginTop
+        : DEFAULT_SCROLL_OFFSET_PX;
+
+    const startY = window.scrollY;
+    const rawTargetY = startY + targetEl.getBoundingClientRect().top - offsetTop;
+    const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const targetY = Math.min(Math.max(0, rawTargetY), maxScrollY);
+    const delta = targetY - startY;
+
+    if (Math.abs(delta) < 1) return;
+
+    const prefersReducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || typeof window.requestAnimationFrame !== 'function') {
+        window.scrollTo(0, targetY);
+        return;
+    }
+
+    const duration = Math.min(
+        MAX_SCROLL_DURATION_MS,
+        Math.max(MIN_SCROLL_DURATION_MS, Math.abs(delta) * SCROLL_DURATION_PER_PX)
+    );
+    const startTime = performance.now();
+
+    const abortOnUserInput = () => {
+        cancelSmoothScroll();
+        cleanupAbortListeners();
+    };
+
+    const cleanupAbortListeners = () => {
+        window.removeEventListener('wheel', abortOnUserInput);
+        window.removeEventListener('touchstart', abortOnUserInput);
+        window.removeEventListener('keydown', abortOnUserInput);
+    };
+
+    window.addEventListener('wheel', abortOnUserInput, { passive: true, once: true });
+    window.addEventListener('touchstart', abortOnUserInput, { passive: true, once: true });
+    window.addEventListener('keydown', abortOnUserInput, { passive: true, once: true });
+
+    const step = (now) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        // Agile cubic ease-out: fast initial response with soft landing
+        const eased = 1 - (1 - progress) ** 3;
+        window.scrollTo(0, startY + delta * eased);
+
+        if (progress < 1) {
+            activeScrollFrameId = window.requestAnimationFrame(step);
+        } else {
+            activeScrollFrameId = null;
+            cleanupAbortListeners();
+        }
+    };
+
+    activeScrollFrameId = window.requestAnimationFrame(step);
+}
+
+/**
+ * Intercepts clicks on in-page hash links (`href="#..."`) inside `container`
+ * and scrolls smoothly and quickly to the matching target element.
+ *
+ * @param {HTMLElement} container - Container element to bind delegated click handling on.
+ * @param {(targetId: string) => void} [onNavigate] - Optional callback invoked with target ID.
+ */
+function bindSmoothAnchorLinks(container, onNavigate) {
+    container.addEventListener('click', (event) => {
+        if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+        ) {
+            return;
+        }
+        const anchor = event.target.closest('a[href^="#"]');
+        if (!anchor) return;
+
+        const rawHash = anchor.getAttribute('href') || '';
+        const targetId = rawHash.slice(1);
+        if (!targetId) return;
+
+        let decodedId;
+        try {
+            decodedId = decodeURIComponent(targetId);
+        } catch {
+            return;
+        }
+
+        const targetEl = document.getElementById(decodedId);
+        if (!targetEl) return;
+
+        event.preventDefault();
+        if (typeof onNavigate === 'function') {
+            onNavigate(targetEl.id);
+        }
+        smoothScrollToTarget(targetEl);
+
+        if (window.history && typeof window.history.replaceState === 'function') {
+            window.history.replaceState(null, '', `#${encodeURIComponent(targetEl.id)}`);
+        }
+    });
+}
 
 /**
  * Builds a clean, collision-free anchor slug from heading text for the
@@ -35,12 +173,16 @@ function buildUniqueHeadingId(rawText, usedIds, index) {
 }
 
 /**
- * Generates the dynamic Table of Contents from `.article-body h2, h3` headings
- * and attaches an `IntersectionObserver` scrollspy highlighting the section
- * currently in view. Stays hidden when the article has fewer than 2 headings.
+ * Generates the dynamic Table of Contents from `.article-body h2, h3` headings,
+ * attaches an `IntersectionObserver` scrollspy highlighting the section currently
+ * in view, and enables snappy smooth scrolling for both TOC and in-page links.
  */
 export function initArticleToc() {
     const articleBody = document.querySelector('.article-body');
+    if (articleBody) {
+        bindSmoothAnchorLinks(articleBody);
+    }
+
     const tocContainer = document.getElementById('articleToc');
     const tocList = document.getElementById('articleTocList');
     if (!articleBody || !tocContainer || !tocList) return;
@@ -103,12 +245,9 @@ export function initArticleToc() {
 
     setActiveHeading(headings[0].id);
 
-    // Highlight clicked TOC item immediately (also covers bottom-most headings that cannot scroll to top)
-    tocList.addEventListener('click', (event) => {
-        const clickedLink = event.target.closest('.article-toc-link');
-        if (clickedLink && clickedLink.dataset.headingId) {
-            setActiveHeading(clickedLink.dataset.headingId);
-        }
+    // Highlight clicked TOC item immediately and glide swiftly to the target heading
+    bindSmoothAnchorLinks(tocList, (targetId) => {
+        setActiveHeading(targetId);
     });
 
     if (typeof window.IntersectionObserver === 'function') {
