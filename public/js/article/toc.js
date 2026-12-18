@@ -72,6 +72,7 @@ export function initArticleToc() {
         link.className = 'article-toc-link';
         link.href = `#${heading.id}`;
         link.textContent = heading.textContent.trim();
+        link.dataset.headingId = heading.id;
 
         item.appendChild(link);
         fragment.appendChild(item);
@@ -102,6 +103,14 @@ export function initArticleToc() {
 
     setActiveHeading(headings[0].id);
 
+    // Highlight clicked TOC item immediately (also covers bottom-most headings that cannot scroll to top)
+    tocList.addEventListener('click', (event) => {
+        const clickedLink = event.target.closest('.article-toc-link');
+        if (clickedLink && clickedLink.dataset.headingId) {
+            setActiveHeading(clickedLink.dataset.headingId);
+        }
+    });
+
     if (typeof window.IntersectionObserver === 'function') {
         const observer = new IntersectionObserver(
             (entries) => {
@@ -112,7 +121,7 @@ export function initArticleToc() {
                     setActiveHeading(visible[0].target.id);
                 }
             },
-            { rootMargin: '-96px 0px -65% 0px', threshold: 0 }
+            { rootMargin: '-16px 0px -65% 0px', threshold: 0 }
         );
 
         headings.forEach((heading) => observer.observe(heading));
