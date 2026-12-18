@@ -40,7 +40,7 @@
 .article-body underline-remember {
     text-decoration-style: dashed;
     text-decoration-color: var(--status-info-text);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1.2px;
 }
 
 .article-body underline-danger {
@@ -254,7 +254,46 @@
     font-weight: 600;
 }
 
+/* ==========================================================================
+ * 5. In-Page Editorial Anchor Links (e.g. `<a href="#figura01" class="article-anchor-link">`)
+ * ========================================================================== */
+
+.article-body [id] {
+    scroll-margin-top: 1.5rem;
+}
+
+.article-body .article-anchor-link {
+    display: inline;
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    padding: 0.06rem 0.42rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.article-body .article-anchor-link:focus-visible {
+    background-color: var(--accent-soft-hover);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary-hover);
+    text-decoration: none;
+}
+
 @media (hover: hover) {
+    .article-body .article-anchor-link:hover {
+        background-color: var(--accent-soft-hover);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary-hover);
+        text-decoration: none;
+    }
     .article-body editorial-tip[data-tip-bound='true']:hover {
         background-color: var(--accent-soft);
         color: var(--accent-primary);
@@ -273,6 +312,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .article-body editorial-tip[data-tip-bound='true'],
+    .article-body .article-anchor-link,
     .editorial-tip-popover {
         transition: none;
         transform: none;

@@ -230,6 +230,7 @@
 
 .article-body li {
     margin-bottom: 8px;
+    text-align: justify;
 }
 
 .article-body blockquote {
