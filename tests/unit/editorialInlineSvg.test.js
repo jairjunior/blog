@@ -96,4 +96,24 @@ describe('editorialInlineSvg.js — Editorial Inline SVG Hydrator', () => {
         assert.equal(result, `${missingImg}${unsafeImg}`);
         assert.deepEqual(warnings, ['/content/demo/nope.svg', '/content/demo/unsafe.svg']);
     });
+
+    it('preserves viewBox aspect ratio when only width or only height is set on <img data-inline-svg>', () => {
+        fs.writeFileSync(
+            path.join(tempContentRoot, 'demo', 'rect.svg'),
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100"><rect /></svg>',
+            'utf8'
+        );
+
+        const byWidth = hydrateEditorialInlineSvgs(
+            '<img src="/content/demo/rect.svg" width="120" data-inline-svg>',
+            { contentRoot: tempContentRoot }
+        );
+        assert.ok(byWidth.includes('width="120" height="60" data-explicit-size="true"'));
+
+        const byHeight = hydrateEditorialInlineSvgs(
+            '<img src="/content/demo/rect.svg" height="40" data-inline-svg>',
+            { contentRoot: tempContentRoot }
+        );
+        assert.ok(byHeight.includes('width="80" height="40" data-explicit-size="true"'));
+    });
 });

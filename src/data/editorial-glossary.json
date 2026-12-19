@@ -13,7 +13,7 @@
         "concept": "<em>Caches</em> L1 e L2 são memórias ultrarrápidas integradas ao processador para evitar o gargalo da RAM. A L1 é minúscula e quase instantânea; a L2 oferece mais espaço com leve latência extra. No software, manter dados contíguos e previsíveis (como na <em>Stack</em>) eleva a taxa de acerto (<em>cache hit</em>) e multiplica a performance real."
     },
     "closure": {
-        "concept": "<em>Closures</em> (ou fechamento léxico) é a combinação de uma função com as referências das variáveis do escopo externo onde ela foi criada, permitindo que ela continue acessando ou modificando esses dados mesmo depois que a função externa já terminou de executar."
+        "concept": "<em>Closure</em> (ou fechamento léxico) é a combinação de uma função com as referências das variáveis do escopo externo onde ela foi criada, permitindo que ela continue acessando ou modificando esses dados mesmo depois que a função externa já terminou de executar."
     },
     "jvm": {
         "acronym": "<em>Java Virtual Machine</em> (Máquina Virtual Java).",
@@ -23,10 +23,16 @@
         "acronym": "<em>Last-In, First-Out</em> (Último a Entrar, Primeiro a Sair).",
         "concept": "A regra LIFO (<em>Last-In, First-Out</em>, ou Último a Entrar, Primeiro a Sair) define a ordem de acesso a elementos em uma estrutura de dados do tipo pilha. O último elemento adicionado à pilha será o primeiro a ser removido, garantindo que a execução siga uma sequência reversa à ordem de inserção."
     },
+    "locks": {
+        "concept": "<em>Locks</em> são mecanismos de sincronização que garantem acesso exclusivo a um recurso compartilhado entre <em>threads</em>. Enquanto uma <em>thread</em> detém a trava sobre uma seção crítica, as demais ficam bloqueadas aguardando a liberação. Evitam condições de corrida e corrupção de dados, ao custo de contenção e latência de espera."
+    },
     "memoria-ram": {
         "aliases": ["ram"],
         "acronym": "<em>Random Access Memory</em> (Memória de Acesso Aleatório).",
         "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena instruções executáveis e dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para aumentar a performance."
+    },
+    "real-time-systems": {
+        "concept": "Sistemas de Tempo Real (<em>Real-Time Systems</em>) são sistemas computacionais que devem responder a eventos externos dentro de limites de tempo rigorosos. Eles podem ser classificados como <strong>hard</strong>, <strong>firm</strong> ou <strong>soft</strong> e são amplamente utilizados em aviônica, freios ABS, airbags e equipamentos médicos."
     },
     "segfault": {
         "concept": "<em>Segmentation Fault</em> (Falha de Segmentação) é o erro crítico disparado em sistemas Unix-like (via SIGSEGV) quando o hardware de gerenciamento de memória (MMU) detecta acesso inválido. Ocorre quando um processo tenta ler, escrever ou executar em endereço não alocado ou protegido, causando encerramento imediato da aplicação."

@@ -300,15 +300,26 @@
 
 .article-body .article-figure--float-right,
 .article-body .article-figure--float-left {
-    width: min(280px, 80%);
-    margin: 1.25rem auto;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1rem auto;
 }
 
 .article-body .article-figure--float-right img,
 .article-body .article-figure--float-left img,
-.article-body .article-figure--float-right svg,
-.article-body .article-figure--float-left svg {
-    width: 100%;
+.article-body .article-figure--float-right svg:not([data-explicit-size='true']),
+.article-body .article-figure--float-left svg:not([data-explicit-size='true']) {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 130px;
+    border: none;
+    border-radius: var(--radius-md);
+}
+
+.article-body .article-figure--float-right svg[data-explicit-size='true'],
+.article-body .article-figure--float-left svg[data-explicit-size='true'] {
+    max-width: 100%;
     height: auto;
     border: none;
     border-radius: var(--radius-md);
@@ -317,16 +328,19 @@
 @media (min-width: 640px) {
     .article-body .article-figure--float-right {
         float: right;
-        width: 30%;
-        max-width: 260px;
-        margin: 0.25rem 0 1rem 1.5rem;
+        margin: 0.2rem 0rem 0rem 1.5rem;
     }
 
     .article-body .article-figure--float-left {
         float: left;
-        width: 30%;
-        max-width: 260px;
-        margin: 0.25rem 1.5rem 1rem 0;
+        margin: 0.2rem 1.5rem 0.75rem 0;
+    }
+
+    .article-body .article-figure--float-right img,
+    .article-body .article-figure--float-left img,
+    .article-body .article-figure--float-right svg:not([data-explicit-size='true']),
+    .article-body .article-figure--float-left svg:not([data-explicit-size='true']) {
+        max-height: 105px;
     }
 }
 
