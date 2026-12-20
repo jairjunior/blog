@@ -54,6 +54,7 @@
                                 aria-label="Menu do usuário"
                                 aria-expanded="false"
                                 aria-controls="profileDropdown"
+                                popovertarget="profileDropdown"
                                 data-drawer-inert-target
                             >
                                 <% if (headerAvatarSrc) { %>
@@ -65,7 +66,7 @@
                                 <% } %>
                             </button>
 
-                            <div id="profileDropdown" class="profile-dropdown" aria-label="Opções da conta">
+                            <div id="profileDropdown" class="profile-dropdown" popover="auto" aria-label="Opções da conta">
                                 <div class="dropdown-header">
                                     <span class="dropdown-header-name"><%= safeUser.firstName %> <%= safeUser.lastName %></span>
                                     <span class="dropdown-header-email"><%= safeUser.email %></span>

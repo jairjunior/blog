@@ -11,7 +11,12 @@ import {
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
-import { bindInputReset, validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
+import {
+    bindInputReset,
+    validateEmailField,
+    getHoneypotValue,
+    initPostInteractionValidation
+} from './ui/form-helpers.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     const forgotForm = document.getElementById('forgotForm');
@@ -24,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmitting = false;
 
     bindInputReset([emailInput], feedbackMessage);
+    initPostInteractionValidation(forgotForm);
 
     forgotForm.addEventListener('submit', async (event) => {
         event.preventDefault();

@@ -255,7 +255,12 @@
     padding: 0 0.5rem 1.25rem;
 }
 
+/* Keep padding collapsed while hidden="until-found" uses native content-visibility: hidden */
 .recent-article-panel[hidden] {
+    padding-block: 0;
+}
+
+.recent-article-panel[hidden]:not([hidden='until-found']) {
     display: none;
 }
 

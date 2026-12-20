@@ -39,15 +39,15 @@
                                             title="Inserir emoji"
                                             aria-expanded="false"
                                             aria-controls="emojiPickerPopover"
+                                            popovertarget="emojiPickerPopover"
                                         >
                                             <%- include('icon', { name: 'smiley', size: 20 }) %>
                                         </button>
                                         <div
                                             id="emojiPickerPopover"
-                                            class="emoji-popover hidden"
-                                            role="dialog"
+                                            class="emoji-popover"
+                                            popover="auto"
                                             aria-label="Selecionar emoji"
-                                            aria-hidden="true"
                                         ></div>
                                     </div>
 

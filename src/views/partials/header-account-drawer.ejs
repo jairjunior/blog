@@ -5,12 +5,10 @@
   and My Comments (with inline delete confirmation) in a scrollable left drawer.
   ========================================================================== -%>
 <% if (safeUser && safeUser.isVerified === true) { %>
-    <div
+    <dialog
         id="accountActivityDrawer"
         class="account-drawer-overlay"
-        role="dialog"
-        aria-modal="true"
-        aria-hidden="true"
+        closedby="any"
         aria-labelledby="accountDrawerTitle"
     >
         <aside class="account-drawer-panel">
@@ -115,5 +113,5 @@
                 </button>
             </footer>
         </aside>
-    </div>
+    </dialog>
 <% } %>

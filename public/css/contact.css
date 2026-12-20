@@ -88,19 +88,8 @@
  * ========================================================================== */
 
 .contact-modal-overlay {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-        opacity 0.45s ease,
-        visibility 0.45s ease;
-}
-
-.contact-modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
+    width: calc(100% - 2rem);
+    max-width: 450px;
 }
 
 .contact-modal-card {
@@ -112,12 +101,6 @@
     padding: 1.5rem;
     box-shadow: var(--shadow-lg);
     position: relative;
-    transform: translateY(10px);
-    transition: transform 0.25s ease;
-}
-
-.contact-modal-overlay.active .contact-modal-card {
-    transform: translateY(0);
 }
 
 .contact-modal-header {

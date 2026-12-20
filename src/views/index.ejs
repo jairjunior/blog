@@ -167,11 +167,13 @@
 
                 <div class="horizontal-cards-grid">
                     <% engagementHighlights.forEach((article) => { %>
-                        <%- include('partials/article-card', {
-                            article,
-                            variant: 'horizontal',
-                            showCategory: true
-                        }) %>
+                        <div class="article-card-slot">
+                            <%- include('partials/article-card', {
+                                article,
+                                variant: 'horizontal',
+                                showCategory: true
+                            }) %>
+                        </div>
                     <% }) %>
                 </div>
             </section>

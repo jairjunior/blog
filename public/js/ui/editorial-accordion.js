@@ -36,7 +36,8 @@ function setAccordionItemState(item, isOpen) {
     if (isOpen) {
         panel.removeAttribute('hidden');
     } else {
-        panel.setAttribute('hidden', '');
+        // Keep collapsed summaries discoverable via native Find-in-Page (degrades to plain hidden in Safari)
+        panel.setAttribute('hidden', 'until-found');
     }
 }
 
@@ -87,6 +88,15 @@ function setupEditorialAccordion(container) {
             setAccordionItemState(item, false);
             trigger.focus();
         });
+
+        // Mirror native Find-in-Page (`hidden="until-found"`) reveals into ARIA & exclusive state
+        const panel = item.querySelector('[data-accordion-panel]');
+        if (panel) {
+            panel.addEventListener('beforematch', () => {
+                collapseOthers(item);
+                setAccordionItemState(item, true);
+            });
+        }
     });
 }
 

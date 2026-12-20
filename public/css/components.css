@@ -63,6 +63,22 @@
     cursor: not-allowed;
 }
 
+/* Post-interaction validation states (never flags untouched fields on load) */
+:is(.form-input, .contact-form-input, .reauth-modal-input):is(
+    :user-invalid,
+    .user-invalid-fallback
+) {
+    border-color: var(--status-danger-text);
+    background-color: var(--status-danger-bg);
+}
+
+:is(.form-input, .contact-form-input, .reauth-modal-input):is(
+        :user-valid,
+        .user-valid-fallback
+    ):not([type='hidden']) {
+    border-color: var(--status-success-text);
+}
+
 /* ==========================================================================
  * Password Input Wrapper & Visibility Toggle
  * ========================================================================== */
@@ -192,20 +208,76 @@
 }
 
 /* ==========================================================================
- * Unified Modal Overlay Foundation & Circular Close Button
+ * Unified Native <dialog> Foundation, Top-Layer Transitions & Close Button
  * ========================================================================== */
+
+dialog:modal {
+    overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+    background-color: rgb(15 23 42 / 0);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
 
 .contact-modal-overlay,
 .reauth-modal,
 .confirm-modal,
 .search-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background-color: var(--surface-backdrop);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    z-index: var(--z-modal);
-    padding: 1rem;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
+    max-width: calc(100vw - 2rem);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.24s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .contact-modal-overlay,
+    .reauth-modal,
+    .confirm-modal,
+    .search-modal-overlay {
+        transform: scale(0.96) translateY(-8px);
+    }
+}
+
+:is(.contact-modal-overlay, .reauth-modal, .confirm-modal, .search-modal-overlay)[open]:where(
+        :not([data-closing])
+    ) {
+    opacity: 1;
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1) translateY(0);
+
+        @starting-style {
+            transform: scale(0.96) translateY(-8px);
+        }
+    }
+
+    &::backdrop {
+        background-color: var(--surface-backdrop);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+
+        @starting-style {
+            background-color: rgb(15 23 42 / 0);
+        }
+    }
 }
 
 .modal-close-btn,
@@ -242,17 +314,6 @@
 .search-close-btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
-}
-
-@keyframes modalScaleIn {
-    from {
-        opacity: 0;
-        transform: scale(0.95) translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
 }
 
 /* ==========================================================================

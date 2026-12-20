@@ -504,7 +504,21 @@
     }
 }
 
-@media (min-width: 640px) {
+.article-card-slot {
+    container: card-slot / inline-size;
+    display: flex;
+    min-width: 0;
+}
+
+.article-card-slot > .article-card {
+    width: 100%;
+}
+
+.home-hero-main {
+    container: card-hero / inline-size;
+}
+
+@container card-slot (min-width: 440px) {
     .article-card--horizontal {
         flex-direction: row;
         align-items: stretch;
@@ -519,13 +533,9 @@
         height: 100%;
         min-height: 165px;
     }
-
-    .ranked-cards-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
-@media (min-width: 960px) {
+@container card-hero (min-width: 760px) {
     .article-card--hero {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
@@ -539,7 +549,15 @@
     .article-card--hero .article-info {
         padding: 1.85rem 2rem 1.85rem 1.5rem;
     }
+}
 
+@media (min-width: 640px) {
+    .ranked-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 960px) {
     /* Subtle fanned overlap deck (01 on top at left -> 04 underneath at right) */
     .ranked-cards-grid {
         display: flex;

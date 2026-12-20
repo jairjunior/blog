@@ -46,27 +46,74 @@ const COMMENT_EMOJIS = [
 ];
 
 /**
+ * Positions an open emoji popover above its trigger button (falling back below
+ * if near the top edge) when CSS Anchor Positioning is unsupported.
+ *
+ * @param {HTMLElement} buttonEl - Trigger button element.
+ * @param {HTMLElement} popoverEl - Open popover element.
+ */
+function positionEmojiPopoverFallback(buttonEl, popoverEl) {
+    const margin = 12;
+    const gap = 8;
+    const btnRect = buttonEl.getBoundingClientRect();
+    const popRect = popoverEl.getBoundingClientRect();
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+
+    let left = btnRect.left;
+    left = Math.max(margin, Math.min(left, viewportW - popRect.width - margin));
+
+    let top = btnRect.top - popRect.height - gap;
+    if (top < margin) {
+        top = Math.min(viewportH - popRect.height - margin, btnRect.bottom + gap);
+    }
+
+    popoverEl.style.inset = 'auto';
+    popoverEl.style.margin = '0';
+    popoverEl.style.left = `${Math.round(left)}px`;
+    popoverEl.style.top = `${Math.round(top)}px`;
+}
+
+/**
  * Initializes the lightweight native emoji picker popover bound to a textarea.
- * Inserts chosen emojis at the exact cursor/selection position while respecting
- * `maxLength` and providing accessible Escape / outside-click dismissal.
- * Returns a `destroy()` cleanup function for dynamically mounted editors.
+ * Uses native `popover="auto"` when supported for top-layer promotion and
+ * light-dismiss, falling back gracefully in environments without `showPopover`.
  *
  * @param {object} config - Picker DOM references.
  * @param {HTMLButtonElement | null} config.buttonEl - Toggle button element.
- * @param {HTMLElement | null} config.popoverEl - Popover dialog container.
+ * @param {HTMLElement | null} config.popoverEl - Popover container.
  * @param {HTMLTextAreaElement | null} config.textareaEl - Target comment textarea.
- * @returns {() => void} Cleanup callback removing button and global listeners.
+ * @returns {() => void} Cleanup callback removing listeners.
  */
 export function initEmojiPicker({ buttonEl, popoverEl, textareaEl }) {
     if (!buttonEl || !popoverEl || !textareaEl) return () => {};
 
-    const openPopover = () => {
+    const supportsNativePopover =
+        typeof HTMLElement !== 'undefined' &&
+        'showPopover' in HTMLElement.prototype &&
+        popoverEl.hasAttribute('popover');
+
+    const supportsAnchorPositioning = Boolean(
+        typeof CSS !== 'undefined' && CSS.supports?.('position-area', 'block-start')
+    );
+
+    const openPopoverFallback = () => {
         popoverEl.classList.remove('hidden');
         popoverEl.setAttribute('aria-hidden', 'false');
         buttonEl.setAttribute('aria-expanded', 'true');
     };
 
     const closePopover = (restoreButtonFocus = false) => {
+        if (supportsNativePopover) {
+            if (popoverEl.matches(':popover-open')) {
+                popoverEl.hidePopover();
+            }
+            if (restoreButtonFocus) {
+                buttonEl.focus();
+            }
+            return;
+        }
+
         if (popoverEl.classList.contains('hidden')) return;
         popoverEl.classList.add('hidden');
         popoverEl.setAttribute('aria-hidden', 'true');
@@ -106,10 +153,44 @@ export function initEmojiPicker({ buttonEl, popoverEl, textareaEl }) {
     });
     popoverEl.appendChild(fragment);
 
+    if (supportsNativePopover) {
+        const handleToggle = (event) => {
+            const isOpen = event.newState === 'open';
+            buttonEl.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen && !supportsAnchorPositioning) {
+                positionEmojiPopoverFallback(buttonEl, popoverEl);
+            }
+        };
+
+        const repositionIfOpen = () => {
+            if (!supportsAnchorPositioning && popoverEl.matches(':popover-open')) {
+                positionEmojiPopoverFallback(buttonEl, popoverEl);
+            }
+        };
+
+        popoverEl.addEventListener('toggle', handleToggle);
+        if (!supportsAnchorPositioning) {
+            window.addEventListener('resize', repositionIfOpen, { passive: true });
+            window.addEventListener('scroll', repositionIfOpen, { passive: true });
+        }
+
+        return () => {
+            popoverEl.removeEventListener('toggle', handleToggle);
+            if (!supportsAnchorPositioning) {
+                window.removeEventListener('resize', repositionIfOpen);
+                window.removeEventListener('scroll', repositionIfOpen);
+            }
+        };
+    }
+
+    /* Fallback for environments without native Popover API (e.g., jsdom) */
+    popoverEl.classList.add('hidden');
+    popoverEl.setAttribute('aria-hidden', 'true');
+
     const handleButtonClick = (event) => {
         event.stopPropagation();
         if (popoverEl.classList.contains('hidden')) {
-            openPopover();
+            openPopoverFallback();
         } else {
             closePopover(false);
         }

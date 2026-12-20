@@ -11,7 +11,11 @@ import {
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
-import { bindInputReset, validatePasswordPair } from './ui/form-helpers.js';
+import {
+    bindInputReset,
+    validatePasswordPair,
+    initPostInteractionValidation
+} from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 import {
     initPasswordStrengthMeters,
@@ -49,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmitting = false;
 
     bindInputReset(passwordInputs, feedbackMessage);
+    initPostInteractionValidation(resetPasswordForm);
     initPasswordVisibilityToggles(resetPasswordForm);
     initPasswordStrengthMeters(resetPasswordForm);
     initPasswordMatchIndicators(resetPasswordForm);

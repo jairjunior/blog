@@ -10,43 +10,63 @@
  * ========================================================================== */
 
 .account-drawer-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-modal);
-    background-color: var(--surface-backdrop);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    display: flex;
-    justify-content: flex-start;
-    align-items: stretch;
+    width: min(92vw, 440px);
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 auto 0 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    overflow: hidden;
     opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-        opacity 0.28s ease,
-        visibility 0.28s ease;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.28s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
 }
 
-.account-drawer-overlay.is-open {
+@media (prefers-reduced-motion: no-preference) {
+    .account-drawer-overlay {
+        transform: translateX(-100%);
+    }
+}
+
+.account-drawer-overlay[open]:where(:not([data-closing])) {
     opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+
+    @starting-style {
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        transform: translateX(0);
+
+        @starting-style {
+            transform: translateX(-100%);
+        }
+    }
+
+    &::backdrop {
+        background-color: var(--surface-backdrop);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+
+        @starting-style {
+            background-color: rgb(15 23 42 / 0);
+        }
+    }
 }
 
 .account-drawer-panel {
-    width: min(92vw, 440px);
+    width: 100%;
     height: 100%;
     background-color: var(--surface-overlay);
     border-right: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
-    transform: translateX(-100%);
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.account-drawer-overlay.is-open .account-drawer-panel {
-    transform: translateX(0);
 }
 
 /* ==========================================================================
