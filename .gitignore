@@ -45,6 +45,8 @@ public/content/**
 storage/avatars/*
 !storage/avatars/.gitkeep
 !storage/avatars/presets/
+storage/avatars/presets/*
+!storage/avatars/presets/.gitkeep
 
 # Strategic & business documentation (keep only versioned ADRs)
 docs/*

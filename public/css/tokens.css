@@ -32,6 +32,7 @@
     --accent-primary-hover: #15454f;
     --accent-soft: #eef7f9;
     --accent-soft-hover: #dceef2;
+    --illustration-accent: #1d5b68;
     --editorial-underline-important: #0e8a9c;
     --hero-banner-bg-start: #123a44;
     --hero-banner-bg-end: #1d5b68;
@@ -104,6 +105,24 @@
     --z-drawer: 1000;
     --z-drawer-toggle: 1001;
     --z-modal: 9999;
+
+    /* 11. Code-IDE Component Surfaces & Syntax Palette (Light+) */
+    --code-ide-surface: #f8fafc;
+    --code-ide-chrome: #eef2f6;
+    --code-ide-tab-active: #ffffff;
+    --code-ide-tab-hover: #e2e8f0;
+    --code-ide-gutter: #64748b;
+    --code-ide-lock-scrim: rgb(248 250 252 / 0.72);
+    --code-ide-tok-kw: #7c3aed;
+    --code-ide-tok-type: #0f766e;
+    --code-ide-tok-str: #15803d;
+    --code-ide-tok-num: #c2410c;
+    --code-ide-tok-cmt: #64748b;
+    --code-ide-tok-fn: #1d4ed8;
+    --code-ide-tok-ann: #b45309;
+    --code-ide-tok-prop: #0369a1;
+    --code-ide-tok-tag: #be123c;
+    --code-ide-tok-attr: #6d28d9;
 }
 
 [data-theme='dark'] {
@@ -131,6 +150,7 @@
     --accent-primary-hover: #7dd6e3;
     --accent-soft: #122b32;
     --accent-soft-hover: #173841;
+    --illustration-accent: #2a6f7f;
     --editorial-underline-important: var(--accent-primary);
     --hero-banner-bg-start: #0c1f26;
     --hero-banner-bg-end: #143640;
@@ -174,4 +194,22 @@
     --shadow-md: 0 6px 16px rgb(0 0 0 / 0.45);
     --shadow-lg: 0 14px 32px rgb(0 0 0 / 0.6);
     --shadow-tab-drop: 0 6px 4px rgb(0 0 0 / 0.4);
+
+    /* 8. Code-IDE Component Surfaces & Syntax Palette (Dark+) */
+    --code-ide-surface: #0f1720;
+    --code-ide-chrome: #16202b;
+    --code-ide-tab-active: #0f1720;
+    --code-ide-tab-hover: #1e2a38;
+    --code-ide-gutter: #64748b;
+    --code-ide-lock-scrim: rgb(11 17 22 / 0.72);
+    --code-ide-tok-kw: #c084fc;
+    --code-ide-tok-type: #5cc4d3;
+    --code-ide-tok-str: #86efac;
+    --code-ide-tok-num: #fdba74;
+    --code-ide-tok-cmt: #7c8fa6;
+    --code-ide-tok-fn: #7dd3fc;
+    --code-ide-tok-ann: #fcd34d;
+    --code-ide-tok-prop: #93c5fd;
+    --code-ide-tok-tag: #fda4af;
+    --code-ide-tok-attr: #d8b4fe;
 }

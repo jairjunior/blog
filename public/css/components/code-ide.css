@@ -1,0 +1,768 @@
+/* ==========================================================================
+ * PORTABLE COMPONENT: VS Code-Inspired Code-IDE Viewer
+ * Self-contained styles for multi-tab syntax-highlighted code frames,
+ * horizontal tab rail with overflow controls, always-visible top-bar
+ * language badge, line-number toggle, copy action, upward auth popover,
+ * Zero-Trust locked-tab blur overlay, and bottom status bar.
+ * Consumes semantic design tokens from `tokens.css` (Light & Dark Mode).
+ * ========================================================================== */
+
+.code-ide {
+    position: relative;
+    margin: 1.75rem 0;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    background-color: var(--code-ide-surface);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    font-family: var(--font-sans);
+}
+
+/* ==========================================================================
+ * 1. Top Chrome (Tab Rail + Language Badge + Actions)
+ * ========================================================================== */
+
+.code-ide-header {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.65rem;
+    background-color: var(--code-ide-chrome);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.code-ide-tabs-shell {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.code-ide-tabs-viewport {
+    display: flex;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+}
+
+.code-ide-tabs-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.code-ide-rail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.85rem;
+    padding: 0;
+    border: 0;
+    background-color: var(--code-ide-chrome);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition:
+        background-color 140ms ease-out,
+        color 140ms ease-out;
+}
+
+.code-ide-rail-btn--prev {
+    border-right: 1px solid var(--border-subtle);
+}
+
+.code-ide-rail-btn--next {
+    border-left: 1px solid var(--border-subtle);
+}
+
+.code-ide-rail-btn:hover:not(:disabled) {
+    background-color: var(--code-ide-tab-hover);
+    color: var(--text-primary);
+}
+
+.code-ide-rail-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.code-ide-rail-btn[hidden] {
+    display: none;
+}
+
+.code-ide-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex: 0 0 auto;
+    max-width: calc(100% / 3);
+    min-width: 0;
+    padding: 0.55rem 0.95rem;
+    border: 0;
+    border-right: 1px solid var(--border-subtle);
+    border-top: 2px solid transparent;
+    background-color: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease-out,
+        color 140ms ease-out;
+}
+
+.code-ide[data-tab-count='1'] .code-ide-tab {
+    max-width: 100%;
+}
+
+.code-ide[data-tab-count='2'] .code-ide-tab {
+    max-width: 50%;
+}
+
+.code-ide-tab-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.code-ide-tab:hover:not(.is-active) {
+    background-color: var(--code-ide-tab-hover);
+    color: var(--text-primary);
+}
+
+.code-ide-tab.is-active {
+    background-color: var(--code-ide-tab-active);
+    color: var(--text-primary);
+    border-top-color: var(--accent-primary);
+}
+
+.code-ide-tab:focus-visible,
+.code-ide-rail-btn:focus-visible,
+.code-ide-action-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+.code-ide-tab-lock {
+    display: inline-flex;
+    align-items: center;
+    color: var(--status-warning-indicator);
+}
+
+.code-ide-tab-lock.is-unlocked {
+    color: var(--status-success-text);
+}
+
+/* ==========================================================================
+ * 2. Top-Right Actions (Always-Visible Language Badge + Line Toggle + Copy)
+ * ========================================================================== */
+
+.code-ide-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex: 0 0 auto;
+    padding: 0.3rem 0.55rem 0.3rem 0.25rem;
+}
+
+.code-ide-lang-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.48rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+    user-select: none;
+}
+
+.code-ide-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 1.85rem;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-elevated);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease-out,
+        border-color 140ms ease-out,
+        color 140ms ease-out;
+}
+
+.code-ide-action-btn:hover {
+    background-color: var(--surface-interactive-hover);
+    border-color: var(--border-control);
+    color: var(--text-primary);
+}
+
+.code-ide-action-btn.is-gated {
+    opacity: 0.78;
+}
+
+.code-ide-action-btn.is-copied {
+    background-color: var(--status-success-bg);
+    border-color: var(--status-success-border);
+    color: var(--status-success-text);
+}
+
+.code-ide-btn-lines[aria-pressed='false'] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.code-ide-icon {
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+ * 3. Editor Canvas, Line Numbers & Syntax Tokens
+ * ========================================================================== */
+
+.code-ide-body {
+    position: relative;
+}
+
+.code-ide-panel {
+    position: relative;
+}
+
+.code-ide-panel[hidden] {
+    display: none;
+}
+
+/* Override generic `.article-body pre` chrome inside `.code-ide` */
+.article-body .code-ide .code-ide-pre,
+.code-ide .code-ide-pre {
+    --code-ide-line-h: 1.305rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    overflow: auto;
+    scrollbar-width: thin;
+    max-height: calc(var(--code-ide-line-h) * 20 + 1.5rem);
+    font-family: var(--font-mono);
+    font-size: 0.87rem;
+    line-height: 1.5;
+    tab-size: 4;
+}
+
+/* Fixed stable workspace height across multi-tab & locked frames (1 to 20 lines; 12+ when locked) */
+.code-ide[data-frame-lines] .code-ide-pre {
+    height: calc(var(--code-ide-line-h) * var(--code-ide-lines) + 1.5rem);
+}
+
+.code-ide[data-frame-lines='1'] {
+    --code-ide-lines: 1;
+}
+
+.code-ide[data-frame-lines='2'] {
+    --code-ide-lines: 2;
+}
+
+.code-ide[data-frame-lines='3'] {
+    --code-ide-lines: 3;
+}
+
+.code-ide[data-frame-lines='4'] {
+    --code-ide-lines: 4;
+}
+
+.code-ide[data-frame-lines='5'] {
+    --code-ide-lines: 5;
+}
+
+.code-ide[data-frame-lines='6'] {
+    --code-ide-lines: 6;
+}
+
+.code-ide[data-frame-lines='7'] {
+    --code-ide-lines: 7;
+}
+
+.code-ide[data-frame-lines='8'] {
+    --code-ide-lines: 8;
+}
+
+.code-ide[data-frame-lines='9'] {
+    --code-ide-lines: 9;
+}
+
+.code-ide[data-frame-lines='10'] {
+    --code-ide-lines: 10;
+}
+
+.code-ide[data-frame-lines='11'] {
+    --code-ide-lines: 11;
+}
+
+.code-ide[data-frame-lines='12'] {
+    --code-ide-lines: 12;
+}
+
+.code-ide[data-frame-lines='13'] {
+    --code-ide-lines: 13;
+}
+
+.code-ide[data-frame-lines='14'] {
+    --code-ide-lines: 14;
+}
+
+.code-ide[data-frame-lines='15'] {
+    --code-ide-lines: 15;
+}
+
+.code-ide[data-frame-lines='16'] {
+    --code-ide-lines: 16;
+}
+
+.code-ide[data-frame-lines='17'] {
+    --code-ide-lines: 17;
+}
+
+.code-ide[data-frame-lines='18'] {
+    --code-ide-lines: 18;
+}
+
+.code-ide[data-frame-lines='19'] {
+    --code-ide-lines: 19;
+}
+
+.code-ide[data-frame-lines='20'] {
+    --code-ide-lines: 20;
+}
+
+.article-body .code-ide .code-ide-code,
+.code-ide .code-ide-code {
+    display: block;
+    min-width: max-content;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: inherit;
+    border-radius: 0;
+}
+
+.code-ide-line {
+    display: flex;
+    align-items: baseline;
+    padding: 0 1.15rem 0 0;
+    transition: background-color 100ms ease-out;
+}
+
+.code-ide-line:hover {
+    background-color: var(--surface-interactive-hover);
+}
+
+.code-ide-line-no {
+    flex: 0 0 auto;
+    min-width: 3.1rem;
+    padding: 0 0.95rem 0 0.75rem;
+    color: var(--code-ide-gutter);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    opacity: 0.78;
+}
+
+.code-ide-line-code {
+    flex: 1 1 auto;
+    white-space: pre;
+}
+
+.code-ide.is-lines-hidden .code-ide-line-no {
+    display: none;
+}
+
+.code-ide.is-lines-hidden .code-ide-line {
+    padding-left: 1.15rem;
+}
+
+/* Semantic Syntax Highlighting Tokens */
+.code-ide-tok-kw {
+    color: var(--code-ide-tok-kw);
+    font-weight: 600;
+}
+
+.code-ide-tok-type {
+    color: var(--code-ide-tok-type);
+}
+
+.code-ide-tok-str {
+    color: var(--code-ide-tok-str);
+}
+
+.code-ide-tok-num {
+    color: var(--code-ide-tok-num);
+}
+
+.code-ide-tok-cmt {
+    color: var(--code-ide-tok-cmt);
+    font-style: italic;
+}
+
+.code-ide-tok-fn {
+    color: var(--code-ide-tok-fn);
+}
+
+.code-ide-tok-ann {
+    color: var(--code-ide-tok-ann);
+}
+
+.code-ide-tok-prop {
+    color: var(--code-ide-tok-prop);
+}
+
+.code-ide-tok-tag {
+    color: var(--code-ide-tok-tag);
+}
+
+.code-ide-tok-attr {
+    color: var(--code-ide-tok-attr);
+}
+
+/* ==========================================================================
+ * 4. Zero-Trust Locked Tab Blur & Accessible CTA Overlay
+ * ========================================================================== */
+
+.code-ide-pre--blurred {
+    filter: blur(5px);
+    opacity: 0.65;
+    user-select: none;
+    pointer-events: none;
+}
+
+.code-ide-lock-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background-color: var(--code-ide-lock-scrim);
+    backdrop-filter: blur(2px);
+}
+
+.code-ide-lock-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    width: min(23rem, 100%);
+    padding: 1.15rem 1.35rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-overlay);
+    box-shadow: var(--shadow-md);
+    text-align: center;
+}
+
+.code-ide-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+}
+
+.article-body .code-ide-lock-card p.code-ide-lock-title,
+.code-ide-lock-title {
+    width: 100%;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-align-last: center;
+    hyphens: none;
+}
+
+.article-body .code-ide-lock-card p.code-ide-lock-text,
+.code-ide-lock-text {
+    width: 100%;
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    line-height: 1.45;
+    text-align: center;
+    text-align-last: center;
+    hyphens: none;
+}
+
+.code-ide-lock-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    margin-top: 0.25rem;
+    padding: 0.48rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+    transition: background-color 140ms ease-out;
+}
+
+.code-ide-lock-cta:hover {
+    background-color: var(--accent-primary-hover);
+    color: var(--text-on-accent);
+}
+
+/* ==========================================================================
+ * 5. Bottom VS Code Status Bar
+ * ========================================================================== */
+
+.code-ide-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.34rem 0.75rem;
+    background-color: var(--code-ide-chrome);
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.3;
+    user-select: none;
+}
+
+.code-ide-status-left,
+.code-ide-status-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.code-ide-indent-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+}
+
+.code-ide-indent-input {
+    width: 2.75rem;
+    height: 1.4rem;
+    padding: 0 0.25rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xs);
+    background-color: var(--surface-elevated);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.code-ide-indent-input.is-gated {
+    opacity: 0.75;
+    cursor: pointer;
+}
+
+.code-ide-indent-input:focus-visible,
+.code-ide-help-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+}
+
+.code-ide-status-sep {
+    opacity: 0.5;
+}
+
+.code-ide-help-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+        background-color 140ms ease-out,
+        color 140ms ease-out,
+        border-color 140ms ease-out;
+}
+
+.code-ide-help-btn:hover,
+.code-ide-help-btn[aria-expanded='true'] {
+    background-color: var(--surface-elevated);
+    border-color: var(--border-subtle);
+    color: var(--accent-primary);
+}
+
+/* ==========================================================================
+ * 6. Shared Upward Popover (Auth & Help, Mounted on `document.body`)
+ * ========================================================================== */
+
+.code-ide-popover {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: var(--z-popover);
+    max-width: min(22.5rem, calc(100vw - 24px));
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    line-height: 1.45;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+        opacity 140ms ease-out,
+        transform 140ms ease-out;
+}
+
+.code-ide-help-title {
+    margin: 0 0 0.4rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+}
+
+.code-ide-help-list {
+    margin: 0;
+    padding-left: 1.05rem;
+}
+
+.code-ide-help-list li {
+    margin-bottom: 0.3rem;
+}
+
+.code-ide-help-list li:last-child {
+    margin-bottom: 0;
+}
+
+.code-ide-popover[hidden] {
+    display: none;
+}
+
+.code-ide-popover.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.code-ide-popover::after {
+    content: '';
+    position: absolute;
+    left: var(--code-ide-arrow-x, 50%);
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background-color: var(--surface-overlay);
+    border-right: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+.code-ide-popover[data-placement='bottom']::after {
+    bottom: auto;
+    top: -6px;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--border-default);
+    border-top: 1px solid var(--border-default);
+}
+
+.code-ide-popover a {
+    color: var(--text-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+ * 7. Responsive Mobile Refinements (< 640px)
+ * ========================================================================== */
+
+@media (max-width: 639px) {
+    .code-ide-tab {
+        padding: 0.5rem 0.72rem;
+        font-size: 0.76rem;
+    }
+
+    .code-ide-tab-label {
+        max-width: 25ch;
+    }
+
+    .code-ide-actions {
+        gap: 0.25rem;
+        padding: 0.25rem 0.4rem 0.25rem 0.15rem;
+    }
+
+    .code-ide-copy-label {
+        display: none;
+    }
+
+    .code-ide-action-btn {
+        padding: 0.25rem 0.42rem;
+    }
+
+    .code-ide-line-no {
+        min-width: 2.45rem;
+        padding: 0 0.65rem 0 0.5rem;
+    }
+
+    .code-ide-statusbar {
+        padding: 0.3rem 0.55rem;
+        gap: 0.4rem;
+    }
+
+    .code-ide-status-lines,
+    .code-ide-status-sep {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .code-ide-tabs-viewport {
+        scroll-behavior: auto;
+    }
+
+    .code-ide-popover {
+        transition: none;
+    }
+}

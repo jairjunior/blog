@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-19
+
+### Added
+- **Portable VS Code-Style Code-IDE Component (`src/components/code-ide/`, `public/js/components/code-ide.js`, `public/css/components/code-ide.css` — [ADR-0007](docs/adr/0007-adopt-portable-zero-dependency-code-ide-and-zero-trust-ssr-locking.md)):**
+  - Added zero-dependency, portable SSR syntax highlighting (`O(n)` single-pass, ReDoS-safe and CWE-79 HTML-escaped) supporting 16 languages and aliases with Light+ and Dark+ token palettes in `public/css/tokens.css`, plus standalone portability guide (`src/components/code-ide/README.md`).
+  - Added single-block `<pre><code class="language-...">` and multi-tab `<code-tabs>` rendering with `data-tab-name`, horizontal overflow rail (`‹`/`›` arrows), bounded non-circular keyboard tab navigation (`ArrowLeft`, `ArrowRight`, `Home`, `End`), proportional tab-title truncation (`100%` / `50%` / `33.3%`, max `25ch` on mobile `< 640px`), status-bar language indicator, and Help (`?`) popover.
+  - Added verified-only interactive controls (`Copiar` active-tab clipboard extraction without line numbers, `#` line-number toggle, and live `1–8` spaces `Recuo` `<input type="number">` normalized to `2` spaces by default on SSR), prompting guests and unverified readers via an upward personalized auth popover.
+  - Implemented Zero-Trust SSR redaction for `data-tab-locked` tabs: real code is never transmitted to unauthenticated or unverified sessions (replaced on the server by blurred placeholder lines and a centered CTA card), while verified readers see an open-padlock tab badge and full source.
+  - Stabilized workspace frame height across tabs (`1–20` lines for unlocked frames, `12–20` lines when a locked tab is present) without numbering blank overflow space.
+- **Aspect-Ratio Sizing for Inline SVGs (`src/utils/editorialInlineSvg.js`, `public/css/article.css`):**
+  - Added single-axis `width`/`height` dimension propagation for `<img data-inline-svg>` automatically preserving SVG `viewBox` aspect ratios, prioritized explicit HTML dimensions over the 30% float cap, and added `--illustration-accent` (`#2a6f7f` in Dark Mode) for large vector fills.
+- Added unit and `jsdom` test suites (`tests/unit/codeIde.test.js`, `tests/unit/clientCodeIde.test.js`) and expanded `tests/unit/editorialInlineSvg.test.js` (**227 passing tests across 102 suites**).
+
+### Changed
+- **Repository & Asset Hygiene (`.gitignore`, `storage/avatars/presets/.gitkeep`, `tests/integration/account-and-media.test.js`):**
+  - Stopped tracking the 24 preset avatar `.webp` binaries in Git while preserving `.gitkeep` and making the `/media/avatars/:filename` integration test self-provisioning in clean CI environments.
+- Updated `src/data/editorial-glossary.json` entries and reduced `<underline-important>` stroke thickness to `1.2px` in `public/css/editorial-inline.css`.
+
 ## [1.15.0] - 2026-12-18
 
 ### Added

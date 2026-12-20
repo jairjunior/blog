@@ -19,6 +19,7 @@ const {
     hydrateEditorialTipArticlesHtml
 } = require('./editorialGlossary');
 const { hydrateEditorialInlineSvgs } = require('./editorialInlineSvg');
+const { hydrateCodeIdeHtml } = require('../components/code-ide');
 const { printConsoleWarning } = require('./logger');
 
 /**
@@ -35,7 +36,14 @@ const { printConsoleWarning } = require('./logger');
  */
 async function hydrateEditorialArticleContent(
     rawHtml,
-    { articleSlug, isProduction, fetchArticlePreviewsBySlugs }
+    {
+        articleSlug,
+        isProduction,
+        fetchArticlePreviewsBySlugs,
+        authState = 'guest',
+        loginUrl = '/login',
+        verifyUrl = '/informacoes-para-verificar-conta'
+    }
 ) {
     if (typeof rawHtml !== 'string') {
         return { content: rawHtml, readingMinutes: null };
@@ -90,6 +98,12 @@ async function hydrateEditorialArticleContent(
                       `Could not inline <img data-inline-svg src="${missingSrc}"> in article "${articleSlug}".`
                   )
             : undefined
+    });
+
+    hydratedContent = hydrateCodeIdeHtml(hydratedContent, {
+        authState,
+        loginUrl,
+        verifyUrl
     });
 
     return { content: hydratedContent, readingMinutes };

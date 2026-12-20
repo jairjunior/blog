@@ -20,6 +20,10 @@ const DATA_INLINE_SVG_ATTR_PATTERN =
     /\bdata-inline-svg(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=\s|\/?>|$)/i;
 const SRC_ATTR_PATTERN = /\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/i;
 const ALT_ATTR_PATTERN = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i;
+const WIDTH_ATTR_PATTERN = /\bwidth\s*=\s*(?:"(\d+(?:\.\d+)?)"|'(\d+(?:\.\d+)?)'|(\d+(?:\.\d+)?))/i;
+const HEIGHT_ATTR_PATTERN =
+    /\bheight\s*=\s*(?:"(\d+(?:\.\d+)?)"|'(\d+(?:\.\d+)?)'|(\d+(?:\.\d+)?))/i;
+const VIEWBOX_ATTR_PATTERN = /\bviewBox\s*=\s*(?:"([^"]+)"|'([^']+)')/i;
 const UNSAFE_SVG_PATTERN = /<script\b|\bon[a-z]+\s*=/i;
 
 /**
@@ -69,15 +73,47 @@ function resolveSafeContentSvgPath(src, contentRoot) {
 }
 
 /**
+ * Extracts a positive numeric dimension from a regex match.
+ *
+ * @param {RegExpExecArray | null} match
+ * @returns {number | null}
+ */
+function parsePositiveDimension(match) {
+    if (!match) return null;
+    const raw = match[1] || match[2] || match[3];
+    const num = Number(raw);
+    return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
+}
+
+/**
+ * Parses intrinsic width and height from an SVG `viewBox="minX minY width height"`.
+ *
+ * @param {string} svgAttrs
+ * @returns {{ width: number, height: number } | null}
+ */
+function parseViewBoxDimensions(svgAttrs) {
+    const match = VIEWBOX_ATTR_PATTERN.exec(svgAttrs);
+    if (!match) return null;
+    const raw = (match[1] || match[2] || '').trim();
+    const parts = raw.split(/[\s,]+/).map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+    const [, , vbW, vbH] = parts;
+    return vbW > 0 && vbH > 0 ? { width: vbW, height: vbH } : null;
+}
+
+/**
  * Normalizes raw SVG file contents for safe HTML5 inline embedding.
- * Strips XML/DOCTYPE prologs and injects accessible `role="img"` and
- * `aria-label` from the source `<img>` when not already defined on `<svg>`.
+ * Strips XML/DOCTYPE prologs, injects accessible `role="img"` and `aria-label`
+ * from the source `<img>` when missing, and applies explicit `width`/`height`
+ * overrides while automatically preserving the `viewBox` aspect ratio when
+ * only one dimension is provided.
  *
  * @param {string} rawSvg - Raw UTF-8 contents of the `.svg` file.
- * @param {string} fallbackAlt - Optional `alt` text from the source `<img>`.
+ * @param {string} [fallbackAlt=''] - Optional `alt` text from the source `<img>`.
+ * @param {{ width?: number | null, height?: number | null }} [dimensions]
  * @returns {string | null} Clean inline `<svg>` markup, or `null` if invalid/unsafe.
  */
-function normalizeInlineSvgMarkup(rawSvg, fallbackAlt = '') {
+function normalizeInlineSvgMarkup(rawSvg, fallbackAlt = '', dimensions = {}) {
     if (typeof rawSvg !== 'string') return null;
 
     const stripped = rawSvg
@@ -94,8 +130,38 @@ function normalizeInlineSvgMarkup(rawSvg, fallbackAlt = '') {
         return null;
     }
 
+    const reqWidth = dimensions.width || null;
+    const reqHeight = dimensions.height || null;
+
     return stripped.replace(/^<svg\b([^>]*)>/i, (_match, rawAttrs) => {
         let attrs = rawAttrs;
+        const viewBox = parseViewBoxDimensions(attrs);
+
+        let targetWidth = reqWidth;
+        let targetHeight = reqHeight;
+
+        if (reqWidth && !reqHeight && viewBox) {
+            targetHeight = Math.max(1, Math.round(reqWidth * (viewBox.height / viewBox.width)));
+        } else if (reqHeight && !reqWidth && viewBox) {
+            targetWidth = Math.max(1, Math.round(reqHeight * (viewBox.width / viewBox.height)));
+        }
+
+        const isSingleAxisOverride = Boolean(reqWidth) !== Boolean(reqHeight);
+        const differsFromViewBox =
+            Boolean(viewBox) &&
+            ((targetWidth && targetWidth !== Math.round(viewBox.width)) ||
+                (targetHeight && targetHeight !== Math.round(viewBox.height)));
+
+        if (targetWidth || targetHeight) {
+            attrs = attrs.replace(/\s+\bwidth\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            attrs = attrs.replace(/\s+\bheight\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+            if (targetWidth) attrs += ` width="${targetWidth}"`;
+            if (targetHeight) attrs += ` height="${targetHeight}"`;
+            if (isSingleAxisOverride || differsFromViewBox) {
+                attrs += ' data-explicit-size="true"';
+            }
+        }
+
         if (!/\brole\s*=/i.test(attrs)) {
             attrs += ' role="img"';
         }
@@ -148,7 +214,9 @@ function hydrateEditorialInlineSvgs(html, options = {}) {
 
         const altMatch = ALT_ATTR_PATTERN.exec(imgTag);
         const altText = altMatch ? altMatch[1] || altMatch[2] || '' : '';
-        const normalizedSvg = normalizeInlineSvgMarkup(rawSvg, altText);
+        const width = parsePositiveDimension(WIDTH_ATTR_PATTERN.exec(imgTag));
+        const height = parsePositiveDimension(HEIGHT_ATTR_PATTERN.exec(imgTag));
+        const normalizedSvg = normalizeInlineSvgMarkup(rawSvg, altText, { width, height });
 
         if (!normalizedSvg) {
             if (onMissingSvg) onMissingSvg(src);

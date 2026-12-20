@@ -13,6 +13,8 @@
 
 const { describe, it, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const request = require('supertest');
 const sharp = require('sharp');
 
@@ -105,17 +107,43 @@ describe('Integration: Reader Account Area (/conta/*), /api/account/* & /media/a
 
     describe('Hardened Private Media Endpoint (/media/avatars/:filename)', () => {
         it('serves allowlisted WebP preset with strict security headers and blocks path traversal', async () => {
-            const okRes = await request(app).get('/media/avatars/preset-default.webp');
-            assert.equal(okRes.status, 200);
-            assert.equal(okRes.headers['content-type'], 'image/webp');
-            assert.equal(okRes.headers['x-content-type-options'], 'nosniff');
-            assert.equal(okRes.headers['content-security-policy'], "default-src 'none'");
+            const presetPath = path.resolve(
+                __dirname,
+                '../../storage/avatars/presets/preset-default.webp'
+            );
+            let createdTempFixture = false;
+            if (!fs.existsSync(presetPath)) {
+                fs.mkdirSync(path.dirname(presetPath), { recursive: true });
+                // Minimal valid 1x1 WebP binary fixture for CI environments where media assets are untracked
+                fs.writeFileSync(
+                    presetPath,
+                    Buffer.from(
+                        '524946461a000000574542505650384c0d0000002f00000010071011118888fe0700',
+                        'hex'
+                    )
+                );
+                createdTempFixture = true;
+            }
 
-            const traversalRes = await request(app).get('/media/avatars/..%2F..%2Fpackage.json');
-            assert.equal(traversalRes.status, 404);
+            try {
+                const okRes = await request(app).get('/media/avatars/preset-default.webp');
+                assert.equal(okRes.status, 200);
+                assert.equal(okRes.headers['content-type'], 'image/webp');
+                assert.equal(okRes.headers['x-content-type-options'], 'nosniff');
+                assert.equal(okRes.headers['content-security-policy'], "default-src 'none'");
 
-            const unknownRes = await request(app).get('/media/avatars/not-allowed.jpg');
-            assert.equal(unknownRes.status, 404);
+                const traversalRes = await request(app).get(
+                    '/media/avatars/..%2F..%2Fpackage.json'
+                );
+                assert.equal(traversalRes.status, 404);
+
+                const unknownRes = await request(app).get('/media/avatars/not-allowed.jpg');
+                assert.equal(unknownRes.status, 404);
+            } finally {
+                if (createdTempFixture) {
+                    fs.rmSync(presetPath, { force: true });
+                }
+            }
         });
     });
 

@@ -703,11 +703,21 @@ function createArticleDiscoveryService({
             }
         }
 
+        const readerAuthState = currentUser
+            ? currentUser.isVerified === true
+                ? 'verified'
+                : 'unverified'
+            : 'guest';
+        const articlePath = `/artigos/${encodeURIComponent(article.category_slug)}/${encodeURIComponent(article.slug)}`;
+        const loginUrl = `/login?redirectTo=${encodeURIComponent(articlePath)}`;
+
         const { content: hydratedContent, readingMinutes } = await hydrateEditorialArticleContent(
             effectiveArticle.content,
             {
                 articleSlug: article.slug,
                 isProduction: env.isProduction,
+                authState: readerAuthState,
+                loginUrl,
                 fetchArticlePreviewsBySlugs:
                     typeof articleModel.getArticlePreviewsBySlugs === 'function'
                         ? (slugs) => articleModel.getArticlePreviewsBySlugs(slugs)
