@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.17.0] - 2026-12-20
+
+### Changed
+- **Native `<dialog>` Modals, Activity Drawer & Top-Layer Transitions (`public/js/ui/modal.js`, `public/css/components.css`, `public/css/search-modal.css`, `public/css/account-drawer.css`, `public/css/comments.css`, `public/css/contact.css`, `public/css/account.css`, `src/views/`):**
+  - Migrated all 6 modal and slide-over drawer overlays (`#reauthModal`, `#deleteCommentModal`, `#searchModal`, `#accountActivityDrawer`, `#deleteAccountModal`, `#contactFeedbackModal`) to native `<dialog closedby="any">` driven by `HTMLDialogElement.showModal()`, removing manual `body.modal-open` scroll locking in favor of `overscroll-behavior: contain` on `dialog:modal` and `dialog::backdrop`.
+  - Added progressive-enhancement fallbacks for `closedby="any"` (Safari pointer bounds) and discrete top-layer exit animations (`data-closing` + `getAnimations()` with CSP-safe CSSOM `style.setProperty` probing for Firefox/Safari).
+- **Native Popover API (`popover="auto"`) & Anchor Positioning (`public/js/header/profile-dropdown.js`, `public/js/article/emoji-picker.js`, `public/js/article/comment-actions.js`, `public/css/header.css`, `public/css/comments.css`):**
+  - Migrated `#profileDropdown`, `#emojiPickerPopover`, and inline `#editEmojiPopover-*` pickers to `popover="auto"` + `popovertarget`, pairing `@supports (position-area: ...)` with deterministic viewport-clamped fallbacks (`position-area: none`, `16px` mobile margins, and dynamic `--profile-arrow-x` avatar alignment).
+- **Post-Interaction Form Validation & Minor Platform Modernizations (`public/js/ui/form-helpers.js`, `public/css/components.css`, `public/js/article/comment-reauth.js`, `public/js/ui/editorial-accordion.js`, `public/css/home-showcase.css`, `public/css/article-cards.css`):**
+  - Added `initPostInteractionValidation()` synchronizing `aria-invalid` and `data-error` descriptions with CSS `:user-invalid` / `:user-valid` across authentication, contact, and reauthentication forms, and aligned `src/views/contact.ejs` HTML5 `minlength`/`maxlength` constraints with `INPUT_LIMITS`.
+  - Adopted `Promise.withResolvers()` in `comment-reauth.js`, enabled native Find-in-Page (`hidden="until-found"` + `beforematch`) on Home recent-article accordions, and migrated `hero`/`horizontal` card layouts in `article-cards.css` to `@container` inline-size queries (`legacy-scan`: `0` findings).
+
 ## [1.16.1] - 2026-12-20
 
 ### Changed
