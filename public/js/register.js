@@ -16,7 +16,8 @@ import {
     bindInputReset,
     validateEmailField,
     validatePasswordPair,
-    getHoneypotValue
+    getHoneypotValue,
+    initPostInteractionValidation
 } from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 import { initPasswordStrengthMeters, initPasswordMatchIndicators } from './ui/password-strength.js';
@@ -50,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         [firstNameInput, lastNameInput, emailInput, passwordInput, confirmPasswordInput],
         feedbackMessage
     );
+    initPostInteractionValidation(registerForm);
     initPasswordVisibilityToggles(registerForm);
     initPasswordStrengthMeters(registerForm);
     initPasswordMatchIndicators(registerForm);

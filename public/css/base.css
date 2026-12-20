@@ -102,8 +102,7 @@ body {
     pointer-events: none;
 }
 
-/* Prevent background page scrolling while a modal or mobile drawer is open */
-body.modal-open,
+/* Prevent background page scrolling while the mobile navigation drawer is open */
 body.drawer-open {
     overflow: hidden;
 }

@@ -91,11 +91,21 @@ describe('client editorial accordion (public/js/ui/editorial-accordion.js)', () 
         assert.equal(panel2.hasAttribute('hidden'), true);
         assert.equal(dom.window.document.activeElement, btn2);
 
-        // Clicking open item again collapses it
+        // Clicking open item again collapses it with hidden="until-found"
         btn1.click();
         assert.equal(btn1.getAttribute('aria-expanded'), 'true');
         btn1.click();
         assert.equal(btn1.getAttribute('aria-expanded'), 'false');
-        assert.equal(panel1.hasAttribute('hidden'), true);
+        assert.equal(panel1.getAttribute('hidden'), 'until-found');
+
+        // Native Find-in-Page `beforematch` reveals the matched panel and collapses siblings
+        btn1.click();
+        assert.equal(btn1.getAttribute('aria-expanded'), 'true');
+        panel2.dispatchEvent(new dom.window.Event('beforematch'));
+        assert.equal(btn1.getAttribute('aria-expanded'), 'false');
+        assert.equal(panel1.getAttribute('hidden'), 'until-found');
+        assert.equal(btn2.getAttribute('aria-expanded'), 'true');
+        assert.equal(item2.classList.contains('is-open'), true);
+        assert.equal(panel2.hasAttribute('hidden'), false);
     });
 });

@@ -3,13 +3,11 @@
   Rendered outside <header> to prevent stacking-context clipping. Displays
   the search input and a three-column discovery grid (trending, tags, categories).
   ========================================================================== -%>
-    <div
+    <dialog
         class="search-modal-overlay"
         id="searchModal"
-        role="dialog"
-        aria-modal="true"
+        closedby="any"
         aria-labelledby="searchModalTitle"
-        aria-hidden="true"
     >
         <div class="search-modal-container">
             <button
@@ -80,4 +78,4 @@
                 </div>
             </div>
         </div>
-    </div>
+    </dialog>

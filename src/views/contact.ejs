@@ -46,7 +46,8 @@
                         id="contactName" 
                         name="name" 
                         autocomplete="name"
-                        maxlength="150" 
+                        minlength="2"
+                        maxlength="100" 
                         required 
                         placeholder="Nome e sobrenome" 
                         class="contact-form-input"
@@ -90,9 +91,10 @@
                         id="message" 
                         name="message" 
                         rows="6" 
-                        maxlength="5000"
+                        minlength="10"
+                        maxlength="3000"
                         required 
-                        placeholder="Escreva sua mensagem…" 
+                        placeholder="Escreva sua mensagem (mínimo 10 caracteres)…" 
                         class="contact-form-input contact-form-textarea"
                     ></textarea>
                 </div>
@@ -108,8 +110,14 @@
     </main>
 
     <%# Feedback Modal (Success / Error) %>
-    <div id="contactFeedbackModal" class="contact-modal-overlay" aria-hidden="true">
-        <div class="contact-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMessage">
+    <dialog
+        id="contactFeedbackModal"
+        class="contact-modal-overlay"
+        closedby="any"
+        aria-labelledby="modalTitle"
+        aria-describedby="modalMessage"
+    >
+        <div class="contact-modal-card">
             <button
                 type="button"
                 id="contactModalCloseBtn"
@@ -130,7 +138,7 @@
                 <button type="button" id="modalActionBtn" class="contact-modal-action-btn">Fechar</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <%- include('partials/footer') %>
 

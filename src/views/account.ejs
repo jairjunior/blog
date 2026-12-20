@@ -419,12 +419,10 @@
     <%- include('partials/footer') %>
 
     <% if (account.canSelfDelete) { %>
-        <div
+        <dialog
             id="deleteAccountModal"
             class="confirm-modal account-delete-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-hidden="true"
+            closedby="any"
             aria-labelledby="deleteAccountModalTitle"
             aria-describedby="deleteAccountModalDesc"
         >
@@ -537,7 +535,7 @@
                     </a>
                 </div>
             </div>
-        </div>
+        </dialog>
     <% } %>
 
     <script type="module" src="/js/main.js"></script>

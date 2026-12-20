@@ -9,43 +9,27 @@
  * ========================================================================== */
 
 .search-modal-overlay {
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 40px 15px;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-        opacity 0.3s ease,
-        visibility 0.3s ease;
+    width: min(1100px, calc(100vw - 30px));
+    max-width: 1100px;
+    max-height: calc(100dvh - 80px);
+    margin: 40px auto auto;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    border-radius: var(--radius-xl);
 }
 
-.search-modal-overlay.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+.search-modal-overlay[open]:where(:not([data-closing]))::backdrop {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
 .search-modal-container {
     width: 100%;
-    max-width: 1100px;
     background-color: var(--surface-overlay);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-xl);
     padding: 40px 18px 30px;
     box-shadow: var(--shadow-lg);
     position: relative;
-    transform: translateY(-20px);
-    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.search-modal-overlay.is-open .search-modal-container {
-    transform: translateY(0);
 }
 
 .search-close-btn {

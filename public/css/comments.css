@@ -171,11 +171,6 @@
 }
 
 .emoji-popover {
-    position: absolute;
-    left: 0;
-    bottom: calc(100% + 8px);
-    z-index: var(--z-popover);
-    display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 4px;
     padding: 8px;
@@ -184,6 +179,31 @@
     border: 1px solid var(--border-subtle);
     border-radius: 10px;
     box-shadow: var(--shadow-lg);
+}
+
+.emoji-popover:not([popover]) {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 8px);
+    z-index: var(--z-popover);
+    display: grid;
+}
+
+.emoji-popover[popover]:popover-open {
+    display: grid;
+}
+
+@supports (position-area: block-start) {
+    .emoji-popover[popover] {
+        inset: auto;
+        margin: 0;
+        margin-block-end: 8px;
+        position-area: block-start span-inline-end;
+        position-try-fallbacks:
+            flip-block,
+            flip-inline,
+            flip-block flip-inline;
+    }
 }
 
 .emoji-option {
@@ -641,16 +661,14 @@
  * (Shared backdrop overlay, close button & modalScaleIn live in components.css)
  * ========================================================================== */
 
-.reauth-modal,
-.confirm-modal {
-    display: none;
-    justify-content: center;
-    align-items: center;
+.reauth-modal {
+    width: calc(100% - 2rem);
+    max-width: 420px;
 }
 
-.reauth-modal.is-open,
-.confirm-modal.is-open {
-    display: flex;
+.confirm-modal {
+    width: calc(100% - 2rem);
+    max-width: 440px;
 }
 
 .reauth-modal-card,
@@ -660,7 +678,6 @@
     width: 100%;
     box-shadow: var(--shadow-lg);
     position: relative;
-    animation: modalScaleIn 0.24s ease-out forwards;
 }
 
 .reauth-modal-card {

@@ -12,7 +12,12 @@ import {
     setFeedbackState,
     clearFeedbackState
 } from './ui/feedback.js';
-import { bindInputReset, validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
+import {
+    bindInputReset,
+    validateEmailField,
+    getHoneypotValue,
+    initPostInteractionValidation
+} from './ui/form-helpers.js';
 import { initPasswordVisibilityToggles } from './ui/password-toggle.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -28,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isSubmitting = false;
 
     bindInputReset([emailInput, passwordInput], feedbackMessage);
+    initPostInteractionValidation(loginForm);
     initPasswordVisibilityToggles(loginForm);
 
     loginForm.addEventListener('submit', async (event) => {

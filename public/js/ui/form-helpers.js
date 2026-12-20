@@ -82,3 +82,167 @@ export function validatePasswordPair(passwordInput, confirmInput, feedbackEl) {
 export function getHoneypotValue(form) {
     return form?.elements?.companyFax ? form.elements.companyFax.value : '';
 }
+
+const VALIDATABLE_SELECTOR = 'input:not([type="hidden"]):not([tabindex="-1"]), select, textarea';
+
+/**
+ * Links or unlinks a field's `data-error` element ID inside `aria-describedby`
+ * so screen readers announce hidden error copy only while the field is invalid.
+ *
+ * @param {HTMLElement} field - Target form control.
+ * @param {boolean} isInvalid - Current invalid state.
+ */
+function syncFieldErrorDescription(field, isInvalid) {
+    const errorId = field.dataset?.error;
+    if (!errorId) return;
+    const ids = (field.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+    if (isInvalid) {
+        ids.push(errorId);
+    }
+    if (ids.length > 0) {
+        field.setAttribute('aria-describedby', ids.join(' '));
+    } else {
+        field.removeAttribute('aria-describedby');
+    }
+}
+
+/**
+ * Synchronizes `aria-invalid` and optional `data-error` `aria-describedby`
+ * references with native CSS `:user-invalid` post-interaction validation,
+ * providing a `WeakMap`-backed fallback class (`user-invalid-fallback` /
+ * `user-valid-fallback`) in browsers without `:user-invalid` support.
+ *
+ * @param {HTMLFormElement | null} form - Target HTML form element.
+ * @returns {() => void} Cleanup callback removing attached listeners.
+ */
+export function initPostInteractionValidation(form) {
+    if (!form) return () => {};
+
+    const supportsUserInvalid = Boolean(
+        typeof CSS !== 'undefined' && CSS.supports?.('selector(:user-invalid)')
+    );
+    const dirtyState = new WeakMap();
+    const flaggedFields = new WeakSet();
+
+    const isValidatable = (el) =>
+        el instanceof HTMLElement &&
+        typeof el.matches === 'function' &&
+        el.matches(VALIDATABLE_SELECTOR);
+
+    const syncNativeAria = (field) => {
+        if (!isValidatable(field)) return;
+        const invalid = field.matches(':user-invalid');
+        if (invalid) {
+            field.setAttribute('aria-invalid', 'true');
+            syncFieldErrorDescription(field, true);
+            flaggedFields.add(field);
+        } else if (flaggedFields.has(field) || field.getAttribute('aria-invalid') !== 'true') {
+            field.setAttribute('aria-invalid', 'false');
+            syncFieldErrorDescription(field, false);
+            flaggedFields.delete(field);
+        }
+    };
+
+    const syncFallbackState = (field) => {
+        if (!isValidatable(field) || !field.validity) return;
+        const isValid = field.validity.valid;
+        field.classList.toggle('user-invalid-fallback', !isValid);
+        field.classList.toggle('user-valid-fallback', isValid);
+        field.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+        syncFieldErrorDescription(field, !isValid);
+    };
+
+    // Start every visible control at aria-invalid="false" so untouched required
+    // fields are not announced as invalid on initial page load
+    form.querySelectorAll(VALIDATABLE_SELECTOR).forEach((field) => {
+        if (!field.hasAttribute('aria-invalid')) {
+            field.setAttribute('aria-invalid', 'false');
+        }
+    });
+
+    const handleBlur = (event) => {
+        const field = event.target;
+        if (!isValidatable(field)) return;
+        if (supportsUserInvalid) {
+            syncNativeAria(field);
+            return;
+        }
+        const state = dirtyState.get(field) || { hasInteracted: false, hasBlurred: false };
+        state.hasBlurred = true;
+        dirtyState.set(field, state);
+        if (state.hasInteracted) {
+            syncFallbackState(field);
+        }
+    };
+
+    const handleInput = (event) => {
+        const field = event.target;
+        if (!isValidatable(field)) return;
+        if (supportsUserInvalid) {
+            if (field.hasAttribute('aria-invalid')) {
+                syncNativeAria(field);
+            }
+            return;
+        }
+        const state = dirtyState.get(field) || { hasInteracted: false, hasBlurred: false };
+        state.hasInteracted = true;
+        dirtyState.set(field, state);
+        if (state.hasBlurred) {
+            syncFallbackState(field);
+        }
+    };
+
+    const handleChange = (event) => {
+        const field = event.target;
+        if (!isValidatable(field)) return;
+        if (supportsUserInvalid) {
+            syncNativeAria(field);
+            return;
+        }
+        const state = dirtyState.get(field) || { hasInteracted: false, hasBlurred: false };
+        state.hasInteracted = true;
+        dirtyState.set(field, state);
+        if (state.hasBlurred) {
+            syncFallbackState(field);
+        }
+    };
+
+    const handleInvalid = (event) => {
+        const field = event.target;
+        if (!isValidatable(field)) return;
+        if (supportsUserInvalid) {
+            syncNativeAria(field);
+            return;
+        }
+        dirtyState.set(field, { hasInteracted: true, hasBlurred: true });
+        syncFallbackState(field);
+    };
+
+    const handleReset = () => {
+        setTimeout(() => {
+            form.querySelectorAll(VALIDATABLE_SELECTOR).forEach((field) => {
+                dirtyState.delete(field);
+                flaggedFields.delete(field);
+                field.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+                field.setAttribute('aria-invalid', 'false');
+                syncFieldErrorDescription(field, false);
+            });
+        }, 0);
+    };
+
+    form.addEventListener('blur', handleBlur, true);
+    form.addEventListener('input', handleInput);
+    form.addEventListener('change', handleChange, true);
+    form.addEventListener('invalid', handleInvalid, true);
+    form.addEventListener('reset', handleReset, true);
+
+    return () => {
+        form.removeEventListener('blur', handleBlur, true);
+        form.removeEventListener('input', handleInput);
+        form.removeEventListener('change', handleChange, true);
+        form.removeEventListener('invalid', handleInvalid, true);
+        form.removeEventListener('reset', handleReset, true);
+    };
+}

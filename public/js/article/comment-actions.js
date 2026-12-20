@@ -160,14 +160,14 @@ export function initCommentActions({
         editEmojiBtn.setAttribute('aria-expanded', 'false');
         const editPopoverId = `editEmojiPopover-${commentId}`;
         editEmojiBtn.setAttribute('aria-controls', editPopoverId);
+        editEmojiBtn.setAttribute('popovertarget', editPopoverId);
         editEmojiBtn.appendChild(createEmojiIconSvg());
 
         const editEmojiPopover = document.createElement('div');
         editEmojiPopover.id = editPopoverId;
-        editEmojiPopover.className = 'emoji-popover hidden';
-        editEmojiPopover.setAttribute('role', 'dialog');
+        editEmojiPopover.className = 'emoji-popover';
+        editEmojiPopover.setAttribute('popover', 'auto');
         editEmojiPopover.setAttribute('aria-label', 'Selecionar emoji');
-        editEmojiPopover.setAttribute('aria-hidden', 'true');
 
         editEmojiWrapper.append(editEmojiBtn, editEmojiPopover);
 
@@ -228,11 +228,14 @@ export function initCommentActions({
         });
 
         textarea.addEventListener('keydown', (event) => {
-            if (
-                event.key === 'Escape' &&
-                !isSavingEdit &&
-                editEmojiPopover.classList.contains('hidden')
-            ) {
+            const isEmojiOpen =
+                typeof editEmojiPopover.matches === 'function' &&
+                editEmojiPopover.hasAttribute('popover') &&
+                'showPopover' in HTMLElement.prototype
+                    ? editEmojiPopover.matches(':popover-open')
+                    : !editEmojiPopover.classList.contains('hidden');
+
+            if (event.key === 'Escape' && !isSavingEdit && !isEmojiOpen) {
                 event.preventDefault();
                 closeEditor(true);
             }

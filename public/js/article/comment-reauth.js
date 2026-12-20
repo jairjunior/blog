@@ -6,7 +6,7 @@
 
 import { postJson, getFriendlyErrorMessage } from '../core/http.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
-import { validateEmailField } from '../ui/form-helpers.js';
+import { validateEmailField, initPostInteractionValidation } from '../ui/form-helpers.js';
 import { createModalController } from '../ui/modal.js';
 import { initPasswordVisibilityToggles } from '../ui/password-toggle.js';
 
@@ -60,6 +60,7 @@ export function initReauthModal() {
     }
 
     const reauthSubmitBtn = reauthModalForm.querySelector('button[type="submit"]');
+    initPostInteractionValidation(reauthModalForm);
     initPasswordVisibilityToggles(reauthModalForm);
 
     reauthModalForm.addEventListener('submit', async (event) => {
@@ -114,9 +115,9 @@ export function initReauthModal() {
             if (pendingPromise) {
                 return pendingPromise;
             }
-            pendingPromise = new Promise((resolve) => {
-                resolvePending = resolve;
-            });
+            const { promise, resolve } = Promise.withResolvers();
+            pendingPromise = promise;
+            resolvePending = resolve;
             modalController.open(triggerEl);
             return pendingPromise;
         }

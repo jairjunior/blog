@@ -6,7 +6,11 @@
 
 import { postJsonSafe, getFriendlyErrorMessage } from './core/http.js';
 import { setButtonLoading, restoreButton } from './ui/feedback.js';
-import { validateEmailField, getHoneypotValue } from './ui/form-helpers.js';
+import {
+    validateEmailField,
+    getHoneypotValue,
+    initPostInteractionValidation
+} from './ui/form-helpers.js';
 import { createModalController } from './ui/modal.js';
 
 // Extended timeout to accommodate outbound SMTP relay latency
@@ -50,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
             modalController.close({ restoreFocus: true });
         });
     });
+
+    initPostInteractionValidation(form);
 
     // Clear custom validity errors as the user edits fields
     [nameInput, emailInput, messageInput].forEach((field) => {
