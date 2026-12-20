@@ -88,7 +88,66 @@ function populateAuthPopover(popoverEl, authState, loginUrl, verifyUrl, actionPh
 }
 
 /**
- * Positions the auth popover preferentially ABOVE `anchorEl`, flipping below
+ * Populates the upward help popover safely via DOM nodes (zero `innerHTML`, CWE-79).
+ *
+ * @param {HTMLElement} popoverEl
+ * @param {Document} doc
+ */
+function populateHelpPopover(popoverEl, doc) {
+    popoverEl.replaceChildren();
+
+    const title = doc.createElement('p');
+    title.className = 'code-ide-help-title';
+    title.textContent = 'Como usar este visualizador de código';
+
+    const list = doc.createElement('ul');
+    list.className = 'code-ide-help-list';
+
+    const items = [
+        [
+            'Abas e teclado:',
+            ' clique nas guias ou use o teclado (←, →, Home e End) ou clique em ‹ / › quando houver rolagem.'
+        ],
+        [
+            'Cadeado:',
+            ' fechado indica código restrito; aberto sinaliza acesso liberado para sua conta.'
+        ],
+        [
+            'Contas verificadas:',
+            ' copiar código, ocultar numeração de linhas e ajustar espaços do recuo exigem login verificado.'
+        ]
+    ];
+
+    items.forEach(([lead, tail]) => {
+        const li = doc.createElement('li');
+        const strong = doc.createElement('strong');
+        strong.textContent = lead;
+        li.append(strong, tail);
+        list.appendChild(li);
+    });
+
+    popoverEl.append(title, list);
+}
+
+/**
+ * Applies a new indentation width (`1..8` spaces) to all `.code-ide-indent`
+ * spans inside `panelEl` in real time.
+ *
+ * @param {HTMLElement | null} panelEl
+ * @param {number} spaces
+ */
+function applyPanelIndentation(panelEl, spaces) {
+    if (!panelEl || panelEl.dataset.tabLocked === 'true') return;
+    const indentNodes = panelEl.querySelectorAll('.code-ide-indent');
+    indentNodes.forEach((node) => {
+        const units = Number.parseInt(node.dataset.indentUnits || '0', 10) || 0;
+        const rem = Number.parseInt(node.dataset.indentRem || '0', 10) || 0;
+        node.textContent = ' '.repeat(units * spaces + rem);
+    });
+}
+
+/**
+ * Positions the auth/help popover preferentially ABOVE `anchorEl`, flipping below
  * only if there is insufficient room above, and clamping horizontally inside
  * the viewport.
  *
@@ -139,7 +198,7 @@ function positionPopoverAbove(anchorEl, popoverEl, win) {
  * @returns {string}
  */
 function extractPanelPlainCode(panelEl) {
-    if (!panelEl || panelEl.dataset.locked === 'true') return '';
+    if (!panelEl || panelEl.dataset.tabLocked === 'true') return '';
     const lineNodes = panelEl.querySelectorAll('.code-ide-line-code');
     if (lineNodes.length === 0) return '';
     return Array.from(lineNodes)
@@ -212,20 +271,30 @@ export function initCodeIdeComponents(root = document) {
 
     const closeAuthPopover = () => {
         if (!activePopoverAnchor) return;
+        if (activePopoverAnchor.classList.contains('code-ide-help-btn')) {
+            activePopoverAnchor.setAttribute('aria-expanded', 'false');
+        }
         popover.classList.remove('is-visible');
         popover.setAttribute('hidden', '');
         activePopoverAnchor = null;
     };
 
-    const showAuthPopover = (anchorEl, authState, loginUrl, verifyUrl, actionPhrase) => {
+    const openUpwardPopover = (anchorEl, renderContent) => {
         if (activePopoverAnchor === anchorEl && !popover.hasAttribute('hidden')) {
             closeAuthPopover();
             return;
         }
 
-        populateAuthPopover(popover, authState, loginUrl, verifyUrl, actionPhrase, doc);
+        if (activePopoverAnchor && activePopoverAnchor.classList.contains('code-ide-help-btn')) {
+            activePopoverAnchor.setAttribute('aria-expanded', 'false');
+        }
+
+        renderContent();
         popover.removeAttribute('hidden');
         activePopoverAnchor = anchorEl;
+        if (anchorEl.classList.contains('code-ide-help-btn')) {
+            anchorEl.setAttribute('aria-expanded', 'true');
+        }
 
         const place = () => {
             if (activePopoverAnchor !== anchorEl) return;
@@ -238,6 +307,16 @@ export function initCodeIdeComponents(root = document) {
         } else {
             place();
         }
+    };
+
+    const showAuthPopover = (anchorEl, authState, loginUrl, verifyUrl, actionPhrase) => {
+        openUpwardPopover(anchorEl, () =>
+            populateAuthPopover(popover, authState, loginUrl, verifyUrl, actionPhrase, doc)
+        );
+    };
+
+    const showHelpPopover = (anchorEl) => {
+        openUpwardPopover(anchorEl, () => populateHelpPopover(popover, doc));
     };
 
     if (popover.dataset.codeIdePopoverBound !== 'true') {
@@ -281,10 +360,9 @@ export function initCodeIdeComponents(root = document) {
         const linesBtn = frame.querySelector('.code-ide-btn-lines');
         const copyBtn = frame.querySelector('.code-ide-btn-copy');
         const copyLabelEl = frame.querySelector('.code-ide-copy-label');
-        const statusDotEl = frame.querySelector('.code-ide-status-dot');
-        const statusModeEl = frame.querySelector('.code-ide-status-mode');
         const statusLinesEl = frame.querySelector('.code-ide-status-lines');
-        const statusIndentEl = frame.querySelector('.code-ide-status-indent');
+        const indentInput = frame.querySelector('.code-ide-indent-input');
+        const helpBtn = frame.querySelector('.code-ide-help-btn');
         const liveRegionEl = frame.querySelector('.code-ide-live-region');
 
         let activeIndex = Math.max(
@@ -347,25 +425,31 @@ export function initCodeIdeComponents(root = document) {
             });
 
             const activeTab = tabs[activeIndex];
-            const isTabLocked = activeTab.dataset.locked === 'true';
+            const isTabLocked = activeTab.dataset.tabLocked === 'true';
 
             if (langBadgeEl) {
-                const badgeText = activeTab.dataset.langBadge || 'CODE';
-                const langLabel = activeTab.dataset.langLabel || badgeText;
-                langBadgeEl.textContent = badgeText;
+                const langLabel = activeTab.dataset.langLabel || 'Texto';
+                langBadgeEl.textContent = langLabel;
                 langBadgeEl.setAttribute('aria-label', `Linguagem: ${langLabel}`);
             }
 
-            if (statusDotEl) statusDotEl.classList.toggle('is-locked', isTabLocked);
-            if (statusModeEl) {
-                statusModeEl.textContent = isTabLocked ? 'Conteúdo bloqueado' : 'Somente leitura';
-            }
             if (statusLinesEl) {
                 const count = Number.parseInt(activeTab.dataset.lineCount || '1', 10) || 1;
                 statusLinesEl.textContent = formatLineCount(count);
             }
-            if (statusIndentEl && activeTab.dataset.indent) {
-                statusIndentEl.textContent = activeTab.dataset.indent;
+
+            if (indentInput) {
+                const tabSpaces = Number.parseInt(activeTab.dataset.indentSpaces || '2', 10) || 2;
+                indentInput.value = String(tabSpaces);
+                const canEditIndent = isVerified && !isTabLocked;
+                indentInput.classList.toggle('is-gated', !canEditIndent);
+                if (canEditIndent) {
+                    indentInput.removeAttribute('readonly');
+                    indentInput.removeAttribute('aria-disabled');
+                } else {
+                    indentInput.setAttribute('readonly', '');
+                    indentInput.setAttribute('aria-disabled', 'true');
+                }
             }
 
             if (copyBtn) {
@@ -388,16 +472,20 @@ export function initCodeIdeComponents(root = document) {
             syncRailControls();
         };
 
-        // Tab click & WAI-ARIA Tabs keyboard navigation
+        // Tab click & bounded (non-circular) WAI-ARIA Tabs keyboard navigation
         tabs.forEach((tabEl, idx) => {
             tabEl.addEventListener('click', () => activateTab(idx));
             tabEl.addEventListener('keydown', (event) => {
                 if (event.key === 'ArrowRight') {
                     event.preventDefault();
-                    activateTab((idx + 1) % tabs.length, { focusTab: true });
+                    if (idx < tabs.length - 1) {
+                        activateTab(idx + 1, { focusTab: true });
+                    }
                 } else if (event.key === 'ArrowLeft') {
                     event.preventDefault();
-                    activateTab((idx - 1 + tabs.length) % tabs.length, { focusTab: true });
+                    if (idx > 0) {
+                        activateTab(idx - 1, { focusTab: true });
+                    }
                 } else if (event.key === 'Home') {
                     event.preventDefault();
                     activateTab(0, { focusTab: true });
@@ -430,7 +518,7 @@ export function initCodeIdeComponents(root = document) {
         if (linesBtn) {
             linesBtn.addEventListener('click', () => {
                 const activePanel = panels[activeIndex];
-                const isTabLocked = activePanel?.dataset.locked === 'true';
+                const isTabLocked = activePanel?.dataset.tabLocked === 'true';
 
                 if (!isVerified || isTabLocked) {
                     showAuthPopover(
@@ -457,11 +545,79 @@ export function initCodeIdeComponents(root = document) {
             });
         }
 
+        // Live indentation control (verified users only; native number input)
+        if (indentInput) {
+            const promptIndentGate = (event) => {
+                const activePanel = panels[activeIndex];
+                const isTabLocked = activePanel?.dataset.tabLocked === 'true';
+                if (!isVerified || isTabLocked) {
+                    event.preventDefault();
+                    showAuthPopover(
+                        indentInput,
+                        authState,
+                        loginUrl,
+                        verifyUrl,
+                        'ajustar os espaços de recuo do código'
+                    );
+                    return true;
+                }
+                return false;
+            };
+
+            indentInput.addEventListener('click', (event) => {
+                promptIndentGate(event);
+            });
+
+            indentInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Tab' || event.key === 'Escape') return;
+                promptIndentGate(event);
+            });
+
+            const syncIndentFromInput = (clampFallback) => {
+                const activePanel = panels[activeIndex];
+                const activeTab = tabs[activeIndex];
+                const isTabLocked = activePanel?.dataset.tabLocked === 'true';
+                if (!isVerified || isTabLocked) {
+                    indentInput.value = activeTab?.dataset.indentSpaces || '2';
+                    return;
+                }
+
+                const parsed = Number.parseInt(indentInput.value, 10);
+                if (!Number.isFinite(parsed)) {
+                    if (clampFallback) {
+                        const fallback = activeTab?.dataset.indentSpaces || '2';
+                        indentInput.value = fallback;
+                    }
+                    return;
+                }
+
+                const clamped = Math.min(8, Math.max(1, parsed));
+                if (clampFallback || clamped !== parsed) {
+                    indentInput.value = String(clamped);
+                }
+                if (activeTab) {
+                    activeTab.dataset.indentSpaces = String(clamped);
+                }
+                applyPanelIndentation(activePanel, clamped);
+            };
+
+            indentInput.addEventListener('input', () => syncIndentFromInput(false));
+            indentInput.addEventListener('change', () => syncIndentFromInput(true));
+            indentInput.addEventListener('blur', () => syncIndentFromInput(true));
+        }
+
+        // Status bar Help button (icon-only, opens upward usage guide popover)
+        if (helpBtn) {
+            helpBtn.addEventListener('click', () => {
+                showHelpPopover(helpBtn);
+            });
+        }
+
         // Copy button (verified users only, synced with active unlocked tab)
         if (copyBtn) {
             copyBtn.addEventListener('click', async () => {
                 const activePanel = panels[activeIndex];
-                const isTabLocked = activePanel?.dataset.locked === 'true';
+                const isTabLocked = activePanel?.dataset.tabLocked === 'true';
 
                 if (!isVerified || isTabLocked) {
                     showAuthPopover(
