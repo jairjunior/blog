@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.1] - 2026-12-20
+
+### Changed
+- **Modern CSS Progressive Enhancements (`public/css/tokens.css`, `public/css/base.css`, `public/css/article.css`, `public/css/comments.css`, `public/css/home-showcase.css`, `public/css/components/code-ide.css`, `src/views/partials/head-base.ejs`):**
+  - Declared `<meta name="color-scheme" content="light dark">` in `head-base.ejs`, added Light/Dark `--scrollbar-thumb` and `--scrollbar-track` design tokens, and applied native `scrollbar-color` and `accent-color` globally without animating `scrollbar-color`.
+  - Enabled `text-wrap: balance` on single-article titles and section headings and `text-wrap: pretty` on article body paragraphs, lists, and blockquotes (`public/css/article.css`).
+  - Deferred off-screen layout and paint below the fold with `content-visibility: auto` and `contain-intrinsic-size` on `.author-section`, `.comments-section`, `.home-engagement-section`, and `.home-tags-section`.
+  - Converted `.code-ide` compact breakpoint rules from viewport `@media (max-width: 639px)` to self-contained `@container code-ide (max-width: 639px)` with tokenized `scrollbar-color` fallback.
+
 ## [1.16.0] - 2026-12-19
 
 ### Added
