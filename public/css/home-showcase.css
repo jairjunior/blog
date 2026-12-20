@@ -330,6 +330,16 @@
 }
 
 /* ==========================================================================
+ * Off-Screen Rendering Deferral (Below the Fold)
+ * ========================================================================== */
+
+.home-engagement-section,
+.home-tags-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 360px;
+}
+
+/* ==========================================================================
  * Pointer-Only Hover States & Reduced Motion
  * ========================================================================== */
 

@@ -15,6 +15,9 @@
     padding-top: 1.5rem;
     border-top: 1px solid var(--border-subtle);
     font-family: inherit;
+    /* Defer below-the-fold comment tree layout/paint until scrolled near viewport */
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 520px;
 }
 
 .comments-section-title {

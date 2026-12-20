@@ -47,6 +47,8 @@
     --border-default: #cbd5e1;
     --border-control: #64748b;
     --border-strong: #94a3b8;
+    --scrollbar-thumb: var(--border-control);
+    --scrollbar-track: var(--surface-subtle);
 
     /* 5. Status & Feedback (Verdant success + restrained semantic tones) */
     --status-success-bg: #eff8f1;
@@ -165,6 +167,8 @@
     --border-default: #243242;
     --border-control: #64748b;
     --border-strong: #334155;
+    --scrollbar-thumb: var(--border-control);
+    --scrollbar-track: var(--surface-page);
 
     /* 5. Status & Feedback */
     --status-success-bg: #112618;

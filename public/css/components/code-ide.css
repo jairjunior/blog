@@ -9,6 +9,7 @@
 
 .code-ide {
     position: relative;
+    container: code-ide / inline-size;
     margin: 1.75rem 0;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
@@ -264,6 +265,7 @@
     background-color: transparent;
     overflow: auto;
     scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, var(--border-control, #64748b)) var(--code-ide-surface);
     max-height: calc(var(--code-ide-line-h) * 20 + 1.5rem);
     font-family: var(--font-mono);
     font-size: 0.87rem;
@@ -715,10 +717,10 @@
 }
 
 /* ==========================================================================
- * 7. Responsive Mobile Refinements (< 640px)
+ * 7. Responsive Compact Refinements (Container < 640px)
  * ========================================================================== */
 
-@media (max-width: 639px) {
+@container code-ide (max-width: 639px) {
     .code-ide-tab {
         padding: 0.5rem 0.72rem;
         font-size: 0.76rem;

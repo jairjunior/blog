@@ -16,6 +16,14 @@
     box-sizing: border-box;
 }
 
+:root {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+html {
+    accent-color: var(--accent-primary);
+}
+
 body {
     font-family: var(--font-sans);
     background-color: var(--surface-page);
