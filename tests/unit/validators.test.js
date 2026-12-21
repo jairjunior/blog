@@ -187,6 +187,29 @@ describe('validators.js — Zero-Trust Input Validation & Helpers', () => {
                 }).success,
                 false
             );
+
+            // Caps consecutive line breaks at 2 (CRLF/blank-space lines normalized before min length)
+            const parsedWithBreaks = contactSchema.safeParse({
+                name: 'Ana Silva',
+                email: 'ana@test.com',
+                subject: 'Dúvida técnica',
+                message: 'Primeiro parágrafo.\r\n   \r\n\r\n\r\nSegundo parágrafo.'
+            });
+            assert.equal(parsedWithBreaks.success, true);
+            assert.equal(
+                parsedWithBreaks.data.message,
+                'Primeiro parágrafo.\n\nSegundo parágrafo.'
+            );
+
+            assert.equal(
+                contactSchema.safeParse({
+                    name: 'Ana Silva',
+                    email: 'ana@test.com',
+                    subject: 'Dúvida técnica',
+                    message: 'Oi\n\n\n\n\n\n\n\n\n'
+                }).success,
+                false
+            );
         });
 
         it('commentSchema trims content and enforces max length', () => {

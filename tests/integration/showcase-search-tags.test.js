@@ -255,6 +255,16 @@ describe('Integration: Phase 4.5 Showcase, Filters, Search & Tags', () => {
         assert.match(res.text, /href="\/artigos\/tag\/rest"/);
         assert.match(res.text, /#REST/);
         assert.match(res.text, /href="\/artigos\/tag\/apis"/);
+        assert.match(res.text, /\/fonts\/outfit-latin-wght-normal\.woff2/);
+        assert.equal(viewSpy.mock.callCount(), 1);
+
+        // Speculative prefetch/prerender requests must not increment article views
+        const speculativeRes = await request(app)
+            .get('/artigos/engenharia-de-software/apis-restful-guia-completo')
+            .set('Sec-Purpose', 'prefetch;prerender')
+            .set('X-Forwarded-For', '203.0.113.77');
+
+        assert.equal(speculativeRes.status, 200);
         assert.equal(viewSpy.mock.callCount(), 1);
     });
 });

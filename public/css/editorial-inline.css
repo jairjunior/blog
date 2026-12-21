@@ -28,13 +28,13 @@
 .article-body underline-important {
     text-decoration-style: solid;
     text-decoration-color: var(--editorial-underline-important);
-    text-decoration-thickness: 1.2px;
+    text-decoration-thickness: 1.5px;
 }
 
 .article-body underline-warning {
-    text-decoration-style: wavy;
+    text-decoration-style: solid;
     text-decoration-color: var(--status-warning-indicator);
-    text-decoration-thickness: 1.8px;
+    text-decoration-thickness: 1.5px;
 }
 
 .article-body underline-remember {
@@ -44,9 +44,9 @@
 }
 
 .article-body underline-danger {
-    text-decoration-style: wavy;
+    text-decoration-style: solid;
     text-decoration-color: var(--status-danger-text);
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1.5px;
 }
 
 .article-body underline-tip {
@@ -167,7 +167,7 @@
     color: var(--text-primary);
     font-family: 'Courier New', Courier, var(--font-mono);
     font-size: 0.88rem;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.55;
     pointer-events: auto;
     opacity: 0;

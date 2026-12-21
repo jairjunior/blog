@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-20
+
+### Added
+- **Self-Hosted Display Font & CWV Guardrails (`public/fonts/outfit-latin-wght-normal.woff2`, `public/css/base.css`, `src/views/partials/head-base.ejs`, `app.js`, `docs/product/business-rules.md`):**
+  - Replaced external Google Fonts requests with a preloaded self-hosted `Outfit` variable `.woff2` font and a metric-adjusted `Outfit Fallback` face (`size-adjust: 103%`), tightening Helmet CSP `style-src` and `font-src` directives to `'self'`.
+  - Documented Core Web Vitals, `1200×675` WebP cover asset rules, and Go-Live bundle/compression requirements in `docs/product/business-rules.md` and `docs/roadmap.md`.
+- **Speculative Navigation View Filtering (`src/controllers/publicViewsController.js`, `src/services/articleDiscoveryService.js`):**
+  - Filtered speculative `prefetch` / `prerender` requests (`Sec-Purpose`, `Purpose`, `X-Moz`) from incrementing `articles.views`, backed by integration test coverage.
+- **Article Metadata SVG Icons & Captioned Figures (`public/img/icons.svg`, `src/views/article.ejs`, `public/css/article.css`):**
+  - Added `icon-calendar` to the SVG sprite and replaced date/author emojis in article headers with aligned vector icons matching the reading-time clock icon.
+
+### Changed
+- **Mobile Header, Home Cards, Section Spacing & Article TOC Layout (`public/css/header.css`, `public/css/showcase.css`, `public/css/article-cards.css`, `public/css/article.css`, `public/css/editorial-inline.css`):**
+  - Scaled mobile (`< 576px`) header height, brand wordmark, and action controls proportionally, and shifted the guest search button visibility breakpoint to `440px`.
+  - Adjusted Home showcase section spacing (`public/css/showcase.css`), hid `.article-summary` on stacked category-spotlight cards below `640px`, moved recommended-card rank numbers to the top-right corner with `+10px` card overlap, and expanded desktop `.article-toc` width dynamically up to the container edge.
+  - Increased `<editorial-tip>` popover font weight to `500` for improved mobile legibility without altering font size.
+- **Forms, Validation Reset & Transactional Emails (`src/views/`, `public/js/forgot-password.js`, `src/utils/validators.js`, `src/services/emailTemplates.js`):**
+  - Removed redundant placeholders from labeled auth and contact inputs, switched `/recuperar-senha` post-submit clearing to `forgotForm.reset()` to clear `:user-invalid` styling cleanly, and normalized contact message line breaks (max 2 consecutive newlines) with `<br>` HTML rendering.
+  - Updated the password-recovery email badge to `Recuperação de senha` and unified dynamic-year footers (`© <year> outOfBounds — Artigos Técnicos e Engenharia Aplicada`) across all email templates.
+- **ES-01 Interactive Simulator & Inline SVGs (`public/content/ES-01-stack-e-heap/`, `drafts/stack-e-heap-memoria-ram.html`):**
+  - Refactored `<mem-heap-fragmentacao>` into theme-aware `<mem-heap-fragmentation>` (`561 MB` total, `80/65/100 MB` gaps, semantic `warning`/`success` state pill, stacked mobile buttons, and async reset race-condition guard) and removed unused `<mem-stack-overflow>` and `<mem-calculadora-pedido>`.
+  - Converted ES-01 diagrams (`figura-02`, `figura-03`) to token-driven inline SVGs with trimmed `viewBox` bounds and added captioned `<figure>` IDs (`#simulacao01`, `#codigo01`–`#codigo03`, `#tabela01`).
+
+### Removed
+- Deleted unused legacy placeholder and profile `.jpeg` assets from `public/img/`.
+
 ## [1.17.0] - 2026-12-20
 
 ### Changed

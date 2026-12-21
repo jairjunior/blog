@@ -31,6 +31,12 @@
         "acronym": "<em>Random Access Memory</em> (Memória de Acesso Aleatório).",
         "concept": "Memória RAM (<em>Random Access Memory</em>, ou memória de acesso aleatório) é a memória primária volátil de alta velocidade de um sistema computacional. Ela armazena instruções executáveis e dados dos processos ativos, provendo à CPU um espaço de endereçamento de baixa latência e alta largura de banda para aumentar a performance."
     },
+    "politica-lru": {
+        "concept": "LRU (<em>Least Recently Used</em>, ou Menos Recentemente Usado) é uma política de despejo que descarta os itens há mais tempo sem acesso quando um <em>cache</em> no <em>Heap</em> atinge sua capacidade máxima. Serve para impor um teto rígido ao consumo de memória, mantendo dados quentes disponíveis e liberando o restante para coleta."
+    },
+    "politica-ttl": {
+        "concept": "TTL (<em>Time-To-Live</em>, ou Tempo de Vida) estabelece um prazo fixo de validade para objetos armazenados em <em>caches</em> no <em>Heap</em>. Expirado o tempo, o dado é removido e sua referência liberada para coleta. Serve para evitar informações obsoletas e impedir que estruturas em memória cresçam sem limite até saturar o <em>Heap</em>."
+    },
     "real-time-systems": {
         "concept": "Sistemas de Tempo Real (<em>Real-Time Systems</em>) são sistemas computacionais que devem responder a eventos externos dentro de limites de tempo rigorosos. Eles podem ser classificados como <strong>hard</strong>, <strong>firm</strong> ou <strong>soft</strong> e são amplamente utilizados em aviônica, freios ABS, airbags e equipamentos médicos."
     },

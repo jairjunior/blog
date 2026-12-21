@@ -82,23 +82,12 @@ describe('editorial Web Components under public/content/**/*.js', () => {
         vm.runInContext(source, context, { filename: scriptPath });
 
         try {
-            assert.ok(dom.window.customElements.get('mem-stack-overflow'));
-            assert.ok(dom.window.customElements.get('mem-heap-fragmentacao'));
-            assert.ok(dom.window.customElements.get('mem-calculadora-pedido'));
+            assert.equal(dom.window.customElements.get('mem-stack-overflow'), undefined);
+            assert.equal(dom.window.customElements.get('mem-calculadora-pedido'), undefined);
+            assert.ok(dom.window.customElements.get('mem-heap-fragmentation'));
 
-            // 1. Mount and interact with <mem-stack-overflow>
-            const stackEl = dom.window.document.createElement('mem-stack-overflow');
-            dom.window.document.body.appendChild(stackEl);
-            assert.equal(stackEl.shadowRoot.adoptedStyleSheets.length, 2);
-            assert.equal(stackEl.shadowRoot.querySelector('style'), null);
-            stackEl.shadowRoot.getElementById('btn-step').click();
-            assert.equal(
-                stackEl.shadowRoot.getElementById('count-val').textContent,
-                '1 / 7 (sim.)'
-            );
-
-            // 2. Mount and interact with <mem-heap-fragmentacao>
-            const heapEl = dom.window.document.createElement('mem-heap-fragmentacao');
+            // 1. Mount and interact with <mem-heap-fragmentation>
+            const heapEl = dom.window.document.createElement('mem-heap-fragmentation');
             dom.window.document.body.appendChild(heapEl);
             assert.equal(heapEl.shadowRoot.adoptedStyleSheets.length, 2);
             assert.equal(heapEl.shadowRoot.querySelector('style'), null);
@@ -108,18 +97,16 @@ describe('editorial Web Components under public/content/**/*.js', () => {
                     .classList.contains('is-initially-hidden'),
                 true
             );
-            heapEl.shadowRoot.getElementById('btn-compact').click();
-            assert.equal(heapEl.shadowRoot.getElementById('max-contig').textContent, '300 MB');
-
-            // 3. Mount and interact with <mem-calculadora-pedido>
-            const calcEl = dom.window.document.createElement('mem-calculadora-pedido');
-            dom.window.document.body.appendChild(calcEl);
-            assert.equal(calcEl.shadowRoot.adoptedStyleSheets.length, 2);
-            assert.equal(calcEl.shadowRoot.querySelector('style'), null);
-            calcEl.shadowRoot.getElementById('btn-next').click();
             assert.equal(
-                calcEl.shadowRoot.getElementById('step-counter').textContent,
-                'Passo 1 / 7'
+                heapEl.shadowRoot.getElementById('state-label').classList.contains('is-warning'),
+                true
+            );
+            assert.equal(heapEl.shadowRoot.getElementById('free-total').textContent, '245 MB');
+            heapEl.shadowRoot.getElementById('btn-compact').click();
+            assert.equal(heapEl.shadowRoot.getElementById('max-contig').textContent, '245 MB');
+            assert.equal(
+                heapEl.shadowRoot.getElementById('state-label').classList.contains('is-success'),
+                true
             );
         } finally {
             dom.window.close();

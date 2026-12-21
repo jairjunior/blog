@@ -129,7 +129,7 @@
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     padding: clamp(1.35rem, 2.8vw, 2.25rem);
-    margin-block: clamp(1.75rem, 3vw, 2.5rem);
+    margin-block: clamp(3rem, 3vw, 3.5rem);
 }
 
 .showcase-section + .home-curated-section {
@@ -139,11 +139,13 @@
 .home-curated-section + .showcase-section {
     border-top: none;
     padding-top: 0.5rem;
+    margin-top: 2rem;
 }
 
 .showcase-section + .home-engagement-section,
 .showcase-section + .home-tags-section {
     border-top: none;
+    margin-top: 1rem;
 }
 
 .category-highlights-section {
@@ -264,7 +266,7 @@
 .category-highlights-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 3.5rem;
     align-items: stretch;
 }
 
