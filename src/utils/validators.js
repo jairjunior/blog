@@ -226,6 +226,22 @@ const resendVerificationSchema = z.object({
     email: emailSchema
 });
 
+/**
+ * Normalizes contact message line endings (`CRLF`/`CR` -> `LF`), strips
+ * whitespace-only blank lines, collapses 3+ consecutive line breaks into at most
+ * 2 (`\n\n`), and trims outer whitespace.
+ *
+ * @param {string} value - Raw contact message string.
+ * @returns {string} Normalized message text.
+ */
+function normalizeContactMessage(value) {
+    return value
+        .replace(/\r\n?/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
 const contactSchema = z.object({
     name: personNameSchema,
     email: emailSchema,
@@ -237,9 +253,13 @@ const contactSchema = z.object({
         .refine((val) => !hasControlChars(val), 'Subject contains invalid characters.'),
     message: z
         .string()
-        .trim()
-        .min(INPUT_LIMITS.CONTACT_MESSAGE_MIN, 'Message is too short.')
-        .max(INPUT_LIMITS.CONTACT_MESSAGE_MAX, 'Message exceeds maximum length.')
+        .transform(normalizeContactMessage)
+        .pipe(
+            z
+                .string()
+                .min(INPUT_LIMITS.CONTACT_MESSAGE_MIN, 'Message is too short.')
+                .max(INPUT_LIMITS.CONTACT_MESSAGE_MAX, 'Message exceeds maximum length.')
+        )
 });
 
 const commentSchema = z.object({
@@ -311,6 +331,7 @@ module.exports = {
     isSafeInternalRedirect,
     getSafeRedirectTarget,
     maskEmail,
+    normalizeContactMessage,
     emailSchema,
     strongPasswordSchema,
     slugSchema,

@@ -7,6 +7,7 @@
  *****************************************************************************/
 
 const { escapeHtml } = require('../utils/htmlUtils');
+const { normalizeContactMessage } = require('../utils/validators');
 
 const EMAIL_PALETTE = Object.freeze({
     ACCENT_PRIMARY: '#1d5b68',
@@ -124,6 +125,17 @@ function renderMetadataCard(rows) {
 }
 
 /**
+ * Escapes untrusted plain text and converts LF line breaks to `<br>` for
+ * consistent paragraph rendering across all email clients.
+ *
+ * @param {string} value - Plain text input.
+ * @returns {string} HTML-safe string with `<br>` line breaks.
+ */
+function formatMultilineHtml(value) {
+    return escapeHtml(String(value ?? '').replace(/\r\n?/g, '\n')).replace(/\n/g, '<br>');
+}
+
+/**
  * Renders a left-accented quoted message block preserving line breaks.
  *
  * @param {string} heading - Uppercase section heading.
@@ -133,7 +145,7 @@ function renderMetadataCard(rows) {
  */
 function renderQuotedBlock(heading, contentHtml, marginBottom = '0') {
     return `<p style="margin: 0 0 8px 0; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: ${EMAIL_PALETTE.TEXT_MUTED};">${escapeHtml(heading)}</p>
-      <div style="background-color: ${EMAIL_PALETTE.SURFACE_SUBTLE}; border-left: 4px solid ${EMAIL_PALETTE.ACCENT_PRIMARY}; border-radius: 0 8px 8px 0; padding: 16px 18px; margin-bottom: ${marginBottom}; font-size: 15px; line-height: 1.65; color: ${EMAIL_PALETTE.TEXT_PRIMARY}; white-space: pre-wrap;">${contentHtml}</div>`;
+      <div style="background-color: ${EMAIL_PALETTE.SURFACE_SUBTLE}; border-left: 4px solid ${EMAIL_PALETTE.ACCENT_PRIMARY}; border-radius: 0 8px 8px 0; padding: 16px 18px; margin-bottom: ${marginBottom}; font-size: 15px; line-height: 1.65; color: ${EMAIL_PALETTE.TEXT_PRIMARY};">${contentHtml}</div>`;
 }
 
 /**
@@ -200,7 +212,7 @@ function renderEmailLayout({ appUrl, preheader, badge, title, bodyHtml, footerNo
                 &nbsp;&middot;&nbsp;
                 <a href="${safeSecurityUrl}" style="color: ${EMAIL_PALETTE.TEXT_MUTED}; text-decoration: underline;">Segurança</a>
               </p>
-              <p style="margin: 0; font-size: 11px; color: ${EMAIL_PALETTE.TEXT_MUTED};">&copy; ${new Date().getFullYear()} outOfBounds &mdash; Engenharia de Software, Cibersegurança e IA.</p>
+              <p style="margin: 0; font-size: 11px; color: ${EMAIL_PALETTE.TEXT_MUTED};">&copy; ${new Date().getFullYear()} outOfBounds &mdash; Artigos Técnicos e Engenharia Aplicada</p>
             </td>
           </tr>
         </table>
@@ -221,6 +233,7 @@ function renderEmailLayout({ appUrl, preheader, badge, title, bodyHtml, footerNo
 function buildContactEmail({ appUrl, name, email, subject, message }) {
     const safeSubject = sanitizeHeaderValue(subject);
     const safeEmailHtml = escapeHtml(email);
+    const normalizedMessage = normalizeContactMessage(String(message ?? ''));
 
     const bodyHtml = `
       <p style="margin: 0 0 18px 0; font-size: 15px; line-height: 1.6; color: ${EMAIL_PALETTE.TEXT_SECONDARY};">
@@ -234,13 +247,13 @@ function buildContactEmail({ appUrl, name, email, subject, message }) {
           },
           { label: 'Assunto', valueHtml: escapeHtml(safeSubject) }
       ])}
-      ${renderQuotedBlock('Mensagem', escapeHtml(message))}
+      ${renderQuotedBlock('Mensagem', formatMultilineHtml(normalizedMessage))}
     `;
 
     return {
         subject: `[outOfBounds] Formulário: ${safeSubject}`,
         replyTo: sanitizeHeaderValue(email),
-        text: `Nome: ${name}\nE-mail: ${email}\nAssunto: ${safeSubject}\n\nMensagem:\n${message}`,
+        text: `Nome: ${name}\nE-mail: ${email}\nAssunto: ${safeSubject}\n\nMensagem:\n${normalizedMessage}`,
         html: renderEmailLayout({
             appUrl,
             preheader: `Nova mensagem de ${name}: ${safeSubject}`,
@@ -328,7 +341,7 @@ function buildPasswordResetEmail({ appUrl, userName, resetUrl }) {
             appUrl,
             preheader:
                 'Link de uso único para redefinir sua senha no outOfBounds (expira em 15 min).',
-            badge: 'Segurança',
+            badge: 'Recuperação de senha',
             title: 'Redefinição de senha',
             bodyHtml
         })
@@ -364,7 +377,7 @@ function buildNewCommentNotificationEmail({
               valueHtml: `${escapeHtml(safeAuthorName)} (${escapeHtml(safeAuthorEmail)})`
           }
       ])}
-      ${renderQuotedBlock('Conteúdo publicado', escapeHtml(commentContent), '22px')}
+      ${renderQuotedBlock('Conteúdo publicado', formatMultilineHtml(commentContent), '22px')}
       ${renderCtaButton(`${safeArticleUrlHtml}#comments`, 'Ver Comentário no Artigo', { marginBottom: '0', padding: '12px 24px', fontSize: '14px' })}
     `;
 

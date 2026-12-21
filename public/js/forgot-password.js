@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 responseData.messagePt ||
                     'Se o e-mail estiver cadastrado, um link para redefinir sua senha foi enviado. Verifique sua caixa de entrada e também a caixa de spam (lixo eletrônico).'
             );
-            emailInput.value = '';
+            // Reset the form rather than clearing `.value` directly so native :user-invalid/:user-valid return to pristine state
+            forgotForm.reset();
         } catch (error) {
             console.error('Error requesting password reset:', error);
             setFeedbackState(feedbackMessage, 'error', getFriendlyErrorMessage(error));

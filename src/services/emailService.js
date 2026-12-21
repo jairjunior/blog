@@ -164,7 +164,7 @@ async function sendPasswordChangedEmail(email, userName) {
     const rendered = buildPasswordChangedEmail({ appUrl: env.appUrl, userName });
 
     return getTransporter().sendMail({
-        from: { name: 'outOfBounds — Segurança', address: env.email.from },
+        from: { name: 'outOfBounds', address: env.email.from },
         to: sanitizeHeaderValue(email),
         subject: rendered.subject,
         text: rendered.text,

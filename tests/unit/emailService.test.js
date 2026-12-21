@@ -75,6 +75,21 @@ describe('emailService.js — Email Security & Template Delivery', () => {
             assert.ok(mail.html.includes('&lt;img src=x onerror=alert(1)&gt;'));
             assert.ok(mail.text.includes('Nome:'));
         });
+
+        it('collapses 3+ consecutive line breaks into at most 2 and renders <br> in HTML', async () => {
+            await emailService.sendContactEmail({
+                name: 'Ana',
+                email: 'ana@example.com',
+                subject: 'Parágrafos',
+                message: 'Linha 1\n\n\n\nLinha 2\r\nLinha 3'
+            });
+
+            assert.equal(sentMessages.length, 1);
+            const mail = sentMessages[0];
+
+            assert.ok(mail.text.includes('Linha 1\n\nLinha 2\nLinha 3'));
+            assert.ok(mail.html.includes('Linha 1<br><br>Linha 2<br>Linha 3'));
+        });
     });
 
     describe('Transactional Auth Emails', () => {
