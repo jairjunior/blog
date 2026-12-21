@@ -64,8 +64,8 @@ function createApp() {
                 directives: {
                     defaultSrc: ["'self'"],
                     scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
-                    styleSrc: ["'self'", 'https://fonts.googleapis.com'],
-                    fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+                    styleSrc: ["'self'"],
+                    fontSrc: ["'self'"],
                     imgSrc: ["'self'", 'data:', 'https:'],
                     connectSrc: ["'self'"],
                     objectSrc: ["'none'"],

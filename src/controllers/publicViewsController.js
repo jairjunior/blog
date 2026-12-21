@@ -154,6 +154,25 @@ async function renderTagPage(req, res) {
 }
 
 /**
+ * Detects speculative browser prefetch/prerender requests (`Sec-Purpose`,
+ * `Purpose`, `X-Moz`) so background speculation never inflates article views.
+ *
+ * @param {import('express').Request} req - Express request object.
+ * @returns {boolean} True when the request is speculative.
+ */
+function isSpeculativeNavigation(req) {
+    const secPurpose = (req.get('sec-purpose') || '').toLowerCase();
+    const purpose = (req.get('purpose') || '').toLowerCase();
+    const xMoz = (req.get('x-moz') || '').toLowerCase();
+    return (
+        secPurpose.includes('prefetch') ||
+        secPurpose.includes('prerender') ||
+        purpose === 'prefetch' ||
+        xMoz === 'prefetch'
+    );
+}
+
+/**
  * Renders a single published article page (`GET /artigos/:categorySlug/:articleSlug`),
  * delegating concurrent lookup and SEO assembly to `articleDiscoveryService`.
  */
@@ -165,7 +184,8 @@ async function renderArticleBySlugs(req, res) {
             categorySlug,
             articleSlug,
             currentUser: res.locals.currentUser,
-            clientIp: req.ip
+            clientIp: req.ip,
+            skipViewCount: isSpeculativeNavigation(req)
         });
         if (result.status === 'not_found') {
             return res.status(404).render('error', { ...ARTICLE_NOT_FOUND_SSR });

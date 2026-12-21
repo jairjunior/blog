@@ -642,13 +642,15 @@ function createArticleDiscoveryService({
      * @param {string} params.articleSlug - Validated article slug.
      * @param {object | null} [params.currentUser=null] - Authenticated user from `res.locals.currentUser`.
      * @param {string} [params.clientIp='anonymous'] - Client IP for view deduplication.
+     * @param {boolean} [params.skipViewCount=false] - Skips view increment (e.g. speculative prefetch/prerender).
      * @returns {Promise<{ status: 'not_found' } | { status: 'ok', data: object }>}
      */
     async function getSingleArticlePageData({
         categorySlug,
         articleSlug,
         currentUser = null,
-        clientIp = 'anonymous'
+        clientIp = 'anonymous',
+        skipViewCount = false
     }) {
         const article = await articleModel.getArticleBySlugs(categorySlug, articleSlug);
         if (!article) {
@@ -667,7 +669,7 @@ function createArticleDiscoveryService({
                 isVerifiedUser ? currentUser.id : null
             ),
             tagModel.getTagsByArticleId(article.id),
-            recordArticleView(article.id, clientIp)
+            skipViewCount ? Promise.resolve(false) : recordArticleView(article.id, clientIp)
         ]);
 
         const commentLimitReached =

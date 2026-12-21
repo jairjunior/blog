@@ -64,10 +64,8 @@
         <% }) %>
     <% } %>
 
-    <%# Google Fonts Outfit import %>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;750;800&display=swap" rel="stylesheet">
+    <%# Preload self-hosted display font early without external DNS/TLS handshakes %>
+    <link rel="preload" href="/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <% if (typeof jsonLd !== 'undefined' && jsonLd) { %>
         <script type="application/ld+json"><%- jsonLd %></script>
     <% } %>

@@ -47,7 +47,9 @@ describe('Integration: HTTP Edge Pipeline, Helmet, CSRF & Error Contracts', () =
             // Strict CSP without unsafe-inline
             const csp = res.headers['content-security-policy'];
             assert.ok(csp.includes("script-src 'self' https://cdn.jsdelivr.net"));
-            assert.ok(csp.includes("style-src 'self' https://fonts.googleapis.com"));
+            assert.ok(csp.includes("style-src 'self'"));
+            assert.ok(csp.includes("font-src 'self'"));
+            assert.equal(csp.includes('fonts.googleapis.com'), false);
             assert.ok(csp.includes("frame-ancestors 'none'"));
             assert.ok(csp.includes("object-src 'none'"));
             assert.equal(csp.includes('unsafe-inline'), false);
