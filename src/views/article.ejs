@@ -101,11 +101,13 @@
 
                     <div class="article-meta">
                         <span class="article-meta-item">
-                            📅 Publicado em <%= article.published_at ? new Date(article.published_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Data indisponível' %>
+                            <%- include('partials/icon', { name: 'calendar', size: 14 }) %>
+                            <span>Publicado em <%= article.published_at ? new Date(article.published_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }) : 'Data indisponível' %></span>
                         </span>
                         <span class="article-meta-divider" aria-hidden="true">•</span>
                         <span class="article-meta-item">
-                            ✍️ Por <strong><%= article.author_name || 'Autor Desconhecido' %></strong>
+                            <%- include('partials/icon', { name: 'user', size: 14 }) %>
+                            <span>Por <strong><%= article.author_name || 'Autor Desconhecido' %></strong></span>
                         </span>
                         <% if (article.reading_time_minutes) { %>
                             <span class="article-meta-divider" aria-hidden="true">•</span>

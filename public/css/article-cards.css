@@ -326,6 +326,7 @@
 }
 
 .home-category-spotlights .article-card--compact .article-summary {
+    display: none;
     font-size: 0.94rem;
     line-height: 1.58;
     color: var(--text-secondary);
@@ -370,7 +371,7 @@
 .article-rank-number {
     position: absolute;
     top: 0.75rem;
-    left: 0.75rem;
+    right: 0.75rem;
     z-index: 2;
     display: inline-flex;
     align-items: center;
@@ -395,8 +396,8 @@
 /* Graceful fallback when a curated article has no cover image */
 .article-card--ranked:not(:has(.article-cover-link)) .article-rank-number {
     position: static;
-    align-self: flex-start;
-    margin: 1rem 0 0 1.15rem;
+    align-self: flex-end;
+    margin: 1rem 1.15rem 0 0;
 }
 
 .article-card--ranked .article-info {
@@ -552,6 +553,10 @@
 }
 
 @media (min-width: 640px) {
+    .home-category-spotlights .article-card--compact .article-summary {
+        display: block;
+    }
+
     .ranked-cards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -578,7 +583,7 @@
     }
 
     .article-card--ranked + .article-card--ranked {
-        margin-left: -24px;
+        margin-left: -34px;
     }
 
     .article-card--ranked:nth-child(1) {
@@ -629,7 +634,7 @@
 
 @media (min-width: 1200px) {
     .article-card--ranked + .article-card--ranked {
-        margin-left: -34px;
+        margin-left: -44px;
     }
 }
 
