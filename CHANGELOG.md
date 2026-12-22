@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-22
+
+### Added
+- **Floating Back-to-Top Shortcut (`src/views/partials/back-to-top.ejs`, `public/js/ui/back-to-top.js`, `public/css/components.css`, `public/img/icons.svg`, `public/js/main.js`):**
+  - Added an accessible circular `44×44px` `chevron-up` button in the bottom-right corner across Home (`/`), article reading (`/artigos/:categoria/:slug`), and category/all-articles listing (`/artigos`, `/artigos/:categoria`) views.
+  - Revealed the control after `320px` of vertical scroll (`requestAnimationFrame` + `{ passive: true }`), dimming to `0.65` opacity when idle and boosting to `100%` during scroll (`1000ms` idle fade), `:hover`, and `:focus-visible`.
+  - Added a one-shot `500ms` physical bottom-of-page bounce animation (`40px` overscroll hysteresis, deferring the `1000ms` idle fade countdown until the bounce completes), `prefers-reduced-motion: reduce` safeguards, and top-of-page keyboard focus restoration, backed by unit tests in `tests/unit/clientBackToTop.test.js`.
+
 ## [1.18.0] - 2026-12-20
 
 ### Added
