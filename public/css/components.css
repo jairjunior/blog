@@ -6,7 +6,7 @@
  */
 
 /* ==========================================================================
- * Card Elevation Hover Effect
+ * 1. Card Elevation Hover Effect
  * ========================================================================== */
 
 .card-hover-effect {
@@ -21,7 +21,7 @@
 }
 
 /* ==========================================================================
- * Shared Text / Select / Textarea Inputs
+ * 2. Shared Text / Select / Textarea Inputs
  * ========================================================================== */
 
 .form-input,
@@ -80,7 +80,7 @@
 }
 
 /* ==========================================================================
- * Password Input Wrapper & Visibility Toggle
+ * 3. Password Input Wrapper & Visibility Toggle
  * ========================================================================== */
 
 .password-wrapper {
@@ -123,7 +123,7 @@
 }
 
 /* ==========================================================================
- * Shared Primary Action Button Foundation
+ * 4. Shared Primary Action Button Foundation
  * ========================================================================== */
 
 .btn-submit,
@@ -178,7 +178,7 @@
 }
 
 /* ==========================================================================
- * Inline Code Chips & Numeric Countdown Badges
+ * 5. Inline Code Chips & Numeric Countdown Badges
  * ========================================================================== */
 
 .inline-code,
@@ -208,7 +208,7 @@
 }
 
 /* ==========================================================================
- * Unified Native <dialog> Foundation, Top-Layer Transitions & Close Button
+ * 6. Unified Native <dialog> Foundation, Top-Layer Transitions & Close Button
  * ========================================================================== */
 
 dialog:modal {
@@ -475,4 +475,98 @@ dialog::backdrop {
 
 [data-theme='dark'] .theme-icon-moon {
     display: none;
+}
+
+/* ==========================================================================
+ * 9. Floating Back-to-Top Shortcut Button
+ * ========================================================================== */
+
+.back-to-top-btn {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: var(--z-dock);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-overlay);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition:
+        opacity 220ms ease-out,
+        transform 180ms ease-out,
+        visibility 180ms ease-out,
+        background-color 150ms ease-out,
+        border-color 150ms ease-out,
+        color 150ms ease-out;
+}
+
+.back-to-top-btn[hidden] {
+    display: none;
+}
+
+.back-to-top-btn.is-visible {
+    opacity: 0.65;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.back-to-top-btn.is-visible.is-scrolling,
+.back-to-top-btn.is-visible.is-bouncing,
+.back-to-top-btn.is-visible:hover,
+.back-to-top-btn.is-visible:focus-visible {
+    opacity: 1;
+}
+
+.back-to-top-btn:hover,
+.back-to-top-btn:focus-visible {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .back-to-top-btn.is-visible.is-bouncing {
+        animation: backToTopBounce 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+@keyframes backToTopBounce {
+    0% {
+        transform: translateY(0);
+    }
+    28% {
+        transform: translateY(-10px);
+    }
+    52% {
+        transform: translateY(0);
+    }
+    72% {
+        transform: translateY(-4px);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top-btn {
+        transition: opacity 220ms ease-out;
+        transform: none;
+    }
+}
+
+@media print {
+    .back-to-top-btn {
+        display: none !important;
+    }
 }

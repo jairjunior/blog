@@ -46,6 +46,9 @@
     <symbol id="icon-chevron-down" viewBox="0 0 24 24">
         <polyline points="6 9 12 15 18 9"/>
     </symbol>
+    <symbol id="icon-chevron-up" viewBox="0 0 24 24">
+        <polyline points="18 15 12 9 6 15"/>
+    </symbol>
     <symbol id="icon-chevrons-down" viewBox="0 0 24 24">
         <polyline points="6 5 12 11 18 5"/>
         <polyline points="6 13 12 19 18 13"/>
