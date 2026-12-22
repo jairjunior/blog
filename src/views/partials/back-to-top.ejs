@@ -1,0 +1,15 @@
+<%# ==========================================================================
+  PARTIAL: Floating Back-to-Top Shortcut Button
+  Renders the circular 44x44px button shown after scrolling 320px on Home,
+  article reading, and category/all-articles listing views.
+  ========================================================================== -%>
+    <button
+        type="button"
+        class="back-to-top-btn"
+        id="backToTopBtn"
+        aria-label="Voltar ao topo da página"
+        title="Voltar ao topo"
+        hidden
+    >
+        <%- include('icon', { name: 'chevron-up', size: 20 }) %>
+    </button>
