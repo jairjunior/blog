@@ -34,7 +34,7 @@ const COMMENT_EMOJIS = [
     '📚',
     '⚡',
     '✅',
-    '❌',
+    '❌\uFE0F',
     '⚠️',
     '📌',
     '🧠',
@@ -219,8 +219,8 @@ export function initEmojiPicker({ buttonEl, popoverEl, textareaEl }) {
 export function createEmojiIconSvg() {
     const svgNs = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNs, 'svg');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');

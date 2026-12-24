@@ -8,6 +8,7 @@ import { ARTICLE_EVENTS, matchesArticleSlugs } from '../core/article-events.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
 import { createModalController } from '../ui/modal.js';
 import { initEmojiPicker, createEmojiIconSvg } from './emoji-picker.js';
+import { createMarkdownToolbarElement, initMarkdownToolbar } from './markdown-toolbar.js';
 
 /**
  * Initializes event delegation for editing and deleting comments on the page,
@@ -136,6 +137,7 @@ export function initCommentActions({
         editForm.noValidate = true;
 
         const textarea = document.createElement('textarea');
+        textarea.id = `commentEditTextArea-${commentId}`;
         textarea.className = 'comment-edit-textarea';
         textarea.rows = 4;
         textarea.maxLength = 2000;
@@ -151,6 +153,8 @@ export function initCommentActions({
 
         const editEmojiWrapper = document.createElement('div');
         editEmojiWrapper.className = 'emoji-picker-wrapper';
+        editEmojiWrapper.setAttribute('role', 'group');
+        editEmojiWrapper.setAttribute('aria-label', 'Emoji');
 
         const editEmojiBtn = document.createElement('button');
         editEmojiBtn.type = 'button';
@@ -171,11 +175,17 @@ export function initCommentActions({
 
         editEmojiWrapper.append(editEmojiBtn, editEmojiPopover);
 
+        const editToolbar = createMarkdownToolbarElement({
+            doc: document,
+            controlsId: textarea.id,
+            trailingGroupEl: editEmojiWrapper
+        });
+
         const feedbackEl = document.createElement('p');
         feedbackEl.className = 'comment-edit-feedback';
         feedbackEl.setAttribute('role', 'alert');
 
-        toolsDiv.append(editEmojiWrapper, feedbackEl);
+        toolsDiv.appendChild(editToolbar);
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'comment-edit-actions';
@@ -192,7 +202,12 @@ export function initCommentActions({
 
         actionsDiv.append(cancelBtn, saveBtn);
         footer.append(toolsDiv, actionsDiv);
-        editForm.append(textarea, footer);
+        editForm.append(textarea, footer, feedbackEl);
+
+        const editToolbarController = initMarkdownToolbar({
+            toolbarEl: editToolbar,
+            textareaEl: textarea
+        });
 
         const destroyEditEmojiPicker = initEmojiPicker({
             buttonEl: editEmojiBtn,
@@ -207,6 +222,7 @@ export function initCommentActions({
         let isSavingEdit = false;
 
         const closeEditor = (restoreFocus = true) => {
+            editToolbarController.destroy();
             destroyEditEmojiPicker();
             editForm.remove();
             renderedContent.classList.remove('hidden');
@@ -267,7 +283,7 @@ export function initCommentActions({
             const originalSaveHtml = setButtonLoading(saveBtn, 'Salvando...');
             isSavingEdit = true;
             cancelBtn.disabled = true;
-            editEmojiBtn.disabled = true;
+            editToolbarController.setDisabled(true);
             textarea.disabled = true;
             let saveSucceeded = false;
 
@@ -293,7 +309,7 @@ export function initCommentActions({
                 if (!saveSucceeded) {
                     restoreButton(saveBtn, originalSaveHtml);
                     cancelBtn.disabled = false;
-                    editEmojiBtn.disabled = false;
+                    editToolbarController.setDisabled(false);
                     textarea.disabled = false;
                 }
             }
