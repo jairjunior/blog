@@ -1,16 +1,80 @@
 <%# ==========================================================================
   PARTIAL: Global Site Footer
-  Renders copyright notice and institutional navigation links.
+  Renders a 4-column editorial footer (Brand + account links, Categories,
+  Popular Tags, Institutional/Legal) and a dynamic-year copyright bar.
   ========================================================================== -%>
+<%
+    const footerUser = typeof user !== 'undefined' && user ? user : null;
+    const footerCategories =
+        typeof siteCategories !== 'undefined' && Array.isArray(siteCategories) ? siteCategories : [];
+    const footerTags =
+        typeof popularTags !== 'undefined' && Array.isArray(popularTags) ? popularTags.slice(0, 10) : [];
+    const safeFooterPath = typeof currentUrl === 'string' && currentUrl ? currentUrl : '';
+    const footerLoginUrl =
+        safeFooterPath && safeFooterPath !== '/login' && safeFooterPath !== '/cadastrar'
+            ? `/login?redirect=${encodeURIComponent(safeFooterPath)}`
+            : '/login';
+    const currentYear = new Date().getFullYear();
+%>
     <footer class="site-footer">
-        <div class="container footer-content">
-            <p>&copy; 2026 Jair Junior. Todos os direitos reservados.</p>
-            <nav class="footer-links" aria-label="Links institucionais">
-                <a href="/sobre">Sobre</a>
-                <a href="/contato">Contato</a>
-                <a href="/privacidade">Privacidade</a>
-                <a href="/termos">Termos</a>
-                <a href="/seguranca">Segurança</a>
-            </nav>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand-col">
+                    <a href="/" class="footer-brand-logo">outOfBounds</a>
+                    <p class="footer-brand-desc">Publicação técnica independente sobre fundamentos de computação, segurança e engenharia de software.</p>
+                    <div class="footer-account-links">
+                        <% if (footerUser) { %>
+                            <a href="/conta/informacoes" class="footer-account-link">Minha conta</a>
+                        <% } else { %>
+                            <a href="/cadastrar" class="footer-account-link">Criar conta</a>
+                            <span class="footer-account-sep" aria-hidden="true">&middot;</span>
+                            <a href="<%= footerLoginUrl %>" class="footer-account-link">Entrar</a>
+                        <% } %>
+                    </div>
+                </div>
+
+                <nav class="footer-nav-col" aria-labelledby="footerCategoriesTitle">
+                    <h2 id="footerCategoriesTitle" class="footer-col-title">Categorias</h2>
+                    <ul class="footer-nav-list">
+                        <li>
+                            <a href="/artigos" class="footer-nav-link">Todos os artigos</a>
+                        </li>
+                        <% footerCategories.forEach((cat) => { %>
+                            <li>
+                                <a href="/artigos/<%= cat.slug %>" class="footer-nav-link"><%= cat.name %></a>
+                            </li>
+                        <% }) %>
+                    </ul>
+                </nav>
+
+                <nav class="footer-tags-col" aria-labelledby="footerTagsTitle">
+                    <h2 id="footerTagsTitle" class="footer-col-title">Tags Populares</h2>
+                    <% if (footerTags.length > 0) { %>
+                        <div class="footer-tags-list">
+                            <% footerTags.forEach((tag) => { %>
+                                <a href="/artigos/tag/<%= tag.slug %>" class="footer-tag-pill">#<%= tag.name %></a>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <p class="footer-empty-text">Em breve novas tags.</p>
+                    <% } %>
+                </nav>
+
+                <nav class="footer-nav-col" aria-labelledby="footerInstTitle">
+                    <h2 id="footerInstTitle" class="footer-col-title">Institucional</h2>
+                    <ul class="footer-nav-list">
+                        <li><a href="/sobre" class="footer-nav-link">Sobre</a></li>
+                        <li><a href="/contato" class="footer-nav-link">Contato</a></li>
+                        <li><a href="/privacidade" class="footer-nav-link">Privacidade</a></li>
+                        <li><a href="/termos" class="footer-nav-link">Termos</a></li>
+                        <li><a href="/seguranca" class="footer-nav-link">Segurança</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; <%= currentYear %> outOfBounds &mdash; Computação, segurança e engenharia aplicada.</p>
+                <a href="/artigos/busca" class="footer-search-link">Pesquisar no acervo</a>
+            </div>
         </div>
     </footer>

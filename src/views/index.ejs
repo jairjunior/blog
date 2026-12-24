@@ -4,7 +4,7 @@
   1. Hero spotlight (`hero` card) + dynamic all-category horizontal rail (`compact` cards)
   2. Editorial curation fan (`ranked` cards 01–04)
   3. Recent articles editorial accordion list (`recent-article-row`) + link to `/artigos`
-  4. Community engagement highlights (`horizontal` cards) + popular tags exploration strip
+  4. Community engagement highlights (`horizontal` cards) + knowledge pillars (`pillar-card` grid)
   ========================================================================== -%>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -179,25 +179,76 @@
             </section>
         <% } %>
 
-        <% if (typeof popularTags !== 'undefined' && Array.isArray(popularTags) && popularTags.length > 0) { %>
-            <section class="showcase-section home-tags-section" aria-labelledby="homeTagsHeading">
-                <div class="home-tags-box">
-                    <div class="home-tags-copy">
-                        <span class="showcase-eyebrow">Navegue por assunto</span>
-                        <h2 id="homeTagsHeading">Tags populares</h2>
-                    </div>
-                    <ul class="discovery-tags-list">
-                        <% popularTags.forEach((tag) => { %>
-                            <li>
-                                <a href="/artigos/tag/<%= tag.slug %>" class="discovery-tag-pill">
-                                    #<%= tag.name %>
-                                </a>
-                            </li>
-                        <% }) %>
-                    </ul>
+        <%# 5. Editorial Knowledge Pillars (Semantic Internal Linking & Topic Clusters) %>
+        <%
+            const pillarMetaBySlug = {
+                'engenharia-de-software': {
+                    icon: 'code',
+                    description: 'Arquitetura limpa, modelagem de memória, estruturas de dados, SOLID e fundamentos de código sustentável.'
+                },
+                'ciberseguranca': {
+                    icon: 'shield',
+                    description: 'AppSec, OWASP Top 10, criptografia aplicada, hardening de APIs e defesa em profundidade.'
+                },
+                'infra-e-cloud': {
+                    icon: 'cloud',
+                    description: 'Redes, Linux, protocolos HTTP/DNS, contêineres e arquitetura resiliente em produção.'
+                },
+                'inteligencia-artificial': {
+                    icon: 'brain',
+                    description: 'Fundamentos de modelos de linguagem, engenharia de agentes, RAG e integração segura em sistemas reais.'
+                },
+                'devsecops-e-observabilidade': {
+                    icon: 'devsecops-obs',
+                    description: 'Pipelines CI/CD seguros, logs estruturados, telemetria e governança contínua da entrega.'
+                }
+            };
+            const safePillars = (typeof siteCategories !== 'undefined' && Array.isArray(siteCategories) ? siteCategories : [])
+                .map((cat) => {
+                    const meta = pillarMetaBySlug[cat.slug] || {
+                        icon: 'book',
+                        description: 'Artigos técnicos aprofundados, fundamentos teóricos e estudos de caso aplicados.'
+                    };
+                    return {
+                        href: `/artigos/${cat.slug}`,
+                        name: cat.name,
+                        icon: meta.icon,
+                        description: meta.description,
+                        isCatalog: false
+                    };
+                });
+            safePillars.push({
+                href: '/artigos',
+                name: 'Catálogo Completo',
+                icon: 'catalog-book',
+                description: 'Filtre todos os artigos publicados por categoria, autor, popularidade, reações ou palavra-chave.',
+                isCatalog: true
+            });
+        %>
+        <section class="showcase-section home-pillars-section" aria-labelledby="homePillarsHeading">
+            <div class="showcase-section-header">
+                <div>
+                    <span class="showcase-eyebrow">Áreas do conhecimento</span>
+                    <h2 id="homePillarsHeading">Pilares do Acervo</h2>
                 </div>
-            </section>
-        <% } %>
+                <a href="/artigos" class="showcase-section-link">Explorar catálogo completo &rarr;</a>
+            </div>
+
+            <div class="pillars-grid">
+                <% safePillars.forEach((pillar) => { %>
+                    <a
+                        href="<%= pillar.href %>"
+                        class="pillar-card<%= pillar.isCatalog ? ' pillar-card--catalog' : '' %>"
+                    >
+                        <span class="pillar-card-icon" aria-hidden="true">
+                            <%- include('partials/icon', { name: pillar.icon, size: 20 }) %>
+                        </span>
+                        <h3 class="pillar-card-title"><%= pillar.name %></h3>
+                        <p class="pillar-card-desc"><%= pillar.description %></p>
+                    </a>
+                <% }) %>
+            </div>
+        </section>
     </main>
 
     <%# Back-to-Top Shortcut & Global Site Footer %>

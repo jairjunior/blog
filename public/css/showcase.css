@@ -143,7 +143,8 @@
 }
 
 .showcase-section + .home-engagement-section,
-.showcase-section + .home-tags-section {
+.showcase-section + .home-tags-section,
+.showcase-section + .home-pillars-section {
     border-top: none;
     margin-top: 1rem;
 }
