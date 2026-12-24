@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2026-12-24
+
+### Added
+- **Comment Markdown Formatting Toolbar (`public/js/article/markdown-toolbar.js`, `src/views/partials/article-comments.ejs`, `public/js/article/comment-composer.js`, `public/js/article/comment-actions.js`, `public/img/icons.svg`, `public/css/comments.css`, `docs/components/comment-markdown-toolbar.md`):**
+  - Replaced the static Markdown syntax hint below the comment box with a WAI-ARIA `role="toolbar"` formatting bar (`bold`, `italic`, `strikethrough`, `code`, `quote`, `list`) paired with the emoji picker across both the main comment composer and inline comment editing.
+  - Added six matching vector SVG symbols (`#icon-bold` with reinforced `2.9` stroke weight, `#icon-italic`, `#icon-strikethrough`, `#icon-code`, `#icon-quote`, `#icon-list-bullet`) to `public/img/icons.svg`.
+  - Implemented GitHub-style placeholder insertion without selection, smart unwrap toggling distinguishing `*italic*` from `**bold**`, line-by-line multi-line formatting, block quote/list prefixing, `maxLength` truncation guards, keyboard shortcuts (`Ctrl/Cmd+B`, `Ctrl/Cmd+I`, `Ctrl/Cmd+E`) documented in button `title` tooltips, async `setDisabled()` button locking during submission/save, `focusgroup="toolbar wrap"` with a roving-tabindex fallback, and portable component docs + JSDOM unit tests (`tests/unit/clientMarkdownToolbar.test.js`).
+
+### Fixed
+- **Inline Comment Editor Teardown & Color Emoji Rendering (`public/js/article/comment-actions.js`, `public/css/tokens.css`, `public/css/comments.css`, `public/js/article/emoji-picker.js`):**
+  - Fixed `closeEditor()` invoking the `{ destroy }` toolbar handle as a function, restoring **Cancelar** and unchanged **Salvar** behavior in inline comment editing.
+  - Appended system color emoji fonts to `--font-sans`, enforced `font-variant-emoji: emoji` on `.emoji-option`, and added `\uFE0F` variation selector to `❌️` so monochrome system fonts no longer override color emoji rendering.
+
 ## [1.19.1] - 2026-12-24
 
 ### Changed

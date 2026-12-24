@@ -10,6 +10,7 @@ import { formatRemainingDurationPt } from '../core/formatters.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
 import { createCountdown } from '../ui/countdown.js';
 import { initEmojiPicker } from './emoji-picker.js';
+import { initMarkdownToolbar } from './markdown-toolbar.js';
 
 /**
  * Initializes the primary article comment composer.
@@ -37,6 +38,11 @@ export function initCommentComposer({
     if (!commentForm || !commentTextArea || !commentFeedbackMessage || !commentSubmitBtn) {
         return;
     }
+
+    const markdownToolbarController = initMarkdownToolbar({
+        toolbarEl: document.getElementById('commentMarkdownToolbar'),
+        textareaEl: commentTextArea
+    });
 
     initEmojiPicker({
         buttonEl: emojiPickerBtn,
@@ -186,7 +192,9 @@ export function initCommentComposer({
 
         const originalBtnHtml = setButtonLoading(commentSubmitBtn, 'Enviando...');
         isSubmittingComment = true;
+        markdownToolbarController.setDisabled(true);
         let keepButtonLocked = false;
+        let submissionSucceeded = false;
 
         try {
             const postEndpoint = `${articleApiBase}/comments`;
@@ -198,10 +206,12 @@ export function initCommentComposer({
                     return;
                 }
                 result = await postJson(postEndpoint, { commentContent });
+                submissionSucceeded = result.ok;
                 keepButtonLocked = handleSubmissionResult(result, originalBtnHtml, true);
                 return;
             }
 
+            submissionSucceeded = result.ok;
             keepButtonLocked = handleSubmissionResult(result, originalBtnHtml, false);
         } catch (error) {
             console.error('Error submitting comment:', error);
@@ -213,6 +223,9 @@ export function initCommentComposer({
             );
         } finally {
             isSubmittingComment = false;
+            if (!submissionSucceeded) {
+                markdownToolbarController.setDisabled(false);
+            }
             if (!keepButtonLocked) {
                 restoreButton(commentSubmitBtn, originalBtnHtml);
             }

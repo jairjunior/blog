@@ -23,48 +23,105 @@
                                     rows="4"
                                     maxlength="2000"
                                     placeholder="O que você achou deste artigo?"
-                                    aria-describedby="commentMarkdownHint"
                                     required
                                 ></textarea>
                             </div>
 
                             <div class="comment-composer-toolbar">
                                 <div class="comment-composer-tools">
-                                    <div class="emoji-picker-wrapper">
-                                        <button
-                                            type="button"
-                                            id="emojiPickerBtn"
-                                            class="comment-tool-btn"
-                                            aria-label="Inserir emoji"
-                                            title="Inserir emoji"
-                                            aria-expanded="false"
-                                            aria-controls="emojiPickerPopover"
-                                            popovertarget="emojiPickerPopover"
-                                        >
-                                            <%- include('icon', { name: 'smiley', size: 20 }) %>
-                                        </button>
-                                        <div
-                                            id="emojiPickerPopover"
-                                            class="emoji-popover"
-                                            popover="auto"
-                                            aria-label="Selecionar emoji"
-                                        ></div>
-                                    </div>
+                                    <div
+                                        id="commentMarkdownToolbar"
+                                        class="comment-toolbar"
+                                        role="toolbar"
+                                        focusgroup="toolbar wrap"
+                                        aria-label="Formatação de comentário"
+                                        aria-controls="commentTextArea"
+                                    >
+                                        <div class="comment-toolbar-group" role="group" aria-label="Estilos de texto">
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="bold"
+                                                aria-label="Negrito"
+                                                title="Negrito (Ctrl+B)"
+                                            >
+                                                <%- include('icon', { name: 'bold', size: 18 }) %>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="italic"
+                                                aria-label="Itálico"
+                                                title="Itálico (Ctrl+I)"
+                                            >
+                                                <%- include('icon', { name: 'italic', size: 18 }) %>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="strikethrough"
+                                                aria-label="Tachado"
+                                                title="Tachado (~~texto~~)"
+                                            >
+                                                <%- include('icon', { name: 'strikethrough', size: 18 }) %>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="code"
+                                                aria-label="Código inline"
+                                                title="Código inline (Ctrl+E)"
+                                            >
+                                                <%- include('icon', { name: 'code', size: 18 }) %>
+                                            </button>
+                                        </div>
 
-                                    <p id="commentMarkdownHint" class="comment-markdown-hint">
-                                        <span class="comment-markdown-hint-label">Markdown:</span>
-                                        <span>*<em>itálico</em>* ou _<em>itálico</em>_</span>
-                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
-                                        <span>**<strong>negrito</strong>**</span>
-                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
-                                        <span>~~<s>tachado</s>~~</span>
-                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
-                                        <code>`código`</code>
-                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
-                                        <span>&gt; citação</span>
-                                        <span class="comment-markdown-sep" aria-hidden="true">/</span>
-                                        <span>- lista</span>
-                                    </p>
+                                        <span class="comment-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+
+                                        <div class="comment-toolbar-group" role="group" aria-label="Blocos">
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="quote"
+                                                aria-label="Citação"
+                                                title="Citação (> texto)"
+                                            >
+                                                <%- include('icon', { name: 'quote', size: 18 }) %>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="comment-tool-btn"
+                                                data-md-action="list"
+                                                aria-label="Lista com marcadores"
+                                                title="Lista com marcadores (- item)"
+                                            >
+                                                <%- include('icon', { name: 'list-bullet', size: 18 }) %>
+                                            </button>
+                                        </div>
+
+                                        <span class="comment-toolbar-separator" role="separator" aria-orientation="vertical"></span>
+
+                                        <div class="emoji-picker-wrapper" role="group" aria-label="Emoji">
+                                            <button
+                                                type="button"
+                                                id="emojiPickerBtn"
+                                                class="comment-tool-btn"
+                                                aria-label="Inserir emoji"
+                                                title="Inserir emoji"
+                                                aria-expanded="false"
+                                                aria-controls="emojiPickerPopover"
+                                                popovertarget="emojiPickerPopover"
+                                            >
+                                                <%- include('icon', { name: 'smiley', size: 18 }) %>
+                                            </button>
+                                            <div
+                                                id="emojiPickerPopover"
+                                                class="emoji-popover"
+                                                popover="auto"
+                                                aria-label="Selecionar emoji"
+                                            ></div>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="comment-submit-btn-wrapper">
