@@ -12,6 +12,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .container {
@@ -77,10 +78,16 @@ main.is-blurred,
     transition: color 0.2s ease;
 }
 
-.breadcrumb-item a:hover,
 .breadcrumb-item a:focus-visible {
     color: var(--accent-primary-hover);
     text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .breadcrumb-item a:hover {
+        color: var(--accent-primary-hover);
+        text-decoration: underline;
+    }
 }
 
 .breadcrumb-separator {
@@ -134,10 +141,12 @@ main.is-blurred,
     flex-direction: column;
 }
 
-.article-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--border-default);
+@media (hover: hover) {
+    .article-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--border-default);
+    }
 }
 
 .article-cover {
@@ -163,6 +172,7 @@ main.is-blurred,
 .article-info h3 {
     font-size: 1.25rem;
     margin-bottom: 10px;
+    overflow-wrap: break-word;
 }
 
 .article-info h3 a {
@@ -171,7 +181,6 @@ main.is-blurred,
     transition: color 0.2s ease;
 }
 
-.article-info h3 a:hover,
 .article-info h3 a:focus-visible {
     color: var(--accent-primary);
 }
@@ -181,6 +190,7 @@ main.is-blurred,
     color: var(--text-secondary);
     margin-bottom: 20px;
     flex: 1;
+    overflow-wrap: break-word;
 }
 
 .read-more {
@@ -192,10 +202,20 @@ main.is-blurred,
     transition: color 0.2s ease;
 }
 
-.read-more:hover,
 .read-more:focus-visible {
     color: var(--accent-primary-hover);
     text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .article-info h3 a:hover {
+        color: var(--accent-primary);
+    }
+
+    .read-more:hover {
+        color: var(--accent-primary-hover);
+        text-decoration: underline;
+    }
 }
 
 .article-author {
@@ -260,7 +280,12 @@ main.is-blurred,
     transition: color 0.2s ease;
 }
 
-.footer-links a:hover,
 .footer-links a:focus-visible {
     color: var(--accent-primary);
+}
+
+@media (hover: hover) {
+    .footer-links a:hover {
+        color: var(--accent-primary);
+    }
 }

@@ -92,7 +92,7 @@
 .comment-textarea:focus-visible,
 .comment-edit-textarea:focus,
 .comment-edit-textarea:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
 }
 
 .comment-textarea:disabled {
@@ -158,11 +158,18 @@
         color 0.2s ease;
 }
 
-.comment-tool-btn:hover,
 .comment-tool-btn[aria-expanded='true'] {
     background-color: var(--accent-soft);
     border-color: var(--accent-primary);
     color: var(--accent-primary);
+}
+
+@media (hover: hover) {
+    .comment-tool-btn:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
 }
 
 .comment-tool-btn:disabled {
@@ -222,9 +229,11 @@
         transform 0.15s ease;
 }
 
-.emoji-option:hover {
-    background-color: var(--accent-soft);
-    transform: scale(1.12);
+@media (hover: hover) {
+    .emoji-option:hover {
+        background-color: var(--accent-soft);
+        transform: scale(1.12);
+    }
 }
 
 .emoji-option:focus-visible {
@@ -339,10 +348,16 @@
     font-weight: 600;
 }
 
-.auth-prompt a:hover,
 .auth-prompt a:focus-visible {
     color: var(--accent-primary-hover);
     text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .auth-prompt a:hover {
+        color: var(--accent-primary-hover);
+        text-decoration: underline;
+    }
 }
 
 /* ==========================================================================
@@ -450,11 +465,18 @@
         border-color 0.2s ease;
 }
 
-.comment-edited-badge:hover,
 .comment-edited-badge[aria-expanded='true'] {
     background-color: var(--accent-soft);
     color: var(--accent-primary);
     border-color: var(--accent-primary);
+}
+
+@media (hover: hover) {
+    .comment-edited-badge:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+        border-color: var(--accent-primary);
+    }
 }
 
 /* Mobile-first left-aligned tooltip; centered above badge at >= 768px */
@@ -482,12 +504,19 @@
         visibility 0.18s ease;
 }
 
-.comment-edited-wrapper:hover .comment-edited-tooltip,
 .comment-edited-wrapper:focus-within .comment-edited-tooltip,
 .comment-edited-wrapper.is-tooltip-open .comment-edited-tooltip {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+@media (hover: hover) {
+    .comment-edited-wrapper:hover .comment-edited-tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
 }
 
 .comment-actions-slot {
@@ -514,16 +543,18 @@
         border-color 0.2s ease;
 }
 
-.comment-action-btn:hover {
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
-    border-color: var(--border-subtle);
-}
+@media (hover: hover) {
+    .comment-action-btn:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+        border-color: var(--border-subtle);
+    }
 
-.comment-delete-btn:hover {
-    background-color: var(--status-danger-bg);
-    color: var(--status-danger-text);
-    border-color: var(--status-danger-border);
+    .comment-delete-btn:hover {
+        background-color: var(--status-danger-bg);
+        color: var(--status-danger-text);
+        border-color: var(--status-danger-border);
+    }
 }
 
 /* --- Inline Edit Actions --- */
@@ -564,10 +595,12 @@
         border-color 0.2s ease;
 }
 
-.comment-edit-cancel-btn:hover {
-    background-color: var(--surface-interactive-hover);
-    color: var(--text-primary);
-    border-color: var(--border-strong);
+@media (hover: hover) {
+    .comment-edit-cancel-btn:hover {
+        background-color: var(--surface-interactive-hover);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+    }
 }
 
 .comment-edit-save-btn {
@@ -589,9 +622,11 @@
         box-shadow 0.2s ease;
 }
 
-.comment-edit-save-btn:hover {
-    background-color: var(--accent-primary-hover);
-    box-shadow: var(--shadow-sm);
+@media (hover: hover) {
+    .comment-edit-save-btn:hover {
+        background-color: var(--accent-primary-hover);
+        box-shadow: var(--shadow-sm);
+    }
 }
 
 .comment-edit-save-btn:disabled,
@@ -605,7 +640,7 @@
     font-size: 0.95rem;
     color: var(--text-secondary);
     line-height: 1.6;
-    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .comment-markdown p {
@@ -773,10 +808,12 @@
         border-color 0.2s ease;
 }
 
-.btn-modal-cancel:hover {
-    background-color: var(--surface-interactive-hover);
-    color: var(--text-primary);
-    border-color: var(--border-strong);
+@media (hover: hover) {
+    .btn-modal-cancel:hover {
+        background-color: var(--surface-interactive-hover);
+        color: var(--text-primary);
+        border-color: var(--border-strong);
+    }
 }
 
 .btn-modal-danger {
@@ -799,10 +836,12 @@
         box-shadow 0.2s ease;
 }
 
-.btn-modal-danger:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+@media (hover: hover) {
+    .btn-modal-danger:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
 }
 
 .btn-modal-danger:active {
@@ -826,9 +865,14 @@
         transform: translateX(-50%) translateY(4px);
     }
 
-    .comment-edited-wrapper:hover .comment-edited-tooltip,
     .comment-edited-wrapper:focus-within .comment-edited-tooltip,
     .comment-edited-wrapper.is-tooltip-open .comment-edited-tooltip {
         transform: translateX(-50%) translateY(0);
+    }
+
+    @media (hover: hover) {
+        .comment-edited-wrapper:hover .comment-edited-tooltip {
+            transform: translateX(-50%) translateY(0);
+        }
     }
 }

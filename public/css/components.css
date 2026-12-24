@@ -15,9 +15,11 @@
         box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.card-hover-effect:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-lg);
+@media (hover: hover) {
+    .card-hover-effect:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+    }
 }
 
 /* ==========================================================================
@@ -50,7 +52,7 @@
 .form-input:focus-visible,
 .contact-form-input:focus-visible,
 .reauth-modal-input:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--accent-primary);
     background-color: var(--surface-page);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
@@ -112,9 +114,11 @@
         color 0.2s ease;
 }
 
-.btn-toggle-password:hover {
-    background-color: var(--accent-soft);
-    color: var(--accent-primary);
+@media (hover: hover) {
+    .btn-toggle-password:hover {
+        background-color: var(--accent-soft);
+        color: var(--accent-primary);
+    }
 }
 
 .btn-toggle-password:disabled {
@@ -149,14 +153,16 @@
         box-shadow 0.25s ease;
 }
 
-.btn-submit:hover,
-.contact-submit-btn:hover,
-.btn-return-home:hover,
-.reauth-modal-btn:hover,
-.comment-submit-btn:hover {
-    background-color: var(--accent-primary-hover);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+@media (hover: hover) {
+    .btn-submit:hover,
+    .contact-submit-btn:hover,
+    .btn-return-home:hover,
+    .reauth-modal-btn:hover,
+    .comment-submit-btn:hover {
+        background-color: var(--accent-primary-hover);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
 }
 
 .btn-submit:active,
@@ -303,11 +309,13 @@ dialog::backdrop {
         border-color 0.2s ease;
 }
 
-.modal-close-btn:hover,
-.search-close-btn:hover {
-    background-color: var(--status-danger-bg);
-    color: var(--status-danger-text);
-    border-color: var(--status-danger-border);
+@media (hover: hover) {
+    .modal-close-btn:hover,
+    .search-close-btn:hover {
+        background-color: var(--status-danger-bg);
+        color: var(--status-danger-text);
+        border-color: var(--status-danger-border);
+    }
 }
 
 .modal-close-btn:disabled,
@@ -431,10 +439,21 @@ dialog::backdrop {
         border-color 0.2s ease;
 }
 
-.theme-toggle-btn:hover {
-    background-color: var(--accent-soft-hover);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
+@media (hover: hover) {
+    .theme-toggle-btn:hover {
+        background-color: var(--accent-soft-hover);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
+
+    .theme-toggle-btn:hover .theme-toggle-icon {
+        scale: 1.08;
+        rotate: -12deg;
+        /* Forward 2-step enter: scale up first, then rotate */
+        transition:
+            scale 0.14s ease-out 0s,
+            rotate 0.18s ease-out 0.08s;
+    }
 }
 
 .theme-toggle-icon {
@@ -449,15 +468,6 @@ dialog::backdrop {
     transition:
         rotate 0.18s ease-out 0s,
         scale 0.14s ease-out 0.08s;
-}
-
-.theme-toggle-btn:hover .theme-toggle-icon {
-    scale: 1.08;
-    rotate: -12deg;
-    /* Forward 2-step enter: scale up first, then rotate */
-    transition:
-        scale 0.14s ease-out 0s,
-        rotate 0.18s ease-out 0.08s;
 }
 
 /* Pure CSS icon swap driven by <html data-theme> (zero JS icon flash) */
@@ -522,16 +532,26 @@ dialog::backdrop {
 
 .back-to-top-btn.is-visible.is-scrolling,
 .back-to-top-btn.is-visible.is-bouncing,
-.back-to-top-btn.is-visible:hover,
 .back-to-top-btn.is-visible:focus-visible {
     opacity: 1;
 }
 
-.back-to-top-btn:hover,
 .back-to-top-btn:focus-visible {
     background-color: var(--accent-soft);
     border-color: var(--accent-primary);
     color: var(--accent-primary);
+}
+
+@media (hover: hover) {
+    .back-to-top-btn.is-visible:hover {
+        opacity: 1;
+    }
+
+    .back-to-top-btn:hover {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -123,6 +123,10 @@
                                     class="comment-avatar"
                                     src="<%= commentAvatarSrc %>"
                                     alt="Avatar do usuário <%= commentAuthorName %>"
+                                    width="40"
+                                    height="40"
+                                    loading="lazy"
+                                    decoding="async"
                                 >
                             <% } else if (isRemovedCommentAuthor) { %>
                                 <div class="comment-avatar comment-avatar-fallback comment-avatar-removed" aria-hidden="true">

@@ -167,10 +167,12 @@
         box-shadow 0.2s ease;
 }
 
-.contact-modal-action-btn:hover {
-    opacity: 0.92;
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .contact-modal-action-btn:hover {
+        opacity: 0.92;
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
 }
 
 .contact-modal-action-btn:active {

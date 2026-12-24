@@ -21,6 +21,46 @@ export function setAccountFeedback(el, state, message) {
 }
 
 /**
+ * Renders either an explicit-dimension avatar `<img>` or a decorative initial-letter
+ * fallback inside `container` without using `innerHTML`.
+ *
+ * @param {HTMLElement | null} container - Target avatar wrapper element.
+ * @param {{
+ *   src: string | null,
+ *   alt: string,
+ *   imgClass: string,
+ *   size: number,
+ *   fallbackClass: string,
+ *   initialLetter: string
+ * }} options
+ */
+export function renderAvatarElement(
+    container,
+    { src, alt, imgClass, size, fallbackClass, initialLetter }
+) {
+    if (!container) return;
+
+    const doc = container.ownerDocument || document;
+    if (src) {
+        const img = doc.createElement('img');
+        img.src = src;
+        img.alt = alt;
+        img.className = imgClass;
+        img.width = size;
+        img.height = size;
+        img.decoding = 'async';
+        container.replaceChildren(img);
+        return;
+    }
+
+    const fallback = doc.createElement('div');
+    fallback.className = fallbackClass;
+    fallback.setAttribute('aria-hidden', 'true');
+    fallback.textContent = initialLetter;
+    container.replaceChildren(fallback);
+}
+
+/**
  * Updates both the account page avatar preview and the global header profile
  * button avatar immediately without requiring a full page reload (zero `innerHTML`).
  *
@@ -28,41 +68,23 @@ export function setAccountFeedback(el, state, message) {
  * @param {string} initialLetter - Single uppercase initial letter.
  */
 export function syncAvatarPreviewEverywhere(nextUrl, initialLetter) {
-    const previewContainer = document.getElementById('accountAvatarPreview');
-    if (previewContainer) {
-        previewContainer.textContent = '';
-        if (nextUrl) {
-            const img = document.createElement('img');
-            img.src = nextUrl;
-            img.alt = 'Foto de perfil atual';
-            img.className = 'account-avatar-img';
-            previewContainer.appendChild(img);
-        } else {
-            const fallback = document.createElement('div');
-            fallback.className = 'account-avatar-fallback';
-            fallback.setAttribute('aria-hidden', 'true');
-            fallback.textContent = initialLetter;
-            previewContainer.appendChild(fallback);
-        }
-    }
+    renderAvatarElement(document.getElementById('accountAvatarPreview'), {
+        src: nextUrl,
+        alt: 'Foto de perfil atual',
+        imgClass: 'account-avatar-img',
+        size: 104,
+        fallbackClass: 'account-avatar-fallback',
+        initialLetter
+    });
 
-    const headerBtn = document.getElementById('profileToggleBtn');
-    if (headerBtn) {
-        headerBtn.textContent = '';
-        if (nextUrl) {
-            const img = document.createElement('img');
-            img.src = nextUrl;
-            img.alt = 'Foto de perfil';
-            img.className = 'profile-avatar';
-            headerBtn.appendChild(img);
-        } else {
-            const fallback = document.createElement('div');
-            fallback.className = 'profile-avatar-fallback';
-            fallback.setAttribute('aria-hidden', 'true');
-            fallback.textContent = initialLetter;
-            headerBtn.appendChild(fallback);
-        }
-    }
+    renderAvatarElement(document.getElementById('profileToggleBtn'), {
+        src: nextUrl,
+        alt: 'Foto de perfil',
+        imgClass: 'profile-avatar',
+        size: 42,
+        fallbackClass: 'profile-avatar-fallback',
+        initialLetter
+    });
 }
 
 /**

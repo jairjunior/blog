@@ -2,6 +2,11 @@
  * @file Account verification result page specific styles.
  * Load after tokens.css, base.css, and auth.css.
  */
+
+/* ==========================================================================
+ * Verification Status Card & Countdown Layout
+ * ========================================================================== */
+
 .auth-card {
     width: min(100%, 530px);
     padding: 2.5rem 2rem;

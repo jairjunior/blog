@@ -61,10 +61,11 @@
 .legal-card {
     background-color: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     padding: 1.5rem;
     margin-bottom: 1.5rem;
     box-shadow: var(--shadow-sm);
+    overflow-wrap: break-word;
 }
 
 .legal-card h2 {
@@ -92,8 +93,10 @@
     text-underline-offset: 2px;
 }
 
-.legal-card a:hover {
-    color: var(--accent-primary-hover);
+@media (hover: hover) {
+    .legal-card a:hover {
+        color: var(--accent-primary-hover);
+    }
 }
 
 .legal-list {
@@ -122,7 +125,7 @@
     background-color: var(--accent-soft);
     border: 1px solid var(--border-subtle);
     border-left: 4px solid var(--accent-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 1.15rem 1.25rem;
     margin-top: 1rem;
     color: var(--text-primary);

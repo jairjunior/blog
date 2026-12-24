@@ -16,28 +16,30 @@
                 id="searchCloseBtn"
                 aria-label="Fechar janela de busca"
                 title="Fechar busca"
-            >&times;</button>
+            ><span aria-hidden="true">&times;</span></button>
 
             <h2 id="searchModalTitle" class="search-modal-title">Pesquisar em todo o site:</h2>
-            <form action="/artigos/busca" method="GET" class="search-modal-form" id="searchModalForm" role="search">
-                <label for="searchModalInput" class="sr-only">Digite o que deseja buscar no site</label>
-                <div class="search-input-wrapper">
-                    <input
-                        type="search"
-                        name="q"
-                        id="searchModalInput"
-                        class="search-modal-input"
-                        maxlength="120"
-                        placeholder="Digite um tema, tecnologia ou palavra-chave…"
-                        autocomplete="off"
-                        required
-                    >
-                    <button type="submit" class="search-submit-btn" aria-label="Buscar no site">
-                        <span class="search-submit-text">Buscar</span>
-                        <%- include('icon', { name: 'search', className: 'search-submit-icon', strokeWidth: '2.5' }) %>
-                    </button>
-                </div>
-            </form>
+            <search>
+                <form action="/artigos/busca" method="GET" class="search-modal-form" id="searchModalForm">
+                    <label for="searchModalInput" class="sr-only">Digite o que deseja buscar no site</label>
+                    <div class="search-input-wrapper">
+                        <input
+                            type="search"
+                            name="q"
+                            id="searchModalInput"
+                            class="search-modal-input"
+                            maxlength="120"
+                            placeholder="Digite um tema, tecnologia ou palavra-chave…"
+                            autocomplete="off"
+                            required
+                        >
+                        <button type="submit" class="search-submit-btn" aria-label="Buscar no site">
+                            <span class="search-submit-text">Buscar</span>
+                            <%- include('icon', { name: 'search', className: 'search-submit-icon', strokeWidth: '2.5' }) %>
+                        </button>
+                    </div>
+                </form>
+            </search>
 
             <div class="search-columns-grid">
                 <div class="search-column">

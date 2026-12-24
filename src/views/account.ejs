@@ -100,6 +100,9 @@
                                     src="<%= account.avatarResolvedUrl %>"
                                     alt="Foto de perfil atual de <%= profile.first_name %>"
                                     class="account-avatar-img"
+                                    width="104"
+                                    height="104"
+                                    decoding="async"
                                 >
                             <% } else { %>
                                 <div class="account-avatar-fallback" aria-hidden="true"><%= userInitial %></div>
@@ -168,7 +171,14 @@
                                         aria-label="<%= presetAriaLabel %>"
                                         title="<%= presetTitle %>"
                                     >
-                                        <img src="<%= preset.url %>" alt="<%= preset.label %>" loading="lazy">
+                                        <img
+                                            src="<%= preset.url %>"
+                                            alt="<%= preset.label %>"
+                                            width="56"
+                                            height="56"
+                                            loading="lazy"
+                                            decoding="async"
+                                        >
                                         <% if (preset.isLocked) { %>
                                             <span class="avatar-preset-lock-badge" aria-hidden="true">
                                                 <%- include('partials/icon', { name: 'lock', size: 11, strokeWidth: '2.5' }) %>

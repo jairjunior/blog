@@ -90,21 +90,23 @@
                         <%# Mobile drawer search bar (mobile only) %>
                         <li class="mobile-menu-item search-menu-item">
                             <span class="search-menu-hint">ou então:</span>
-                            <form action="/artigos/busca" method="GET" class="search-menu-form" id="menuSearchForm" role="search">
-                                <label for="menuSearchInput" class="sr-only">Pesquisar artigos no site</label>
-                                <div class="search-menu-wrapper">
-                                    <input
-                                        type="search"
-                                        name="q"
-                                        id="menuSearchInput"
-                                        class="search-menu-input"
-                                        maxlength="120"
-                                        placeholder="Pesquise aqui"
-                                        autocomplete="off"
-                                        required
-                                    >
-                                </div>
-                            </form>
+                            <search>
+                                <form action="/artigos/busca" method="GET" class="search-menu-form" id="menuSearchForm">
+                                    <label for="menuSearchInput" class="sr-only">Pesquisar artigos no site</label>
+                                    <div class="search-menu-wrapper">
+                                        <input
+                                            type="search"
+                                            name="q"
+                                            id="menuSearchInput"
+                                            class="search-menu-input"
+                                            maxlength="120"
+                                            placeholder="Pesquise aqui"
+                                            autocomplete="off"
+                                            required
+                                        >
+                                    </div>
+                                </form>
+                            </search>
                         </li>
                     </ul>
                 </nav>

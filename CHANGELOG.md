@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.1] - 2026-12-24
+
+### Changed
+- **Modern Web Standards, CSS Consistency & Comment Alignment (`public/css/*.css`, `public/content/ES-01-stack-e-heap/ES-01-animations.js`, `src/views/`):**
+  - Standardized file headers, section numbering (`public/css/tokens.css`), and technical comments across CSS modules, EJS partials, and `ES-01-animations.js`.
+  - Guarded `:hover` rules across 18 stylesheets and `ES-01-animations.js` behind `@media (hover: hover)` (keeping `:active` cascade precedence on `.top-signup-btn`), adopted progressive `100dvh`/`60dvh` viewport units, `scrollbar-gutter: stable` (`public/css/base.css`), explicit `forced-colors` focus outlines, and `overflow-wrap: break-word` across long-text containers.
+  - Replaced legacy `role="search"` wrappers with native `<search>` landmarks in the global search modal, mobile drawer search, and `/artigos/busca`, preserved `<h1> -> <h2>` DOM heading hierarchy in `src/views/register.ejs` via CSS `order`, and added explicit avatar dimensions (`width`/`height`/`decoding="async"`) to eliminate CLS.
+- **CSP-Safe Client DOM Updates & Lifecycle Guardrails (`public/js/ui/password-toggle.js`, `public/js/account/shared.js`, `public/js/account/avatar-manager.js`, `public/js/article/comment-composer.js`):**
+  - Removed remaining client-side `innerHTML` usage in `password-toggle.js` (DOM SVG construction via `createElementNS` + `replaceChildren()`, idempotent `dataset.toggleBound`, `AbortController` cleanup restoring `toggleBound`, and `tests/unit/clientPasswordToggle.test.js`) and centralized avatar preview/header DOM updates via `renderAvatarElement()` (`replaceChildren()` with explicit dimensions).
+  - Moved emoji picker initialization past the signed-out early return in `comment-composer.js`.
+
 ## [1.19.0] - 2026-12-22
 
 ### Added

@@ -82,11 +82,11 @@
     padding: 10px 14px;
     font-size: 1.05rem;
     color: var(--text-primary);
-    outline: none;
+    outline: 2px solid transparent;
 }
 
 .search-modal-input:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
 }
 
 .search-modal-input::placeholder {
@@ -109,8 +109,10 @@
     transition: background-color 0.2s ease;
 }
 
-.search-submit-btn:hover {
-    background-color: var(--accent-primary-hover);
+@media (hover: hover) {
+    .search-submit-btn:hover {
+        background-color: var(--accent-primary-hover);
+    }
 }
 
 .search-submit-text {
@@ -168,7 +170,6 @@
         transform 0.15s ease;
 }
 
-.search-pill:hover,
 .search-pill:focus-visible {
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
@@ -182,7 +183,6 @@
     border-color: transparent;
 }
 
-.tag-pill:hover,
 .tag-pill:focus-visible {
     background-color: var(--accent-primary);
     color: var(--text-on-accent);
@@ -207,10 +207,28 @@
     display: inline-block;
 }
 
-.search-category-link:hover,
 .search-category-link:focus-visible {
     color: var(--accent-primary);
     transform: translateX(6px);
+}
+
+@media (hover: hover) {
+    .search-pill:hover {
+        background-color: var(--accent-primary);
+        color: var(--text-on-accent);
+        border-color: var(--accent-primary);
+        transform: translateY(-1px);
+    }
+
+    .tag-pill:hover {
+        background-color: var(--accent-primary);
+        color: var(--text-on-accent);
+    }
+
+    .search-category-link:hover {
+        color: var(--accent-primary);
+        transform: translateX(6px);
+    }
 }
 
 .search-empty-text {

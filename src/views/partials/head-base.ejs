@@ -1,9 +1,12 @@
 <%# ==========================================================================
   PARTIAL: Base <head> Metadata & Stylesheets
-  Centralizes UTF-8/viewport metadata, SEO title/description, optional noindex
-  directive, shared stylesheets (tokens.css, base.css), view-specific CSS, and
-  Google Fonts Outfit import.
-  Expected locals: pageTitle, metaDescription, noIndex (optional), stylesheets.
+  Centralizes UTF-8/viewport/color-scheme metadata, SEO/OpenGraph/Twitter tags,
+  anti-FOUC theme bootstrap, shared + view CSS, preloaded self-hosted Outfit
+  font, and optional JSON-LD structured data.
+  Expected locals: pageTitle, metaDescription, noIndex (optional),
+  robotsContent (optional), canonicalUrl (optional), ogType (optional),
+  ogImage (optional), articleMeta (optional), stylesheets (optional),
+  jsonLd (optional).
   ========================================================================== -%>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -39,25 +39,27 @@
                     <%= safeQuery && !safeSearchError ? `Resultados para "${safeQuery}"` : 'Pesquisar no outOfBounds' %>
                 </h1>
 
-                <form action="/artigos/busca" method="GET" class="inline-search-form" role="search">
-                    <label for="pageSearchInput" class="sr-only">Termo de busca</label>
-                    <input
-                        type="search"
-                        id="pageSearchInput"
-                        name="q"
-                        class="inline-search-input"
-                        maxlength="120"
-                        value="<%= safeQuery %>"
-                        placeholder="Ex.: REST, OWASP, DNS, Linux…"
-                        aria-invalid="<%= safeSearchError ? 'true' : 'false' %>"
-                        <% if (safeSearchError) { %>aria-describedby="searchValidationAlert"<% } %>
-                        required
-                    >
-                    <button type="submit" class="inline-search-btn">
-                        <%- include('partials/icon', { name: 'search', size: 18 }) %>
-                        <span>Buscar</span>
-                    </button>
-                </form>
+                <search>
+                    <form action="/artigos/busca" method="GET" class="inline-search-form">
+                        <label for="pageSearchInput" class="sr-only">Termo de busca</label>
+                        <input
+                            type="search"
+                            id="pageSearchInput"
+                            name="q"
+                            class="inline-search-input"
+                            maxlength="120"
+                            value="<%= safeQuery %>"
+                            placeholder="Ex.: REST, OWASP, DNS, Linux…"
+                            aria-invalid="<%= safeSearchError ? 'true' : 'false' %>"
+                            <% if (safeSearchError) { %>aria-describedby="searchValidationAlert"<% } %>
+                            required
+                        >
+                        <button type="submit" class="inline-search-btn">
+                            <%- include('partials/icon', { name: 'search', size: 18 }) %>
+                            <span>Buscar</span>
+                        </button>
+                    </form>
+                </search>
 
                 <% if (safeSearchError) { %>
                     <p id="searchValidationAlert" class="search-validation-alert" role="alert">

@@ -43,6 +43,7 @@
 
 html {
     accent-color: var(--accent-primary);
+    scrollbar-gutter: stable;
 }
 
 body {
