@@ -1,11 +1,10 @@
-/* ==========================================================================
- * PORTABLE COMPONENT: VS Code-Inspired Code-IDE Viewer
- * Self-contained styles for multi-tab syntax-highlighted code frames,
- * horizontal tab rail with overflow controls, always-visible top-bar
- * language badge, line-number toggle, copy action, upward auth popover,
- * Zero-Trust locked-tab blur overlay, and bottom status bar.
- * Consumes semantic design tokens from `tokens.css` (Light & Dark Mode).
- * ========================================================================== */
+/**
+ * @file Portable VS Code-inspired Code-IDE viewer stylesheet.
+ * Self-contained styles for multi-tab syntax-highlighted code frames, horizontal
+ * tab rail with overflow controls, language badge, line-number toggle, copy
+ * action, upward auth popover, Zero-Trust locked-tab blur overlay, and status bar.
+ * Consumes semantic design tokens from `tokens.css` (Light+ & Dark+ modes).
+ */
 
 .code-ide {
     position: relative;
@@ -78,9 +77,11 @@
     border-left: 1px solid var(--border-subtle);
 }
 
-.code-ide-rail-btn:hover:not(:disabled) {
-    background-color: var(--code-ide-tab-hover);
-    color: var(--text-primary);
+@media (hover: hover) {
+    .code-ide-rail-btn:hover:not(:disabled) {
+        background-color: var(--code-ide-tab-hover);
+        color: var(--text-primary);
+    }
 }
 
 .code-ide-rail-btn:disabled {
@@ -134,9 +135,11 @@
     white-space: nowrap;
 }
 
-.code-ide-tab:hover:not(.is-active) {
-    background-color: var(--code-ide-tab-hover);
-    color: var(--text-primary);
+@media (hover: hover) {
+    .code-ide-tab:hover:not(.is-active) {
+        background-color: var(--code-ide-tab-hover);
+        color: var(--text-primary);
+    }
 }
 
 .code-ide-tab.is-active {
@@ -212,10 +215,12 @@
         color 140ms ease-out;
 }
 
-.code-ide-action-btn:hover {
-    background-color: var(--surface-interactive-hover);
-    border-color: var(--border-control);
-    color: var(--text-primary);
+@media (hover: hover) {
+    .code-ide-action-btn:hover {
+        background-color: var(--surface-interactive-hover);
+        border-color: var(--border-control);
+        color: var(--text-primary);
+    }
 }
 
 .code-ide-action-btn.is-gated {
@@ -377,8 +382,10 @@
     transition: background-color 100ms ease-out;
 }
 
-.code-ide-line:hover {
-    background-color: var(--surface-interactive-hover);
+@media (hover: hover) {
+    .code-ide-line:hover {
+        background-color: var(--surface-interactive-hover);
+    }
 }
 
 .code-ide-line-no {
@@ -538,9 +545,11 @@
     transition: background-color 140ms ease-out;
 }
 
-.code-ide-lock-cta:hover {
-    background-color: var(--accent-primary-hover);
-    color: var(--text-on-accent);
+@media (hover: hover) {
+    .code-ide-lock-cta:hover {
+        background-color: var(--accent-primary-hover);
+        color: var(--text-on-accent);
+    }
 }
 
 /* ==========================================================================
@@ -625,11 +634,18 @@
         border-color 140ms ease-out;
 }
 
-.code-ide-help-btn:hover,
 .code-ide-help-btn[aria-expanded='true'] {
     background-color: var(--surface-elevated);
     border-color: var(--border-subtle);
     color: var(--accent-primary);
+}
+
+@media (hover: hover) {
+    .code-ide-help-btn:hover {
+        background-color: var(--surface-elevated);
+        border-color: var(--border-subtle);
+        color: var(--accent-primary);
+    }
 }
 
 /* ==========================================================================

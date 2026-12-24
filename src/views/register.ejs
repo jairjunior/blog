@@ -17,54 +17,7 @@
     <%- include('partials/auth-header') %>
 
     <main class="register-container">
-        <%# Card 1: Account benefits and highlights %>
-        <section class="benefits-card card-hover-effect" aria-labelledby="benefitsHeading">
-            <div class="badge-quick">⚡ Cadastro Rápido &amp; Descomplicado</div>
-            <h2 id="benefitsHeading" class="benefits-title">Desbloqueie acesso total</h2>
-            <p class="benefits-subtitle">
-                Precisamos apenas do seu <strong>nome e e-mail</strong> para criar uma conta gratuitamente!
-            </p>
-
-            <ul class="benefits-list">
-                <li class="benefit-item">
-                    <div class="benefit-icon" aria-hidden="true">💬</div>
-                    <div>
-                        <h3 class="benefit-item-title">Comente nos artigos</h3>
-                        <p class="benefit-item-desc">Participe de discussões técnicas sobre os diversos temas do site.</p>
-                    </div>
-                </li>
-                <li class="benefit-item">
-                    <div class="benefit-icon" aria-hidden="true">👍</div>
-                    <div>
-                        <h3 class="benefit-item-title">Like &amp; Dislike</h3>
-                        <p class="benefit-item-desc">Avalie conteúdos, dê feedback direto nos artigos e ajude a comunidade.</p>
-                    </div>
-                </li>
-                <li class="benefit-item">
-                    <div class="benefit-icon" aria-hidden="true">🧠</div>
-                    <div>
-                        <h3 class="benefit-item-title">Quizzes técnicos interativos</h3>
-                        <p class="benefit-item-desc">Teste o que aprendeu ao final dos artigos com gabaritos comentados.</p>
-                    </div>
-                </li>
-                <li class="benefit-item">
-                    <div class="benefit-icon" aria-hidden="true">📋</div>
-                    <div>
-                        <h3 class="benefit-item-title">Cópia rápida de code snippets</h3>
-                        <p class="benefit-item-desc">Copie trechos de código com um clique.</p>
-                    </div>
-                </li>
-                <li class="benefit-item">
-                    <div class="benefit-icon" aria-hidden="true">📬</div>
-                    <div>
-                        <h3 class="benefit-item-title">Newsletter Exclusiva</h3>
-                        <p class="benefit-item-desc">Receba resumos semanais de artigos técnicos e novidades no seu e-mail.</p>
-                    </div>
-                </li>
-            </ul>
-        </section>
-
-        <%# Card 2: Registration form %>
+        <%# Card 2 visually (placed first in DOM so h1 precedes h2 while preserving layout via CSS order) %>
         <section class="register-card" aria-labelledby="formHeading">
             <h1 id="formHeading" class="register-form-title">Criar Conta</h1>
 
@@ -147,6 +100,53 @@
 
             <span class="register-divider-text">Já possui uma conta?</span>
             <p class="auth-footer-link"><a href="/login">Fazer Login</a></p>
+        </section>
+
+        <%# Card 1 visually (non-interactive benefits list ordered first visually via CSS) %>
+        <section class="benefits-card card-hover-effect" aria-labelledby="benefitsHeading">
+            <div class="badge-quick">⚡ Cadastro Rápido &amp; Descomplicado</div>
+            <h2 id="benefitsHeading" class="benefits-title">Desbloqueie acesso total</h2>
+            <p class="benefits-subtitle">
+                Precisamos apenas do seu <strong>nome e e-mail</strong> para criar uma conta gratuitamente!
+            </p>
+
+            <ul class="benefits-list">
+                <li class="benefit-item">
+                    <div class="benefit-icon" aria-hidden="true">💬</div>
+                    <div>
+                        <h3 class="benefit-item-title">Comente nos artigos</h3>
+                        <p class="benefit-item-desc">Participe de discussões técnicas sobre os diversos temas do site.</p>
+                    </div>
+                </li>
+                <li class="benefit-item">
+                    <div class="benefit-icon" aria-hidden="true">👍</div>
+                    <div>
+                        <h3 class="benefit-item-title">Like &amp; Dislike</h3>
+                        <p class="benefit-item-desc">Avalie conteúdos, dê feedback direto nos artigos e ajude a comunidade.</p>
+                    </div>
+                </li>
+                <li class="benefit-item">
+                    <div class="benefit-icon" aria-hidden="true">🧠</div>
+                    <div>
+                        <h3 class="benefit-item-title">Quizzes técnicos interativos</h3>
+                        <p class="benefit-item-desc">Teste o que aprendeu ao final dos artigos com gabaritos comentados.</p>
+                    </div>
+                </li>
+                <li class="benefit-item">
+                    <div class="benefit-icon" aria-hidden="true">📋</div>
+                    <div>
+                        <h3 class="benefit-item-title">Cópia rápida de code snippets</h3>
+                        <p class="benefit-item-desc">Copie trechos de código com um clique.</p>
+                    </div>
+                </li>
+                <li class="benefit-item">
+                    <div class="benefit-icon" aria-hidden="true">📬</div>
+                    <div>
+                        <h3 class="benefit-item-title">Newsletter Exclusiva</h3>
+                        <p class="benefit-item-desc">Receba resumos semanais de artigos técnicos e novidades no seu e-mail.</p>
+                    </div>
+                </li>
+            </ul>
         </section>
     </main>
 

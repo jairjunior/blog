@@ -160,9 +160,11 @@
     box-shadow: var(--shadow-md);
 }
 
-.article-card--hero:hover {
-    transform: none;
-    box-shadow: var(--shadow-md);
+@media (hover: hover) {
+    .article-card--hero:hover {
+        transform: none;
+        box-shadow: var(--shadow-md);
+    }
 }
 
 .article-card--hero :where(a):focus-visible {

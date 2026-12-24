@@ -199,7 +199,7 @@
     --shadow-lg: 0 14px 32px rgb(0 0 0 / 0.6);
     --shadow-tab-drop: 0 6px 4px rgb(0 0 0 / 0.4);
 
-    /* 8. Code-IDE Component Surfaces & Syntax Palette (Dark+) */
+    /* 11. Code-IDE Component Surfaces & Syntax Palette (Dark+) */
     --code-ide-surface: #0f1720;
     --code-ide-chrome: #16202b;
     --code-ide-tab-active: #0f1720;

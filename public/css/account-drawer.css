@@ -133,8 +133,10 @@
         box-shadow 0.2s ease;
 }
 
-.account-drawer-tab:hover {
-    color: var(--accent-primary);
+@media (hover: hover) {
+    .account-drawer-tab:hover {
+        color: var(--accent-primary);
+    }
 }
 
 .account-drawer-tab.is-active {
@@ -174,10 +176,12 @@
     font-size: 0.92rem;
 }
 
-.drawer-filter-pill:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
-    background-color: var(--accent-soft);
+@media (hover: hover) {
+    .drawer-filter-pill:hover {
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+        background-color: var(--accent-soft);
+    }
 }
 
 .drawer-filter-pill.is-active {
@@ -269,8 +273,10 @@
     transition: border-color 0.2s ease;
 }
 
-.drawer-item-card:hover {
-    border-color: var(--border-default);
+@media (hover: hover) {
+    .drawer-item-card:hover {
+        border-color: var(--border-default);
+    }
 }
 
 .drawer-card-top {
@@ -319,15 +325,18 @@
     line-height: 1.35;
     color: var(--text-primary);
     text-decoration: none;
+    overflow-wrap: break-word;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-.drawer-card-title:hover {
-    color: var(--accent-primary);
-    text-decoration: underline;
+@media (hover: hover) {
+    .drawer-card-title:hover {
+        color: var(--accent-primary);
+        text-decoration: underline;
+    }
 }
 
 .drawer-card-summary {
@@ -422,10 +431,12 @@
     border-color: var(--accent-primary);
 }
 
-.drawer-card-action-btn:hover:not(:disabled) {
-    background-color: var(--status-danger-bg);
-    color: var(--status-danger-text);
-    border-color: var(--status-danger-border);
+@media (hover: hover) {
+    .drawer-card-action-btn:hover:not(:disabled) {
+        background-color: var(--status-danger-bg);
+        color: var(--status-danger-text);
+        border-color: var(--status-danger-border);
+    }
 }
 
 .drawer-card-action-btn:disabled {
@@ -517,10 +528,12 @@
         color 0.15s ease;
 }
 
-.drawer-page-btn:hover:not(:disabled) {
-    background-color: var(--accent-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
+@media (hover: hover) {
+    .drawer-page-btn:hover:not(:disabled) {
+        background-color: var(--accent-soft);
+        border-color: var(--accent-primary);
+        color: var(--accent-primary);
+    }
 }
 
 .drawer-page-btn:disabled {

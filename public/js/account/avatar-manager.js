@@ -7,7 +7,7 @@
 
 import { putJson, postFormData, deleteJson, getFriendlyErrorMessage } from '../core/http.js';
 import { setButtonLoading, restoreButton } from '../ui/feedback.js';
-import { setAccountFeedback, syncAvatarPreviewEverywhere } from './shared.js';
+import { setAccountFeedback, syncAvatarPreviewEverywhere, renderAvatarElement } from './shared.js';
 
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -108,12 +108,14 @@ export function initAvatarManager() {
         const reader = new FileReader();
         reader.onload = () => {
             if (typeof reader.result === 'string') {
-                previewEl.textContent = '';
-                const img = document.createElement('img');
-                img.src = reader.result;
-                img.alt = 'Pré-visualização da nova foto de perfil';
-                img.className = 'account-avatar-img';
-                previewEl.appendChild(img);
+                renderAvatarElement(previewEl, {
+                    src: reader.result,
+                    alt: 'Pré-visualização da nova foto de perfil',
+                    imgClass: 'account-avatar-img',
+                    size: 104,
+                    fallbackClass: 'account-avatar-fallback',
+                    initialLetter: getInitialLetter()
+                });
             }
         };
         reader.readAsDataURL(file);

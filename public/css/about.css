@@ -87,9 +87,9 @@
     border: 1px solid var(--border-subtle);
     font-size: 0.8rem;
     font-weight: 600;
-    font-family: monospace;
+    font-family: var(--font-mono);
     padding: 0.3rem 0.6rem;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
 }
 
 .about-list {
@@ -131,7 +131,7 @@
     background-color: var(--surface-subtle);
     border: 1px solid var(--border-default);
     color: var(--text-primary);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     padding: 1.5rem 1.25rem;
     margin-top: 3rem;
     margin-bottom: 3rem;
@@ -164,7 +164,7 @@
 .newsletter-input {
     width: 100%;
     padding: 0.75rem;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--border-default);
     background-color: var(--surface-page);
     color: var(--text-primary);
@@ -179,7 +179,7 @@
 }
 
 .newsletter-input:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
 }
@@ -190,7 +190,7 @@
     margin-top: 3rem;
     padding: 2rem 1rem;
     background-color: var(--surface-subtle);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     border: 1px dashed var(--border-strong);
     box-shadow: var(--shadow-sm);
 }
@@ -232,24 +232,26 @@
     color: var(--text-on-accent);
 }
 
-.about-btn-primary:hover,
-.about-btn-secondary:hover {
-    background-color: var(--accent-primary-hover);
-}
-
-.about-btn-primary:hover {
-    transform: translateY(-1px);
-}
-
 .about-btn-outline {
     background-color: transparent;
     border: 2px solid var(--accent-primary);
     color: var(--accent-primary);
 }
 
-.about-btn-outline:hover {
-    background-color: var(--accent-primary);
-    color: var(--text-on-accent);
+@media (hover: hover) {
+    .about-btn-primary:hover,
+    .about-btn-secondary:hover {
+        background-color: var(--accent-primary-hover);
+    }
+
+    .about-btn-primary:hover {
+        transform: translateY(-1px);
+    }
+
+    .about-btn-outline:hover {
+        background-color: var(--accent-primary);
+        color: var(--text-on-accent);
+    }
 }
 
 /* ==========================================================================

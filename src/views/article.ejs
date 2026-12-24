@@ -203,7 +203,15 @@
                             : 'Autor';
                     %>
                     <% if (authorAvatarSrc) { %>
-                        <img class="author-avatar" src="<%= authorAvatarSrc %>" alt="Foto de perfil do autor <%= authorDisplayName %>">
+                        <img
+                            class="author-avatar"
+                            src="<%= authorAvatarSrc %>"
+                            alt="Foto de perfil do autor <%= authorDisplayName %>"
+                            width="120"
+                            height="120"
+                            loading="lazy"
+                            decoding="async"
+                        >
                     <% } else { %>
                         <div class="author-avatar author-avatar-fallback" aria-hidden="true">
                             <%= authorDisplayName.charAt(0).toUpperCase() %>

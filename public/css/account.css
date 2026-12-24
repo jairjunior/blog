@@ -74,8 +74,10 @@
     transition: opacity 0.2s ease;
 }
 
-.account-status-unverified:hover {
-    opacity: 0.88;
+@media (hover: hover) {
+    .account-status-unverified:hover {
+        opacity: 0.88;
+    }
 }
 
 .account-member-since {
@@ -234,10 +236,12 @@
     display: block;
 }
 
-.avatar-preset-btn:hover:not(:disabled) {
-    border-color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+@media (hover: hover) {
+    .avatar-preset-btn:hover:not(:disabled) {
+        border-color: var(--accent-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+    }
 }
 
 .avatar-preset-btn.is-selected {
@@ -285,9 +289,14 @@
     text-decoration: none;
 }
 
-.avatar-presets-lock-hint a:hover,
 .avatar-presets-lock-hint a:focus-visible {
     text-decoration: underline;
+}
+
+@media (hover: hover) {
+    .avatar-presets-lock-hint a:hover {
+        text-decoration: underline;
+    }
 }
 
 /* ==========================================================================
@@ -424,22 +433,10 @@
     border: 1px solid var(--accent-primary);
 }
 
-.account-btn-primary:hover:not(:disabled) {
-    background-color: var(--accent-primary-hover);
-    border-color: var(--accent-primary-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
-}
-
 .account-btn-secondary {
     background-color: var(--surface-subtle);
     color: var(--text-primary);
     border: 1px solid var(--border-default);
-}
-
-.account-btn-secondary:hover:not(:disabled) {
-    background-color: var(--surface-interactive-hover);
-    border-color: var(--border-strong);
 }
 
 .account-btn-ghost {
@@ -448,19 +445,10 @@
     border: 1px solid transparent;
 }
 
-.account-btn-ghost:hover:not(:disabled) {
-    background-color: var(--surface-interactive-hover);
-    color: var(--text-primary);
-}
-
 .account-btn-danger-outline {
     background-color: transparent;
     color: var(--status-danger-text);
     border: 1px solid var(--status-danger-border);
-}
-
-.account-btn-danger-outline:hover:not(:disabled) {
-    background-color: var(--status-danger-bg);
 }
 
 .account-btn-danger {
@@ -469,10 +457,33 @@
     border: 1px solid var(--status-danger-text);
 }
 
-.account-btn-danger:hover:not(:disabled) {
-    opacity: 0.92;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+@media (hover: hover) {
+    .account-btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-primary-hover);
+        border-color: var(--accent-primary-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .account-btn-secondary:hover:not(:disabled) {
+        background-color: var(--surface-interactive-hover);
+        border-color: var(--border-strong);
+    }
+
+    .account-btn-ghost:hover:not(:disabled) {
+        background-color: var(--surface-interactive-hover);
+        color: var(--text-primary);
+    }
+
+    .account-btn-danger-outline:hover:not(:disabled) {
+        background-color: var(--status-danger-bg);
+    }
+
+    .account-btn-danger:hover:not(:disabled) {
+        opacity: 0.92;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
 }
 
 /* ==========================================================================

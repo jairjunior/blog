@@ -58,7 +58,14 @@
                                 data-drawer-inert-target
                             >
                                 <% if (headerAvatarSrc) { %>
-                                    <img src="<%= headerAvatarSrc %>" alt="Foto de perfil de <%= safeUser.firstName %>" class="profile-avatar">
+                                    <img
+                                        src="<%= headerAvatarSrc %>"
+                                        alt="Foto de perfil de <%= safeUser.firstName %>"
+                                        class="profile-avatar"
+                                        width="42"
+                                        height="42"
+                                        decoding="async"
+                                    >
                                 <% } else { %>
                                     <div class="profile-avatar-fallback" aria-hidden="true">
                                         <%= safeUser.firstName ? safeUser.firstName.charAt(0).toUpperCase() : 'U' %>

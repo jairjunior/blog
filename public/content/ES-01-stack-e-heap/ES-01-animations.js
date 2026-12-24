@@ -119,9 +119,16 @@
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
     }
 
-    button:hover:not(:disabled) {
-      border-color: var(--oob-accent);
-      background: var(--oob-accent-soft);
+    @media (hover: hover) {
+      button:hover:not(:disabled) {
+        border-color: var(--oob-accent);
+        background: var(--oob-accent-soft);
+      }
+
+      button.primary:hover:not(:disabled) {
+        background: var(--oob-accent-hover);
+        border-color: var(--oob-accent-hover);
+      }
     }
 
     button:active:not(:disabled) {
@@ -142,11 +149,6 @@
       background: var(--oob-accent);
       border-color: var(--oob-accent);
       color: var(--oob-on-accent);
-    }
-
-    button.primary:hover:not(:disabled) {
-      background: var(--oob-accent-hover);
-      border-color: var(--oob-accent-hover);
     }
 
     .body {
@@ -488,9 +490,9 @@
               <h4 class="title">Fragmentação Externa e Compactação do GC</h4>
             </div>
             <div class="controls">
-              <button class="primary" id="btn-alloc">Alocar new byte[200 MB]</button>
-              <button id="btn-compact">Compactar Heap (GC)</button>
-              <button id="btn-reset">Reiniciar</button>
+              <button type="button" class="primary" id="btn-alloc">Alocar new byte[200 MB]</button>
+              <button type="button" id="btn-compact">Compactar Heap (GC)</button>
+              <button type="button" id="btn-reset">Reiniciar</button>
             </div>
           </div>
           <div class="body">

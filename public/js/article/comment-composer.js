@@ -34,15 +34,15 @@ export function initCommentComposer({
     const emojiPickerPopover = document.getElementById('emojiPickerPopover');
     const maxCommentsLimit = Number(commentForm?.dataset.maxComments) || 3;
 
+    if (!commentForm || !commentTextArea || !commentFeedbackMessage || !commentSubmitBtn) {
+        return;
+    }
+
     initEmojiPicker({
         buttonEl: emojiPickerBtn,
         popoverEl: emojiPickerPopover,
         textareaEl: commentTextArea
     });
-
-    if (!commentForm || !commentTextArea || !commentFeedbackMessage || !commentSubmitBtn) {
-        return;
-    }
 
     let isSubmittingComment = false;
     let activeCooldown = null;

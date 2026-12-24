@@ -10,6 +10,7 @@
     width: 100%;
     max-width: 1500px;
     min-height: 60vh;
+    min-height: 60dvh;
     display: flex;
     flex-direction: column;
     gap: 2rem;
@@ -19,6 +20,7 @@
 
 /* --- Card 1: Account Benefits --- */
 .benefits-card {
+    order: 1;
     width: 100%;
     max-width: 32rem;
     background-color: var(--surface-elevated);
@@ -79,9 +81,11 @@
         background-color 0.2s ease;
 }
 
-.benefit-item:hover {
-    border-color: var(--border-default);
-    background-color: var(--surface-interactive-hover);
+@media (hover: hover) {
+    .benefit-item:hover {
+        border-color: var(--border-default);
+        background-color: var(--surface-interactive-hover);
+    }
 }
 
 .benefit-icon {
@@ -111,6 +115,7 @@
 
 /* --- Card 2: Registration Form --- */
 .register-card {
+    order: 2;
     width: 100%;
     max-width: 32rem;
     background-color: var(--surface-elevated);
