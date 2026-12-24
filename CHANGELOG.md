@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.21.0] - 2026-12-24
+
+### Added
+- **Home Knowledge Pillars Grid (`src/views/index.ejs`, `public/css/home-showcase.css`, `public/css/showcase.css`, `public/img/icons.svg`):**
+  - Replaced the Home bottom popular-tags strip with the **Pilares do Acervo** semantic grid (`3×2` on desktop, `2×3` on tablet, `1` column on mobile) linking each editorial category (`/artigos/:slug`) plus the **Catálogo Completo** (`/artigos`) to strengthen internal linking and SEO topic clusters.
+  - Added custom multicolored SVG symbols (`#icon-shield`, `#icon-cloud`, `#icon-brain`, `#icon-devsecops-obs`, `#icon-catalog-book`) alongside `#icon-code` in `public/img/icons.svg` while keeping monochrome UI sprite icons untouched.
+
+### Changed
+- **4-Column Editorial Footer (`src/views/partials/footer.ejs`, `public/css/main.css`):**
+  - Redesigned the global site footer into a responsive 4-column layout (`outOfBounds` brand summary + contextual account links, **Categorias**, **Tags Populares** up to 10 clickable pills, and **Institucional**) paired with a dynamic-year copyright bar (`© <year> outOfBounds — Artigos Técnicos e Engenharia Aplicada.`) and a search shortcut (`/artigos/busca`).
+  - Applied mobile-first breakpoints (`640px` / `1024px`), `@media (hover: hover)`, `prefers-reduced-motion`, and `forced-colors` safeguards.
+
 ## [1.20.0] - 2026-12-24
 
 ### Added
